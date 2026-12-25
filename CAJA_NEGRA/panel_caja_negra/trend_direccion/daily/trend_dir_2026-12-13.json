@@ -1,0 +1,428 @@
+{
+  "version": 4,
+  "dateKey": "2026-12-13",
+  "summary": {
+    "dateKey": "2026-12-13",
+    "fromIso": "2026-12-13T22:00:00.000Z",
+    "toIso": "2026-12-13T23:00:00.000Z",
+    "totalCandles": 2,
+    "byTf": {
+      "H1": {
+        "timeframe": "H1",
+        "candlesCount": 2,
+        "fromIso": "2026-12-13T22:00:00.000Z",
+        "toIso": "2026-12-13T23:00:00.000Z",
+        "trendCounts": {
+          "ALCISTA": 2,
+          "BAJISTA": 0,
+          "LATERAL": 0
+        },
+        "dirCounts": {
+          "BULL": 0,
+          "BEAR": 2,
+          "NEUTRAL": 0
+        },
+        "alignedCount": 0,
+        "conflictCount": 2,
+        "desfasadoSoloTrendCount": 0,
+        "desfasadoSoloDirCount": 0,
+        "bothNeutralCount": 0,
+        "alignmentPct": 0,
+        "avgLagCandles": null,
+        "gapsCount": 0,
+        "srReactionCount": 2,
+        "srBreakCount": 0,
+        "eventStartCount": 0,
+        "eventApprovedCount": 0,
+        "eventOffCount": 0
+      },
+      "M15": {
+        "timeframe": "M15",
+        "candlesCount": 0,
+        "fromIso": null,
+        "toIso": null,
+        "trendCounts": {
+          "ALCISTA": 0,
+          "BAJISTA": 0,
+          "LATERAL": 0
+        },
+        "dirCounts": {
+          "BULL": 0,
+          "BEAR": 0,
+          "NEUTRAL": 0
+        },
+        "alignedCount": 0,
+        "conflictCount": 0,
+        "desfasadoSoloTrendCount": 0,
+        "desfasadoSoloDirCount": 0,
+        "bothNeutralCount": 0,
+        "alignmentPct": 0,
+        "avgLagCandles": null,
+        "gapsCount": 0,
+        "srReactionCount": 0,
+        "srBreakCount": 0,
+        "eventStartCount": 0,
+        "eventApprovedCount": 0,
+        "eventOffCount": 0
+      },
+      "M5": {
+        "timeframe": "M5",
+        "candlesCount": 0,
+        "fromIso": null,
+        "toIso": null,
+        "trendCounts": {
+          "ALCISTA": 0,
+          "BAJISTA": 0,
+          "LATERAL": 0
+        },
+        "dirCounts": {
+          "BULL": 0,
+          "BEAR": 0,
+          "NEUTRAL": 0
+        },
+        "alignedCount": 0,
+        "conflictCount": 0,
+        "desfasadoSoloTrendCount": 0,
+        "desfasadoSoloDirCount": 0,
+        "bothNeutralCount": 0,
+        "alignmentPct": 0,
+        "avgLagCandles": null,
+        "gapsCount": 0,
+        "srReactionCount": 0,
+        "srBreakCount": 0,
+        "eventStartCount": 0,
+        "eventApprovedCount": 0,
+        "eventOffCount": 0
+      }
+    },
+    "gaps": [],
+    "eventsCount": 3,
+    "jsonPath": "C:\\Users\\Jes01\\AppData\\Roaming\\ai-studio-applet\\nexus_data\\CAJA_NEGRA\\panel_caja_negra\\trend_direccion\\daily\\trend_dir_2026-12-13.json",
+    "mdPath": "C:\\Users\\Jes01\\AppData\\Roaming\\ai-studio-applet\\nexus_data\\CAJA_NEGRA\\panel_caja_negra\\trend_direccion\\daily\\trend_dir_2026-12-13.md"
+  },
+  "candlesByTf": {
+    "H1": [
+      {
+        "time": 1797199200,
+        "timeIso": "2026-12-13T22:00:00.000Z",
+        "dateKey": "2026-12-13",
+        "timeframe": "H1",
+        "source": "MOTOR_REPLAY",
+        "open": 1.0778,
+        "high": 1.07893,
+        "low": 1.0778,
+        "close": 1.07868,
+        "volume": 877,
+        "trend": {
+          "direction": "ALCISTA",
+          "canonical": "BULL",
+          "phase": null,
+          "forceClass": "ALTA",
+          "forceScore": null,
+          "ageCandles": null,
+          "exhausted": false,
+          "exhaustionLevel": "NINGUNO"
+        },
+        "direction": {
+          "bias": "BEAR",
+          "canonical": "BEAR",
+          "score": -0.24,
+          "clear": false,
+          "strengthClass": "STRONG",
+          "adx": 33.5,
+          "er": 0.09,
+          "persistenceClass": "LOW",
+          "exhaustion": "NORMAL",
+          "isDiagnosticOnly": true
+        },
+        "micro": null,
+        "relation": "CONFLICTO",
+        "srOwnLevels": [
+          {
+            "ref": "RESISTANCE_4_P143_1.08452",
+            "timeframe": "H1",
+            "side": "RESISTANCE",
+            "price": 1.08452,
+            "zoneLow": 1.08334,
+            "zoneHigh": 1.08571,
+            "strength": 0.608,
+            "status": "TESTED",
+            "touches": 14,
+            "rejections": 4
+          },
+          {
+            "ref": "RESISTANCE_3_P116_1.08728",
+            "timeframe": "H1",
+            "side": "RESISTANCE",
+            "price": 1.08728,
+            "zoneLow": 1.08525,
+            "zoneHigh": 1.08856,
+            "strength": 0.519,
+            "status": "TESTED",
+            "touches": 5,
+            "rejections": 2
+          },
+          {
+            "ref": "RESISTANCE_5_P252_1.08973",
+            "timeframe": "H1",
+            "side": "RESISTANCE",
+            "price": 1.08973,
+            "zoneLow": 1.08899,
+            "zoneHigh": 1.09047,
+            "strength": 0.384,
+            "status": "TESTED",
+            "touches": 1,
+            "rejections": 0
+          },
+          {
+            "ref": "RESISTANCE_2_P95_1.09254",
+            "timeframe": "H1",
+            "side": "RESISTANCE",
+            "price": 1.09254,
+            "zoneLow": 1.0918,
+            "zoneHigh": 1.09328,
+            "strength": 0.333,
+            "status": "TESTED",
+            "touches": 1,
+            "rejections": 0
+          },
+          {
+            "ref": "RESISTANCE_1_P27_1.09876",
+            "timeframe": "H1",
+            "side": "RESISTANCE",
+            "price": 1.09876,
+            "zoneLow": 1.09788,
+            "zoneHigh": 1.09964,
+            "strength": 0.412,
+            "status": "TESTED",
+            "touches": 3,
+            "rejections": 0
+          },
+          {
+            "ref": "SUPPORT_3_P167_1.07895",
+            "timeframe": "H1",
+            "side": "SUPPORT",
+            "price": 1.07895,
+            "zoneLow": 1.07821,
+            "zoneHigh": 1.07969,
+            "strength": 0.527,
+            "status": "TESTED",
+            "touches": 5,
+            "rejections": 0
+          },
+          {
+            "ref": "SUPPORT_6_P273_1.07541",
+            "timeframe": "H1",
+            "side": "SUPPORT",
+            "price": 1.07541,
+            "zoneLow": 1.07467,
+            "zoneHigh": 1.07615,
+            "strength": 0.636,
+            "status": "TESTED",
+            "touches": 1,
+            "rejections": 1
+          }
+        ],
+        "srReactions": [
+          {
+            "levelRef": "SUPPORT_3_P167_1.07895",
+            "timeframe": "H1",
+            "side": "SUPPORT",
+            "reactionType": "WALL_TOUCH",
+            "levelPrice": 1.07895,
+            "zoneLow": 1.07821,
+            "zoneHigh": 1.07969,
+            "strength": 0.527,
+            "text": "Tocó soporte [H1] 1.07895 (zona 1.07821–1.07969)"
+          }
+        ],
+        "strategyEvents": []
+      },
+      {
+        "time": 1797202800,
+        "timeIso": "2026-12-13T23:00:00.000Z",
+        "dateKey": "2026-12-13",
+        "timeframe": "H1",
+        "source": "MOTOR_REPLAY",
+        "open": 1.07868,
+        "high": 1.07884,
+        "low": 1.07808,
+        "close": 1.07845,
+        "volume": 1530,
+        "trend": {
+          "direction": "ALCISTA",
+          "canonical": "BULL",
+          "phase": null,
+          "forceClass": "ALTA",
+          "forceScore": null,
+          "ageCandles": null,
+          "exhausted": false,
+          "exhaustionLevel": "NINGUNO"
+        },
+        "direction": {
+          "bias": "BEAR",
+          "canonical": "BEAR",
+          "score": -0.23,
+          "clear": false,
+          "strengthClass": "STRONG",
+          "adx": 30.6,
+          "er": 0.1,
+          "persistenceClass": "LOW",
+          "exhaustion": "NORMAL",
+          "isDiagnosticOnly": true
+        },
+        "micro": null,
+        "relation": "CONFLICTO",
+        "srOwnLevels": [
+          {
+            "ref": "RESISTANCE_4_P142_1.08452",
+            "timeframe": "H1",
+            "side": "RESISTANCE",
+            "price": 1.08452,
+            "zoneLow": 1.08338,
+            "zoneHigh": 1.08567,
+            "strength": 0.594,
+            "status": "TESTED",
+            "touches": 13,
+            "rejections": 3
+          },
+          {
+            "ref": "RESISTANCE_3_P115_1.08728",
+            "timeframe": "H1",
+            "side": "RESISTANCE",
+            "price": 1.08728,
+            "zoneLow": 1.08529,
+            "zoneHigh": 1.08852,
+            "strength": 0.518,
+            "status": "TESTED",
+            "touches": 5,
+            "rejections": 2
+          },
+          {
+            "ref": "RESISTANCE_5_P251_1.08973",
+            "timeframe": "H1",
+            "side": "RESISTANCE",
+            "price": 1.08973,
+            "zoneLow": 1.08903,
+            "zoneHigh": 1.09043,
+            "strength": 0.384,
+            "status": "TESTED",
+            "touches": 1,
+            "rejections": 0
+          },
+          {
+            "ref": "RESISTANCE_2_P94_1.09254",
+            "timeframe": "H1",
+            "side": "RESISTANCE",
+            "price": 1.09254,
+            "zoneLow": 1.09184,
+            "zoneHigh": 1.09324,
+            "strength": 0.334,
+            "status": "TESTED",
+            "touches": 1,
+            "rejections": 0
+          },
+          {
+            "ref": "RESISTANCE_1_P26_1.09876",
+            "timeframe": "H1",
+            "side": "RESISTANCE",
+            "price": 1.09876,
+            "zoneLow": 1.09792,
+            "zoneHigh": 1.0996,
+            "strength": 0.412,
+            "status": "TESTED",
+            "touches": 3,
+            "rejections": 0
+          },
+          {
+            "ref": "SUPPORT_3_P166_1.07895",
+            "timeframe": "H1",
+            "side": "SUPPORT",
+            "price": 1.07895,
+            "zoneLow": 1.07825,
+            "zoneHigh": 1.07965,
+            "strength": 0.528,
+            "status": "TESTED",
+            "touches": 5,
+            "rejections": 0
+          },
+          {
+            "ref": "SUPPORT_6_P272_1.07541",
+            "timeframe": "H1",
+            "side": "SUPPORT",
+            "price": 1.07541,
+            "zoneLow": 1.07471,
+            "zoneHigh": 1.07611,
+            "strength": 0.637,
+            "status": "TESTED",
+            "touches": 1,
+            "rejections": 1
+          }
+        ],
+        "srReactions": [
+          {
+            "levelRef": "SUPPORT_3_P166_1.07895",
+            "timeframe": "H1",
+            "side": "SUPPORT",
+            "reactionType": "WALL_TOUCH",
+            "levelPrice": 1.07895,
+            "zoneLow": 1.07825,
+            "zoneHigh": 1.07965,
+            "strength": 0.528,
+            "text": "Tocó soporte [H1] 1.07895 (zona 1.07825–1.07965)"
+          }
+        ],
+        "strategyEvents": []
+      }
+    ],
+    "M15": [],
+    "M5": []
+  },
+  "narratorEvents": [
+    {
+      "id": "H1-SR-WALL_TOUCH-H1-1797202800-SUPPORT_3_P166_1.07895",
+      "timeframe": "H1",
+      "time": 1797202800,
+      "timeIso": "2026-12-13T23:00:00.000Z",
+      "dateKey": "2026-12-13",
+      "price": 1.07845,
+      "type": "SR_TOUCH_REACTION",
+      "headline": "[H1] Tocó soporte [H1] 1.07895 (zona 1.07825–1.07965)",
+      "detail": "Nivel SUPPORT_3_P166_1.07895 (f=0.528) · Estado en vela: Trend=ALCISTA [ALTA] · Dir=BEAR (-0.23) [STRONG] *Diag.",
+      "lagCandles": null,
+      "trendLabel": "ALCISTA [ALTA]",
+      "dirLabel": "BEAR (-0.23) [STRONG] *Diag",
+      "microLabel": null
+    },
+    {
+      "id": "H1-SR-WALL_TOUCH-H1-1797199200-SUPPORT_3_P167_1.07895",
+      "timeframe": "H1",
+      "time": 1797199200,
+      "timeIso": "2026-12-13T22:00:00.000Z",
+      "dateKey": "2026-12-13",
+      "price": 1.07868,
+      "type": "SR_TOUCH_REACTION",
+      "headline": "[H1] Tocó soporte [H1] 1.07895 (zona 1.07821–1.07969)",
+      "detail": "Nivel SUPPORT_3_P167_1.07895 (f=0.527) · Estado en vela: Trend=ALCISTA [ALTA] · Dir=BEAR (-0.24) [STRONG] *Diag.",
+      "lagCandles": null,
+      "trendLabel": "ALCISTA [ALTA]",
+      "dirLabel": "BEAR (-0.24) [STRONG] *Diag",
+      "microLabel": null
+    },
+    {
+      "id": "H1-TSTART-1797199200",
+      "timeframe": "H1",
+      "time": 1797199200,
+      "timeIso": "2026-12-13T22:00:00.000Z",
+      "dateKey": "2026-12-13",
+      "price": 1.07868,
+      "type": "TREND_START",
+      "headline": "[H1] INICIO registro Trend ALCISTA @ 1.07868",
+      "detail": "Inicio de serie observada en 2026-12-13 22:00:00 UTC: Trend=ALCISTA [ALTA], Dir=BEAR (-0.24) [STRONG] *Diag.",
+      "lagCandles": null,
+      "trendLabel": "ALCISTA [ALTA]",
+      "dirLabel": "BEAR (-0.24) [STRONG] *Diag",
+      "microLabel": null
+    }
+  ]
+}
