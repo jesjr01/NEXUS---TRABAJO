@@ -1,0 +1,74 @@
+{
+  "totalEvaluated": 505,
+  "totalApproved": 7,
+  "totalRejected": 498,
+  "approvalRate": 1.4,
+  "rejectionRate": 98.6,
+  "k1RejectionsCount": 464,
+  "k2RejectionsCount": 37,
+  "c7RejectionsCount": 0,
+  "rejectionRanking": [
+    {
+      "code": "CONVICTION_TOO_LOW",
+      "label": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)",
+      "count": 464,
+      "percentage": 93,
+      "sampleDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [TRIGGER_CONFIRMATION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+    },
+    {
+      "code": "K1_TO_K2_ADAPTER_VALIDATION_FAILED",
+      "label": "K1_TO_K2_ADAPTER_VALIDATION_FAILED",
+      "count": 24,
+      "percentage": 5,
+      "sampleDetail": "C5_TP1_INVALID"
+    },
+    {
+      "code": "REJECTED_GEOMETRY",
+      "label": "Rechazo por Barrera Geométrica K2",
+      "count": 8,
+      "percentage": 2,
+      "sampleDetail": "INSUFFICIENT_USEFUL_SPACE_BELOW_5.5_PIPS"
+    },
+    {
+      "code": "NO_EXECUTABLE_WALL_AHEAD",
+      "label": "NO_EXECUTABLE_WALL_AHEAD",
+      "count": 2,
+      "percentage": 0,
+      "sampleDetail": "N_GEO_05_NO_SELECTED_WALL"
+    }
+  ],
+  "sessionBreakdown": {
+    "LONDRES": {
+      "total": 178,
+      "approved": 0,
+      "rejected": 178,
+      "topRejectReason": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)"
+    },
+    "OVERLAP_NY_LDN": {
+      "total": 179,
+      "approved": 5,
+      "rejected": 174,
+      "topRejectReason": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)"
+    },
+    "NUEVA_YORK": {
+      "total": 148,
+      "approved": 2,
+      "rejected": 146,
+      "topRejectReason": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)"
+    },
+    "ASIA_OTRO": {
+      "total": 0,
+      "approved": 0,
+      "rejected": 0,
+      "topRejectReason": "N/A"
+    }
+  },
+  "blockingBlocksRanking": {
+    "SPACE": 0,
+    "DIRECTION": 0,
+    "STRENGTH": 0,
+    "RISK": 0,
+    "CONTEXT": 0
+  },
+  "lastUpdated": 1798204922485
+}
