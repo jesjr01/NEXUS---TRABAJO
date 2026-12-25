@@ -13,7 +13,7 @@
 
 NEXUS ya dispone de componentes que analizan por separado TREND, DIRECCIÓN, MICRODIRECCIÓN, TRIGGER, estructura, muros y eventos de las neuronas. También existen narradores que registran relaciones, transiciones y evidencia histórica.
 
-La necesidad identificada no es crear otro motor que vuelva a calcular esas mismas variables. Falta un **narrador principal, un cerebro observacional integrador**, que reúna la información existente y la convierta en una lectura global, cronológica, contrastable y explicable del comportamiento del mercado y de las respuestas del sistema.
+La necesidad identificada no es volver a analizar desde cero cada componente ni repetir las mediciones que Caja Negra ya produce. Tampoco se busca otro panel que vuelva a mostrar todos los datos por separado. Hace falta un **narrador global integrador e inteligente** que unifique la evidencia existente para **responder preguntas importantes, descubrir problemas concretos y proponer mejoras respaldadas por datos**. Primero debe integrar fuentes, contratos, eventos, históricos y resultados en una base común y trazable. Después debe resolver preguntas dirigidas sobre un evento, una neurona, una combinación o un patrón, profundizando solo donde haga falta. No debe repetir indiscriminadamente todo el análisis en cada consulta ni duplicar motores o estadísticas que ya existen. El producto principal será una respuesta útil: qué ocurre, dónde se origina, qué componente interviene, qué evidencia lo demuestra, qué problema aparece, qué combinaciones funcionan mejor y qué convendría investigar o mejorar.
 
 Este narrador debe poder responder, con evidencia:
 
@@ -383,6 +383,107 @@ Si falta información, el narrador debe declararlo. No debe rellenar metadatos a
 
 El narrador puede formular hipótesis y señalar oportunidades de investigación. No debe convertir sus conclusiones por sí solo en umbrales, vetos, pesos o cambios de código.
 
+### 6.12 Origen, detección, duración y calidad real de cada evento
+
+El narrador no debe limitarse a saber que una neurona emitió un evento. Debe reconstruir **dónde nació el fenómeno, qué componente lo detectó, cuándo podía detectarse por primera vez, cuánto tardó el sistema en reconocerlo y qué ocurrió durante toda su vida**. El análisis se realiza por evento y después se consolida por neurona, familia, temporalidad y contexto.
+
+#### 6.12.1 Origen verificable del evento
+
+Para cada evento debe responder: ¿qué fenómeno de mercado lo originó (ruptura, rechazo, rebote, pullback, reversión, continuación, presión contra un muro u otro fenómeno de su especialidad)? ¿En qué temporalidad y vela cerrada apareció la primera evidencia observable? ¿En qué módulo, cluster, orquestador o neurona nació el primer registro? ¿Qué componente lo detectó y cuáles solamente lo recibieron, confirmaron, clasificaron o aprobaron después? ¿Qué condiciones y campos concretos estaban presentes? ¿Cuál es el primer snapshotId, tickKey o identificador trazable? ¿Fue una ocurrencia nueva, continuación, actualización, repetición o reactivación? ¿La demora ocurrió antes de llegar al productor, durante la detección, validación, registro o presentación?
+
+Debe separar cinco instantes: **origen del fenómeno en el mercado**, **primera evidencia observable**, **primera detección del sistema**, **emisión de la decisión** y **persistencia del registro**. No son equivalentes. Si solo puede inferirse retrospectivamente dónde nació el fenómeno, debe indicarlo; no debe inventar el origen.
+
+#### 6.12.2 Velocidad y retraso de detección
+
+Para cada evento debe reconstruir, cuando existan datos, el inicio observable, la primera vela cerrada con evidencia suficiente, la primera lectura del detector, la emisión o aprobación, la confirmación y la invalidación o resolución.
+
+Debe responder cuánto tiempo y cuántas velas cerradas pasaron entre la primera evidencia observable y la detección; cuánto tardaron las etapas posteriores; qué componente detectó primero; si la detección fue temprana, normal para su especialidad o tardía frente al espacio y recorrido que todavía quedaban; cuántos pips ya había recorrido el precio; cuánto espacio quedaba hasta el muro; y si el retraso se repite en esa neurona.
+
+Debe separar el intervalo entre un inicio estimado y la primera evidencia observable del intervalo entre esa evidencia y la salida real del detector. El segundo puede medirse directamente con trazas causales; el primero puede depender de reconstrucción posterior. **No debe etiquetar como retraso del sistema un intervalo cuyo inicio no pueda demostrarse.** La rapidez no equivale automáticamente a calidad: una detección temprana también puede ser ruido o falsa alarma.
+
+#### 6.12.3 Ciclo de vida y duración
+
+Debe seguir la misma identidad del evento y reconstruir primera aparición, cambios de estado, períodos activos, fortalecimiento o debilitamiento, confirmación, invalidación, expiración, resolución, desaparición y reactivación. Debe medir duración total en tiempo y velas cerradas, tiempo hasta primera confirmación, primer avance favorable, máximo recorrido y desenlace, además del tiempo que conservó validez y oportunidad útil.
+
+Debe diferenciar **duración técnica del estado activo** de **duración de la oportunidad de mercado**. Un evento puede seguir marcado como activo cuando ya perdió el espacio o recorrido que lo hacía útil.
+
+#### 6.12.4 Calidad de la detección
+
+Como categorías iniciales de evaluación —no como reglas operativas nuevas— debe distinguir:
+
+- **Válida y oportuna:** el fenómeno se confirmó y la detección apareció cuando todavía existía oportunidad razonable.
+- **Válida pero tardía:** el fenómeno ocurrió, pero la detección llegó después de consumirse una parte importante del recorrido o espacio.
+- **Temprana no confirmada:** apareció antes que otros componentes, pero no obtuvo continuidad o confirmación.
+- **Falsa detección / falso positivo:** el fenómeno declarado no llegó a materializarse según la definición verificable de la especialidad.
+- **Evento válido sin expansión:** el fenómeno sí existió, pero no produjo el recorrido esperado; no equivale automáticamente a falsa detección.
+- **Invalidada:** comenzó con evidencia válida y después perdió las condiciones que la sostenían.
+- **Duplicada o fragmentada:** varios registros representan el mismo fenómeno sin una ocurrencia nueva.
+- **No evaluable:** faltan identidad, procedencia o velas posteriores suficientes.
+- **En curso:** todavía no existe desenlace verificable.
+
+Los criterios deben respetar el contrato de cada neurona. Rebote, ruptura y pullback no se evalúan con el mismo criterio de éxito. Cada clasificación debe incluir su justificación y contraevidencia.
+
+#### 6.12.5 Calidad por neurona y especialidad
+
+Para cada neurona debe responder qué fenómenos detecta correctamente según su contrato; qué proporción detecta a tiempo; cuántos eventos resultan falsos, duplicados, tardíos, invalidados o no evaluables; cuánto tarda en detectar y cuánto dura cada tipo de evento; qué recorrido favorable/adverso aparece; en qué régimen H1, contexto M15/M5, sesión, lado y tipo de muro funciona mejor; dónde empeora; qué condiciones preceden sus errores; y qué eventos buenos quedaron bloqueados después por K2 o C7.
+
+La comparación debe empezar por el historial de la propia neurona y después contrastar neuronas con especialidades y oportunidades comparables. No debe declarar ganadora a una neurona por tener más eventos, más pips acumulados o una muestra distinta. Debe separar calidad de detección, aprobación K1, decisión final C6, bloqueo posterior, envío al broker y operación ejecutada.
+
+### 6.13 Descubrimiento de problemas y combinaciones de mayor calidad
+
+La integración debe descubrir qué está fallando y qué configuraciones observadas ofrecen mejores resultados. No basta con mostrar combinaciones posibles ni enumerar correlaciones.
+
+#### 6.13.1 Problemas que debe descubrir
+
+Debe detectar patrones como: neuronas que sistemáticamente llegan después de que el precio ya recorrió una parte importante; pilares que cambian demasiado pronto y generan falsas alarmas; confirmaciones que llegan cuando el evento perdió recorrido; componentes redundantes; combinaciones que producen contradicciones o bloquean eventos que luego se desarrollan; eventos buenos deteriorados por demoras entre detección, aprobación y ejecución; módulos cuya calidad cae en lateralidad o cerca de ciertos muros; eventos duplicados, fragmentados o sin desenlace trazable; y módulos que reciben datos ausentes, tardíos, no causales o con procedencia distinta.
+
+Para cada problema debe indicar frecuencia, gravedad observable, componentes afectados, condiciones de aparición, eventos representativos y contraejemplos.
+
+#### 6.13.2 Combinaciones de mayor calidad
+
+Debe estudiar TREND, DIRECCIÓN, MICRODIRECCIÓN, TRIGGER, contexto MTF y neuronas para responder:
+
+1. ¿Qué combinación precede con mayor consistencia a eventos válidos y oportunos?
+2. ¿Cuál produce mayor continuidad real y mejor recorrido favorable respecto al adverso?
+3. ¿Cuál detecta temprano sin disparar falsas alarmas en exceso?
+4. ¿Qué combinación funciona mejor para cada tipo de evento y especialidad neuronal?
+5. ¿Cómo cambia su calidad entre H1 tendencial, H1 lateral, transición y distintos contextos M15/M5?
+6. ¿Qué combinaciones conservan espacio hasta el muro y cuáles suelen llegar tarde o chocar con él?
+7. ¿Qué componente aporta información nueva y cuál resulta redundante?
+8. ¿Qué desacuerdos sirven como advertencia y cuáles anticipan fallos?
+9. ¿Qué secuencias de detección y confirmación superan a una coincidencia simultánea?
+10. ¿Qué combinaciones parecen buenas en agregado, pero fallan al separar régimen, sesión, lado o tipo de evento?
+11. ¿Qué combinaciones tienen muestra suficiente y cuáles parecen superiores por pocos casos?
+12. ¿Qué combinación candidata merece una validación independiente antes de recomendar un cambio?
+
+No debe buscar una combinación universal ganadora. Debe identificar **combinaciones adecuadas para un tipo de evento y contexto determinados**, y también cuándo dejan de funcionar. Debe distinguir presencia simultánea, orden de aparición, duración de la coincidencia, confirmación posterior y relación con el desenlace. Una coincidencia estadística no demuestra causalidad.
+
+#### 6.13.3 Protección contra combinaciones engañosas
+
+Toda comparación debe usar ventanas posteriores equivalentes; separar eventos aprobados, rechazados, bloqueados, no ejecutados y operaciones ejecutadas; controlar régimen, sesión, lado, volatilidad, muro y especialidad; mostrar denominadores y casos sin desenlace; separar descubrimiento de validación temporal posterior; evitar seleccionar la mejor combinación solo por haber examinado muchas; mostrar casos favorables y desfavorables; y marcar muestras insuficientes o resultados inestables como hipótesis, no como hallazgos confirmados.
+
+### 6.14 Respuestas y propuestas de mejora basadas en evidencia
+
+El narrador debe convertir el análisis integrado en respuestas que ayuden a tomar decisiones de ingeniería. Para cada problema u oportunidad de mejora debe entregar:
+
+1. **Pregunta concreta** que se está resolviendo.
+2. **Respuesta directa** con la conclusión principal.
+3. **Localización**: capa, módulo, neurona, temporalidad, evento o etapa.
+4. **Evidencia**: identificadores y ejemplos de eventos, trazas, snapshots y períodos.
+5. **Magnitud**: frecuencia, duración, demora, recorrido perdido o deterioro observado, con denominadores y distribución.
+6. **Condiciones**: régimen, sesión, lado, volatilidad, muros y combinaciones asociadas.
+7. **Causa**: sustentada, probable, concurrente o no determinable, explicando por qué.
+8. **Contraevidencia**: casos donde el componente sí funcionó y límites de la conclusión.
+9. **Propuesta**: qué conviene investigar, ajustar, conservar, separar o validar; nunca presentar una hipótesis como reparación confirmada.
+10. **Resultado esperado**: qué métrica observable debería mejorar y qué efecto adverso debe vigilarse.
+11. **Prueba de validación** con eventos no utilizados para descubrir la propuesta.
+12. **Confianza y cobertura**: respaldo, tamaño de muestra y datos faltantes.
+
+Las propuestas se priorizan por recurrencia, impacto observado, cantidad de eventos afectados, confianza y costo/riesgo de introducir un cambio. El narrador debe distinguir problemas de datos, detección, demora, combinación, especialidad, integración y resultados de mercado que no pueden atribuirse a un componente.
+
+El narrador puede recomendar una investigación o un cambio candidato, pero **no puede modificar código, umbrales, pesos, contratos, neuronas, clusters ni decisiones operativas**. Toda modificación requiere decisión y validación independiente fuera del narrador.
+
+
 ## 7. La evaluación por evento dentro de cada neurona es una responsabilidad separada
 
 Existe una propuesta específica documentada en **README NEURONAS CON RUPTURA**. Esa propuesta establece dos etapas que deben permanecer diferenciadas:
@@ -463,19 +564,23 @@ La narración debe explicar el motivo de cada conclusión y señalar los registr
 
 ## 10. Indicadores y comparaciones necesarias
 
-Los indicadores definitivos se definirán después de comprobar los contratos y la disponibilidad de datos. Como categorías de evaluación, el narrador necesitará:
+Los indicadores definitivos se cerrarán después de comprobar los contratos y la disponibilidad real de datos. Como categorías de evaluación, el narrador necesitará:
 
-- Frecuencia y duración de alineaciones y desacoples.
-- Tiempo de adelanto o retraso entre cambios de los componentes.
-- Proporción de cambios que tuvieron continuidad posterior.
-- Falsas alarmas y cambios revertidos.
-- Exactitud direccional evaluada contra el precio posterior.
-- Recorrido favorable y adverso desde cada evento.
-- Tiempo hasta el primer avance, el máximo favorable y la invalidación.
-- Tasa de llegada al muro, rechazo, ruptura, aceptación y falsa ruptura.
-- Continuidad posterior a la ruptura.
-- Resultados por neurona, régimen, temporalidad, lado y sesión.
-- Cobertura y calidad de los registros utilizados.
+- Frecuencia y duración de alineaciones, conflictos y desacoples.
+- Tiempo entre primera evidencia observable, primera detección, confirmación y emisión del evento.
+- Retraso medido en velas cerradas, tiempo transcurrido, pips recorridos antes de detectar y espacio restante hasta el muro.
+- Duración total del evento, duración de su validez y duración de la oportunidad útil.
+- Tasas de detección válida y oportuna, detección tardía, detección temprana no confirmada, falso positivo, invalidación, duplicación y casos no evaluables.
+- Proporción de cambios que tuvieron continuidad posterior y frecuencia de falsas alarmas.
+- Exactitud direccional evaluada contra el precio posterior, según la especialidad y el horizonte definido.
+- Recorrido favorable y adverso desde la primera detección y desde la decisión original, manteniendo ambos puntos separados.
+- Tiempo hasta el primer avance, confirmación, máximo favorable, invalidación y desenlace.
+- Tasa de llegada al muro, rechazo, ruptura, aceptación, falsa ruptura y continuidad posterior.
+- Calidad por neurona, tipo de evento, familia, régimen, temporalidad, lado y sesión.
+- Rendimiento de combinaciones por contexto, orden de aparición, duración de coincidencia y muestra de validación.
+- Redundancia, aporte incremental y contradicciones entre componentes.
+- Frecuencia e impacto de problemas recurrentes, con casos representativos y contraejemplos.
+- Cobertura, integridad, causalidad y procedencia de los registros utilizados.
 
 Toda estadística debe mostrar denominador, período, procedencia y cantidad de observaciones. Una muestra de eventos aprobados no equivale a una muestra de operaciones ejecutadas. Tampoco debe presentarse una distribución descriptiva como prueba causal de que un componente provocó el resultado.
 
@@ -509,7 +614,9 @@ La organización conceptual puede dividirse en especialistas internos de anális
 | Diagnóstico de deficiencias | Separar hechos, causas sustentadas, hipótesis y casos no determinables. |
 | Síntesis narrativa | Explicar la lectura global y formular las preguntas de investigación pendientes. |
 
-El resultado será un único informe integrador. Los especialistas no deben emitir decisiones independientes ni competir por autoridad operativa.
+La organización debe formar una cadena lógica: **unificación de evidencia → resolución de la pregunta → diagnóstico del problema → comparación de alternativas → propuesta de mejora → validación independiente**. Los especialistas no deben emitir decisiones independientes ni competir por autoridad operativa.
+
+La integración debe mantener un índice o modelo común de referencias a eventos, snapshots, componentes, velas, decisiones y resultados. No reemplaza los registros originales ni crea una segunda fuente de verdad: relaciona los datos distribuidos y permite volver a la traza original. La integración inicial puede revisar el conjunto completo para conocer cobertura y relaciones; después, las respuestas deben ser dirigidas y reutilizar resultados existentes, no repetir todo el procesamiento en cada consulta.
 
 ## 13. Secuencia de desarrollo propuesta
 
@@ -524,24 +631,25 @@ La construcción debe realizarse en orden y con validación de datos antes de mo
 
 **Resultado esperado:** contrato de entrada verificable y mapa de procedencia. Sin cambios a la lógica de los productores.
 
-### Fase 1 — Narrador global observacional
+### Fase 1 — Unificación y mapa de evidencia
 
-- Integrar las lecturas existentes.
-- Generar la lectura global por ciclo.
-- Comparar TREND y DIRECCIÓN por temporalidad.
-- Identificar conflictos, desfases y secuencias de cambio.
-- Registrar las preguntas que todavía no pueden resolverse con los datos existentes.
+- Relacionar las fuentes existentes mediante identidad de evento, snapshot, tick, vela, temporalidad, neurona, decisión y resultado.
+- Conservar las referencias a los registros originales y la procedencia de cada campo.
+- Identificar duplicados, huecos, campos que se pierden, diferencias entre vivo y replay y períodos sin seguimiento suficiente.
+- Reutilizar los análisis que ya producen TrendDirectionNarrator, TrendDirectionIntelligence, ForensicNarrator, K1OutcomeAnalyzer, NGeo05Narrator, NarradorLateralReader y PeriodPartitioner.
+- Construir el mapa inicial de cobertura sin volver a implementar sus cálculos.
 
-**Resultado esperado:** diagnóstico global descriptivo y cronológico, sin intervención operativa.
+**Resultado esperado:** una base de consulta integrada, trazable y sin duplicación de fuentes de verdad.
 
-### Fase 2 — Seguimiento ex post de eventos y precio
+### Fase 2 — Respuestas diagnósticas por evento y neurona
 
-- Relacionar cada evento con el precio posterior.
-- Medir recorridos, tiempos, continuidad y retrocesos.
-- Relacionar el resultado con los muros efectivamente disponibles.
-- Diferenciar eventos detectados, aprobados, enviados a C6 y operaciones ejecutadas.
+- Reconstruir origen, primera evidencia observable, primera detección y fuente exacta del evento.
+- Medir latencia de detección, demora de confirmación, duración, validez y oportunidad útil.
+- Clasificar eventos válidos, tardíos, tempranos no confirmados, falsos, invalidados, duplicados, en curso o no evaluables.
+- Relacionar la decisión original con el recorrido posterior, los muros y el resultado de K1/K2/C7, sin confundir aprobación con ejecución.
+- Responder preguntas concretas sobre por qué ocurrió un fallo, dónde ocurrió y qué componente intervino.
 
-**Resultado esperado:** evidencia para evaluar si las lecturas y los eventos describieron adecuadamente lo ocurrido después.
+**Resultado esperado:** ficha forense completa por evento y diagnóstico comparable por neurona, especialidad y contexto.
 
 ### Fase 3 — Incorporación progresiva de evaluaciones posteriores por neurona
 
@@ -552,30 +660,37 @@ La construcción debe realizarse en orden y con validación de datos antes de mo
 
 **Resultado esperado:** responsabilidad por evento y diagnóstico transversal, sin alterar las decisiones originales.
 
-### Fase 4 — Validación estadística y decisiones posteriores
+### Fase 4 — Priorización de problemas y propuestas de mejora
 
-- Validar resultados por familia, régimen, temporalidad y neurona.
-- Identificar qué comportamientos son repetibles y qué conclusiones dependen de muestras pequeñas.
-- Comparar la cobertura de las nuevas evaluaciones por evento con las funciones forenses existentes.
-- Solo después evaluar si alguna responsabilidad actual puede simplificarse o retirarse.
+- Ordenar problemas por recurrencia, impacto observado, cantidad de eventos afectados y confianza de la evidencia.
+- Diferenciar problemas de detección, retraso, duplicación, pérdida de eventos, mala integración, datos insuficientes y limitaciones propias de una especialidad.
+- Presentar alternativas de combinación por tipo de evento y régimen, con casos a favor, casos en contra y muestra de validación.
+- Para cada propuesta, definir qué métrica debería mejorar, qué riesgo lateral puede aparecer y cómo comprobarla fuera de la muestra de descubrimiento.
+- Entregar recomendaciones para revisión humana; no ejecutar modificaciones.
 
-**Resultado esperado:** decisiones futuras respaldadas por evidencia. No se anticipa en esta fase la retirada de N-GEO-05 ni la modificación de las neuronas existentes.
+**Resultado esperado:** una cartera priorizada de problemas y propuestas comprobables. No se anticipa en esta fase la retirada de N-GEO-05 ni la modificación de las neuronas existentes.
 
 ## 14. Criterios para considerar útil al nuevo narrador
 
 La propuesta se considerará correctamente materializada cuando pueda:
 
+- Unificar y relacionar la evidencia existente sin duplicar los cálculos de los analizadores especializados ni perder la procedencia original.
+- Responder preguntas concretas sobre el origen, la detección, la evolución y el desenlace de un evento.
+- Identificar dónde se generó el primer registro, qué componente detectó el fenómeno y cuáles lo recibieron o confirmaron después.
+- Medir la demora entre la primera evidencia observable y la detección real, distinguiéndola de la demora de confirmación o persistencia.
+- Determinar cuánto duró cada evento, cuánto tiempo conservó validez y cuándo dejó de representar una oportunidad útil.
+- Distinguir detecciones válidas y oportunas, tardías, tempranas no confirmadas, falsas, invalidadas, duplicadas y no evaluables.
+- Evaluar calidad por neurona y especialidad, incluyendo resultados por régimen, temporalidad, sesión, lado y tipo de evento.
+- Identificar problemas recurrentes, localizar la etapa responsable y cuantificar su frecuencia e impacto observado.
+- Descubrir combinaciones útiles para eventos y contextos concretos, y comprobar que no son producto de muestras pequeñas o selección retrospectiva.
+- Comparar alternativas y presentar propuestas de mejora con evidencia, contraejemplos, confianza, efecto esperado y prueba de validación.
 - Reconstruir la lectura del mercado en el instante de cada evento sin utilizar información futura.
 - Explicar con datos por qué TREND y DIRECCIÓN estaban alineados o desacoplados.
-- Identificar qué componente detectó antes un cambio y demostrar si ese adelanto fue consistente.
-- Comparar los resultados posteriores sin convertir las escalas internas de los motores en una puntuación común artificial.
-- Seguir cada evento desde la decisión original hasta su desenlace real.
 - Mostrar si el precio alcanzó, rechazó, atravesó y aceptó un muro.
-- Diferenciar un evento correcto pero tardío de un evento incorrecto.
-- Separar deficiencias del pilar, trigger, neurona, contexto, muro y calidad de datos.
+- Separar deficiencias del pilar, trigger, neurona, contexto, muro, integración y calidad de datos.
 - Mostrar resultados por familia TREND y LATERAL sin afirmar que una familia futura ya está implementada.
-- Indicar claramente qué se sabe, qué se sospecha y qué no puede determinarse.
-- Producir una narración global útil para auditar y mejorar NEXUS sin intervenir en su operación.
+- Responder directamente qué se sabe, qué se sospecha, qué conviene investigar y qué no puede determinarse.
+- Producir una herramienta de diagnóstico y mejora de NEXUS sin intervenir en su operación.
 
 ## 15. Decisión de alcance de esta propuesta
 
