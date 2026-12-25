@@ -1,0 +1,510 @@
+N-DIR-01_VISION.txt
+text
+═══════════════════════════════════════════════════════════════════
+N-DIR-01 — DIRECCIÓN SOBERANA M5
+═══════════════════════════════════════════════════════════════════
+FAMILIA: DIRECTION
+ESTADO: Reparada v2 (2026-11-08)
+FUNCIÓN: Medir el impulso real del gatillo de 3 velas en M5.
+
+QUÉ HACE:
+- Lee trigger_confirmed + micro_force_score + micro_impulse_pips.
+- Modula la fuerza por el régimen de C1 (dampen-only, nunca >1.0).
+- Reporta dirección (BULLISH/BEARISH/NEUTRAL) + fuerza (FUERTE/MEDIA/DEBIL/RUIDO).
+
+QUÉ NO HACE:
+- NO mide el color de una sola vela.
+- NO veta.
+- NO sustituye a N-TREND-01 ni a N-DIR-02.
+
+INTERPRETACIÓN PARA K1:
+- FAVORABLE → hay impulso M5 real con gatillo confirmado.
+- NEUTRAL → sin gatillo, sin dirección operativa.
+- ADVERSE → impulso débil o régimen adverso.
+
+HISTORIAL DE REPARACIONES:
+- v1: leía kinetic_bias (color de vela). Error conceptual.
+- v2 (2026-11-08): reescrita para leer trigger de 3 velas + régimen C1.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Ninguna definida. Monitorear con Caja Negra.
+═══════════════════════════════════════════════════════════════════
+N-DIR-02_VISION.txt
+text
+═══════════════════════════════════════════════════════════════════
+N-DIR-02 — CONTEXTO HTF (M15 ↔ H1)
+═══════════════════════════════════════════════════════════════════
+FAMILIA: DIRECTION
+ESTADO: Reparada v2 (2026-11-08)
+FUNCIÓN: Confirmar alineación macro entre M15 y H1.
+
+QUÉ HACE:
+- Solo emite si M15 y H1 están alineados (misma dirección).
+- Clasifica la unión: UNION_FRESCA (A), UNION_ESTABLE (B), UNION_DEBIL (C).
+- Se calla (NOT_AVAILABLE) si NO hay unión macro.
+
+QUÉ NO HACE:
+- NO es un gatillo de entrada.
+- NO veta.
+- NO mide tendencia (eso es N-TREND-01).
+- NO duplica lo que hace N-DIR-01.
+
+INTERPRETACIÓN PARA K1:
+- A (UNION_FRESCA) → bonus de confianza macro fuerte.
+- B (UNION_ESTABLE) → confianza media.
+- C (UNION_DEBIL) → cautela, unión existe pero se agota.
+- NOT_AVAILABLE → sin contexto macro, K1 se apoya solo en M5.
+
+HISTORIAL DE REPARACIONES:
+- v1: medía M5 vs M15 (redundante con N-TREND-01).
+- v2 (2026-11-08): reescrita para medir M15 vs H1 (escalón macro).
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar umbrales CONTINUITY_FRESCA_MIN / ESTABLE_MIN con Caja Negra.
+═══════════════════════════════════════════════════════════════════
+N-TREND-01_VISION.txt
+text
+═══════════════════════════════════════════════════════════════════
+N-TREND-01 — TENDENCIA MULTITEMPORAL Y ESPACIO K2
+═══════════════════════════════════════════════════════════════════
+FAMILIA: DIRECTION (operativa)
+ESTADO: Creada (2026-11-08) + Reparada (2026-11-10)
+FUNCIÓN: Medir la tendencia M5 vs M15 y el espacio disponible para K2.
+
+QUÉ HACE:
+- Clasifica en 7 estados: CONFLUENCIA_TOTAL, PULLBACK_CON_ESPACIO_K2_VIABLE,
+  PULLBACK_SIN_ESPACIO_K2, PULLBACK_SIN_FUERZA, POSIBLE_CAMBIO_TENDENCIA,
+  AGOTAMIENTO_M5, RANGO_SIN_DIRECCION.
+- Usa el MISMO piso dinámico que K2 (k2_floor_tp_pips, k2_space_ok).
+- No reporta oportunidad que K2 rechazaría por falta de espacio.
+
+QUÉ NO HACE:
+- NO sustituye a N-DIR-01 (impulso) ni a N-DIR-02 (macro).
+- NO veta.
+- NO decide dirección operacional.
+
+INTERPRETACIÓN PARA K1:
+- CONFLUENCIA_TOTAL → M5 y M15 alineados, entrada de calidad.
+- PULLBACK_* → M5 contra M15, evaluar caso específico.
+- AGOTAMIENTO_M5 → tendencia gastada, no entrar.
+- RANGO_SIN_DIRECCION → no operar tendencia.
+
+HISTORIAL DE REPARACIONES:
+- v1: umbrales de exhaustión descalibrados (0.75/0.40 fuera de rango real).
+- v2 (2026-11-10): umbrales recalibrados + piso dinámico K2 integrado.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar TREND_AGOTADO_BARS = 25 con traces reales.
+═══════════════════════════════════════════════════════════════════
+N-REV-01_VISION.txt
+text
+═══════════════════════════════════════════════════════════════════
+N-REV-01 — GIRO / REVERSIÓN / REBOTE
+═══════════════════════════════════════════════════════════════════
+FAMILIA: CYCLE
+ESTADO: Creada (2026-11-10)
+FUNCIÓN: Detectar cambios estructurales (CHOCH) y clasificar el tipo de evento.
+
+QUÉ HACE:
+- Lee event_memory (CHOCH, SWEEP, REJECTION) + trend_state + structure_state.
+- Distingue 6 estados:
+  • GIRO: CHOCH sin BOS (advertencia temprana, fuerza ≥ 0.45).
+  • REVERSION: CHOCH + BOS en dirección contraria + agotamiento (>0.65).
+  • REBOTE: CHOCH invalidado (tendencia previa sigue).
+  • SWEEP: barrido de liquidez.
+  • AGOTAMIENTO: fatiga sin evento estructural.
+  • NINGUNO: sin evento relevante.
+- Emite AVISO ÚNICO por cambio de estado (State Transition Tracker).
+- Silencia GIRO débil (< 0.45) para no saturar K1.
+
+QUÉ NO HACE:
+- NO veta.
+- NO confunde giro con reversión: giro es advertencia, reversión es confirmación.
+- NO emite eventos débiles.
+
+INTERPRETACIÓN PARA K1:
+- GIRO → ADVERSE (advertencia, K1 baja exposición o exige más confirmación).
+- REVERSION → FAVORABLE (oportunidad en nueva dirección).
+- REBOTE → FAVORABLE (continuación de tendencia previa).
+- SWEEP → NEUTRAL (preludio, esperar resolución).
+- AGOTAMIENTO → ADVERSE (no entrar en dirección previa).
+
+DEFINICIONES CLAVE (para no confundir):
+- CHOCH = cambio de carácter (ruptura de swing). Es AVISO, no confirmación.
+- BOS = break of structure. Es la CONFIRMACIÓN de reversión.
+- Sin BOS → GIRO débil o rebote. Con BOS → REVERSIÓN real.
+
+HISTORIAL DE REPARACIONES:
+- Creada (2026-11-10) con filtros anti-ruido y aviso único.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar umbral EVENT_STRENGTH_SCORE_MIN = 0.45 con Caja Negra.
+═══════════════════════════════════════════════════════════════════
+N-VOL-01_VISION.txt
+text
+═══════════════════════════════════════════════════════════════════
+N-VOL-01 — VOLUMEN INSTITUCIONAL
+═══════════════════════════════════════════════════════════════════
+FAMILIA: KINETIC
+ESTADO: Creada (2026-11-10)
+FUNCIÓN: Calificar la calidad del volumen detrás del movimiento actual.
+
+QUÉ HACE:
+- Compara volumen actual vs. media de 20 velas.
+- Clasifica en 5 estados:
+  • CONFIRMACION_FUERTE (ratio ≥ 2.0x) → entrada LARGA viable.
+  • CONFIRMACION_MODERADA (1.5 - 1.9x) → entrada CORTA/MEDIA.
+  • DIVERGENCIA (precio extremo + volumen débil) → cuidado.
+  • CHURN (volumen alto + rango pequeño) → absorción.
+  • SIN_CONFIRMACION (< 1.5x) → K1 ignora señal de volumen.
+
+QUÉ NO HACE:
+- NO veta.
+- NO bloquea entradas por volumen bajo.
+- NO sustituye a N-KIN-01 ni N-KIN-02.
+
+INTERPRETACIÓN PARA K1:
+- CONFIRMACION_FUERTE → FAVORABLE, puede apuntar a TP LARGO.
+- CONFIRMACION_MODERADA → FAVORABLE, TP CORTO/MEDIO.
+- DIVERGENCIA / CHURN → ADVERSE (advertencia, TP corto si opera).
+- SIN_CONFIRMACION → NEUTRAL (ignorar esta neurona).
+
+FILOSOFÍA CLAVE:
+- En scalping M5, el volumen NO es un interruptor on/off.
+- Es un MODULADOR de la ambición del TP.
+- Volumen débil ≠ no operar. = operar con TP corto.
+
+HISTORIAL DE REPARACIONES:
+- Creada (2026-11-10) con lógica de modulación, no de veto.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar umbrales 1.5x / 2.0x con Caja Negra.
+═══════════════════════════════════════════════════════════════════
+N-TOUCH-01_VISION.txt
+text
+═══════════════════════════════════════════════════════════════════
+N-TOUCH-01 — TOQUES DE NIVEL (FRESCO vs. AGOTADO)
+═══════════════════════════════════════════════════════════════════
+FAMILIA: STRUCTURE
+ESTADO: Creada (2026-11-10)
+FUNCIÓN: Medir si el nivel en frente del precio está fresco (fuerte) o agotado (débil).
+
+QUÉ HACE:
+- Lee tagged_levels (touches, last_touch_bars_ago, volume_avg).
+- Distingue SOPORTE vs RESISTENCIA (obligatorio, nunca ambiguo).
+- Clasifica en 6 estados:
+  • SOPORTE_FRESCO_VALIDADO (2 toques) → rebote probable.
+  • SOPORTE_TESTEADO (3-4) → cautela.
+  • SOPORTE_AGOTADO (5+) → breakdown probable.
+  • RESISTENCIA_FRESCA_VALIDADA (2) → rechazo probable.
+  • RESISTENCIA_TESTEADA (3-4) → cautela.
+  • RESISTENCIA_AGOTADA (5+) → breakout probable.
+
+QUÉ NO HACE:
+- NO veta.
+- NO confunde soporte con resistencia.
+- NO inventa toques si el historial no los trae.
+
+INTERPRETACIÓN PARA K1:
+- SOPORTE_FRESCO_VALIDADO → FAVORABLE BUY.
+- SOPORTE_AGOTADO → ADVERSE BUY (o FAVORABLE SELL).
+- RESISTENCIA_FRESCA_VALIDADA → FAVORABLE SELL.
+- RESISTENCIA_AGOTADA → ADVERSE SELL (o FAVORABLE BUY).
+
+TRABAJO EN CONJUNTO CON N-REV-01:
+- N-REV-01 dice QUÉ (evento: CHOCH, BOS).
+- N-TOUCH-01 dice DÓNDE y QUÉ TAN FUERTE (muro fresco/agotado).
+- Convergencia: N-REV-01 REVERSION + N-TOUCH-01 AGOTADO = señal de alta convicción.
+- Divergencia: N-REV-01 REVERSION + N-TOUCH-01 FRESCO = trampa, K1 descarta.
+
+HISTORIAL DE REPARACIONES:
+- Creada (2026-11-10) con separación contextual soporte/resistencia.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar umbrales de toques (2, 3-4, 5+) con Caja Negra.
+═══════════════════════════════════════════════════════════════════
+N-EQH-01_VISION.txt
+text
+═══════════════════════════════════════════════════════════════════
+N-EQH-01 — EQUAL HIGHS / EQUAL LOWS (PISCINAS DE LIQUIDEZ)
+═══════════════════════════════════════════════════════════════════
+FAMILIA: LIQUIDITY
+ESTADO: Creada (2026-11-10)
+FUNCIÓN: Detectar si el precio interactúa con EQH/EQL y si hubo barrido o ruptura.
+
+QUÉ HACE:
+- Lee tagged_levels (is_equal_high, is_equal_low, equal_touches).
+- Distingue EQH (techo) vs EQL (suelo).
+- Analiza la vela actual (mecha vs cierre) + volumen + ATR.
+- Clasifica en 6 estados válidos:
+  • EQH_SWEPT_VALIDO → trampa alcista, FAVORABLE SELL.
+  • EQL_SWEPT_VALIDO → trampa bajista, FAVORABLE BUY.
+  • EQH_BROKEN_VALIDO → breakout confirmado, FAVORABLE BUY.
+  • EQL_BROKEN_VALIDO → breakdown confirmado, FAVORABLE SELL.
+  • EQH_ACTIVO / EQL_ACTIVO → imán de liquidez, NEUTRAL.
+  • SWEEP_DEBIL → sin volumen ni cuerpo, ignorar.
+
+QUÉ NO HACE:
+- NO veta.
+- NO confunde Sweep con Break (son opuestos).
+- NO sustituye a N-REV-01.
+- NO usa el volumen como interruptor on/off.
+
+INTERPRETACIÓN PARA K1:
+- SWEPT_VALIDO → trampa institucional, operar en contra del barrido.
+- BROKEN_VALIDO → ruptura real, operar a favor (Role Reversal).
+- ACTIVO → imán, no señal, solo contexto para TP.
+
+DIFERENCIA CLAVE:
+- SWEPT = mecha rompe, cierre vuelve → trampa.
+- BROKEN = cierre rompe con cuerpo ≥ 50% ATR → ruptura real.
+- ACTIVO = aún no tocado, es imán.
+
+HISTORIAL DE REPARACIONES:
+- Creada (2026-11-10) con separación Sweep/Break y filtros anti-ruido.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar filtros BREAK_MIN_BODY_ATR_MULT y SWEEP_MIN_VOLUME_RATIO.
+═══════════════════════════════════════════════════════════════════
+N-MEM-01_VISION.txt (PENDIENTE DE CREACIÓN)
+text
+═══════════════════════════════════════════════════════════════════
+N-MEM-01 — MEMORIA DE EVENTOS (PENDIENTE DE CREACIÓN)
+═══════════════════════════════════════════════════════════════════
+FAMILIA: CYCLE
+ESTADO: DISEÑADA, SIN CÓDIGO
+FUNCIÓN (PROPUESTA): Reportar historial de eventos recientes filtrados.
+
+QUÉ DEBERÍA HACER:
+- Leer event_memory.events[] con filtro por bars_ago, status, resolution, strength.
+- Reportar eventos activos vs. confirmados vs. expirados.
+- Alertar a K1 sobre "ruido de eventos" (muchos eventos = mercado agitado).
+
+QUÉ NO DEBERÍA HACER:
+- NO veta.
+- NO duplica N-REV-01 (que ya lee event_memory para CHOCH/BOS).
+- NO duplica N-REV-01.
+
+INTERPRETACIÓN PROPUESTA PARA K1:
+- MEMORIA_LIMPIA → sin eventos recientes, mercado tranquilo.
+- MEMORIA_ACTIVA → eventos pendientes, precaución.
+- MEMORIA_AGITADA → muchos eventos recientes, no operar.
+
+NOTA:
+- Su diseño debe coordinarse con N-REV-01 para no duplicar.
+- Considerar si es realmente necesaria o si N-REV-01 cubre todo.
+═══════════════════════════════════════════════════════════════════
+═══════════════════════════════════════════════════════════════════
+N-MEM-01 — MEMORIA DE EVENTOS (RADAR DE CONTEXTO ESTRUCTURAL)
+═══════════════════════════════════════════════════════════════════
+FAMILIA: CYCLE (Contexto Estructural)
+ESTADO: Creada (2026-11-10)
+FUNCIÓN: Medir la densidad y el conflicto de los eventos en la memoria para decirle a K1 si el mercado está limpio o es un "campo minado".
+
+QUÉ HACE:
+- Lee event_memory.events[] (filtrado por status: ACTIVE, CONFIRMED, WEAKENED y bars_ago <= 25).
+- Cuenta los eventos activos y detecta si hay direcciones opuestas (conflicto).
+- Clasifica el estado del terreno en 4 categorías:
+  • MEMORIA_LIMPIA (0-1 evento): Entorno estable. FAVORABLE.
+  • MEMORIA_ACTIVA (2-3 eventos, misma dirección): Estructura clara y unidireccional. NEUTRAL.
+  • MEMORIA_CONFLICTIVA (2-3 eventos, direcciones opuestas): Señales contradictorias. ADVERSE.
+  • MEMORIA_AGITADA (4+ eventos activos): Ruido estructural extremo. ADVERSE.
+
+QUÉ NO HACE:
+- NO veta operaciones.
+- NO sustituye a N-REV-01 (que busca el evento específico como un CHOCH o SWEEP).
+- NO genera eventos nuevos. Solo lee los existentes en la memoria.
+- NO confunde cantidad con calidad. Un solo evento de fuerza 0.9 vale más que tres de 0.1, pero si hay muchos eventos, el mercado es ruidoso.
+
+INTERPRETACIÓN PARA K1:
+- MEMORIA_LIMPIA → FAVORABLE. K1 puede confiar en las señales de dirección y tendencia sin ruido estructural de fondo.
+- MEMORIA_ACTIVA → NEUTRAL. Hay estructura, K1 usa el sesgo (bias) reportado en metadata para confirmar su dirección.
+- MEMORIA_CONFLICTIVA → ADVERSE. El mercado está indeciso. K1 debe reducir exposición o exigir mucha más confirmación de N-DIR-01 y N-TREND-01.
+- MEMORIA_AGITADA → ADVERSE. El mercado es un caos de eventos. K1 debe evitar operar hasta que la memoria se limpie.
+
+TRABAJO EN CONJUNTO:
+- Actúa como un "Chop Filter" (Filtro de Ruido). Cuando el mercado está agitado o conflictivo, K1 sabe que las señales de otras neuronas pierden fiabilidad.
+- Se complementa con N-REV-01: N-REV-01 dice QUÉ evento ocurrió; N-MEM-01 dice CUÁNTOS eventos están compitiendo por el control.
+
+HISTORIAL DE REPARACIONES:
+- Creada (2026-11-10) con lógica de Radar de Contexto y filtro de ruido.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar umbrales de conteo (1, 3, 4+) con Caja Negra.
+- Evaluar si se debe ponderar el conteo por la fuerza del evento (strength) en futuras versiones.
+═══════════════════════════════════════════════════════════════════
+
+═══════════════════════════════════════════════════════════════════
+N-KIN-01 — PATRONES DE VELA DE CONFIRMACIÓN (FILTRO DE SEGURIDAD)
+═══════════════════════════════════════════════════════════════════
+FAMILIA: KINETIC (Confluencia Visual)
+ESTADO: Rediseñada (2026-11-10) - Antigua Neurona de Masa de Impulso
+FUNCIÓN: Detectar patrones de vela con formación matemática estricta y respaldo de volumen. Actúa como un filtro de seguridad y confirmación, NO como un gatillo de entrada.
+
+QUÉ HACE:
+- Escanea la vela M5 actual, la anterior y la previa (para patrones de 3 velas).
+- Exige filtros obligatorios para emitir:
+  1. Volumen fuerte (Ratio >= 1.5x la media de 20).
+  2. Formación matemática estricta (no visual).
+  3. Tamaño relevante en relación al ATR.
+- Clasifica en 6 patrones válidos:
+  • PATRON_ENVOLVENTE_ALCISTA / PATRON_ENVOLVENTE_BAJISTA (El cuerpo actual engulle al anterior).
+  • PATRON_MARTILLO_ALCISTA / PATRON_MARTILLO_BAJISTA (Mecha >= 2x cuerpo, Cuerpo 20%-40% del rango, Rango >= 1.0x ATR).
+  • PATRON_ESTRELLA_MANANA / PATRON_ESTRELLA_TARDE (Patrón de 3 velas con vela de indecisión en el medio).
+
+QUÉ NO HACE:
+- NO es un gatillo de entrada (K1 no debe operar solo porque aparezca).
+- NO veta operaciones.
+- NO busca patrones subjetivos o ambiguos. Si no cumple los ratios matemáticos exactos, emite NINGUNO.
+- NO detecta Doji (prohibido por ser ruido estadístico en M5).
+
+INTERPRETACIÓN PARA K1:
+- PATRON_ALCISTA (Envolvente/Martillo/Estrella Mañana) → FAVORABLE. Si K1 ya tiene un sesgo BUY de N-DIR-01 y N-TREND-01, este patrón es un "voto extra" de alta calidad.
+- PATRON_BAJISTA (Envolvente/Estrella Fugaz/Estrella Tarde) → ADVERSE. Refuerza el sesgo SELL.
+- NINGUNO → NEUTRAL. Lo más común. K1 ignora esta neurona y opera basándose en las demás metadatas.
+
+FILOSOFÍA Y EVIDENCIA EXPERTA:
+- Los patrones de vela en M5 son ruido por defecto. Solo tienen valor si se forman con ratios matemáticos estrictos y volumen institucional.
+- Esta neurona es un escudo de seguridad. Su presencia (poco frecuente) eleva la convicción de una operación que ya está justificada por la dirección y la tendencia. No obliga a operar ni bloquea si no aparece.
+
+HISTORIAL DE REPARACIONES:
+- Creada (2026-11-10): Rediseñada para eliminar la antigua lógica de "masa" y enfocarse en patrones estrictos con validación de volumen.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar si el ratio de mecha (2x cuerpo) y el tamaño del cuerpo (20-40%) son óptimos para EURUSD M5 con datos de Caja Negra.
+═══════════════════════════════════════════════════════════════════
+
+
+═══════════════════════════════════════════════════════════════════
+N-KIN-02 — CALIDAD DE ENTRADA (GATE DE EJECUCIÓN)
+═══════════════════════════════════════════════════════════════════
+FAMILIA: KINETIC (Ejecución)
+ESTADO: Validada (2026-11-10). Sin cambios en código.
+FUNCIÓN: Evaluar la calidad mecánica del disparo en el instante de la entrada.
+
+QUÉ HACE:
+- Calcula un score ponderado (0 a 1) con 5 componentes:
+  • 25% candle_trigger_quality
+  • 20% entry_quality_score
+  • 15% execution_timing_score
+  • 20% signal_to_noise_ratio (normalizado)
+  • 20% orderflow_pressure_score (alineado con la dirección)
+- Aplica moduladores por kinetic_phase y cargo_freshness.
+- Clasifica en FAVORABLE / CONDITIONAL / NEUTRAL / ADVERSE.
+
+QUÉ NO HACE (SEPARACIÓN DE PODERES):
+- NO sabe la dirección (eso es N-DIR-01).
+- NO sabe la tendencia (eso es N-TREND-01).
+- NO calcula muros (eso es N-TOUCH-01 / N-GEO-01).
+- NO decide corto/medio/largo (eso es K2).
+- NO ve el spread ni el dinero (eso es Capa 7).
+- NO veta. Solo evalúa la calidad del disparo.
+
+INTERPRETACIÓN PARA K1:
+- FAVORABLE → Entrada quirúrgica. K1 puede confiar en que el gatillo es limpio.
+- CONDITIONAL → Buena calidad con reservas. K1 puede operar con precaución.
+- NEUTRAL → Calidad media. K1 debe exigir más confirmación de otras neuronas.
+- ADVERSE → Mala calidad. K1 no debería jalar el gatillo aunque la dirección sea correcta.
+
+SINERGIA CON OTRAS NEURONAS:
+- N-DIR-01 aporta la DIRECCIÓN. N-KIN-02 aporta la CALIDAD de ejecución.
+- N-VOL-01 aporta el VOLUMEN. N-KIN-02 aporta el ORDERFLOW y TIMING.
+- N-TREND-01 aporta la ESTRUCTURA. N-KIN-02 aporta la limpieza del disparo.
+- N-TOUCH-01 aporta el MURO. N-KIN-02 aporta la calidad del gatillo en ese muro.
+
+EVIDENCIA EXPERTA:
+- DCG Master Execution Gate v5.0: puntuación ponderada multifactor[reference:6].
+- Ladder Scalper: filtro "No-Chase" para evitar entradas tardías[reference:7].
+- Volatility, Flow & Liquidity Engine: señal accionable solo con presión,
+  order flow y liquidez confluyentes[reference:8].
+
+HISTORIAL DE REPARACIONES:
+- Sin reparaciones. La lógica original es correcta y está alineada con
+  los principios de ejecución institucional.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar los pesos (25/20/15/20/20) con datos de Caja Negra para
+  EURUSD M5.
+═══════════════════════════════════════════════════════════════════
+
+═══════════════════════════════════════════════════════════════════
+N-CYC-02 — FATIGA DEL MOVIMIENTO (MEDIDOR DE AGOTAMIENTO)
+═══════════════════════════════════════════════════════════════════
+FAMILIA: CYCLE (Contexto de Agotamiento)
+ESTADO: Validada (2026-11-10). Sin cambios en código.
+FUNCIÓN: Medir el nivel de fatiga del movimiento actual. Informa sobre el riesgo de continuación, NO sobre una reversión.
+
+QUÉ HACE:
+- Calcula un fatigueScore (0 a 1) ponderando múltiples factores:
+  • 30% trend_exhaustion_risk
+  • 25% cycle_turning_score
+  • 20% mean_reversion_pressure_score
+  • 15% (1 - trade_life_expectancy)
+  • 10% is_climax_reversal_risk
+- Aplica moduladores por ciclo (turning, reversion, trade_life) y por entorno C1 (volatilidad, ATR).
+- Clasifica en FAVORABLE / CONDITIONAL / NEUTRAL / ADVERSE.
+
+QUÉ NO HACE (SEPARACIÓN DE PODERES):
+- NO veta operaciones.
+- NO emite una señal de reversión (eso es N-REV-01).
+- NO decide la dirección (eso es N-DIR-01).
+- NO calcula muros (eso es N-TOUCH-01).
+
+INTERPRETACIÓN PARA K1:
+- FAVORABLE (<= 0.30) → Movimiento fresco. K1 puede continuar en la dirección actual.
+- CONDITIONAL (<= 0.50) → Fatiga moderada. K1 puede operar, pero con precaución.
+- NEUTRAL (<= 0.70) → Fatiga elevada. K1 debe ser muy selectivo.
+- ADVERSE (> 0.70) → Movimiento agotado. K1 debe evitar nuevas entradas en la dirección del movimiento agotado. El riesgo de continuación es alto.
+
+FILOSOFÍA (EVIDENCIA EXPERTA):
+- El agotamiento es un "freno", no una señal de reversión. Un score alto indica que el movimiento está perdiendo fuerza, pero no garantiza que vaya a revertir.
+- La detección es multifactorial: estiramiento (stretch), saturación (saturation) y desvanecimiento del momentum (momentum fade) son los componentes estándar.
+- La divergencia de RSI/MACD se usa para gestionar una operación, no para entrar en contra de la tendencia.
+
+HISTORIAL DE REPARACIONES:
+- Sin reparaciones. La lógica original es correcta.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar los pesos (30/25/20/15/10) con datos de Caja Negra.
+═══════════════════════════════════════════════════════════════════
+
+═══════════════════════════════════════════════════════════════════
+N-CYC-03 — TOXICIDAD Y RIESGO DE COLA (RADAR DE ENTORNO HOSTIL)
+═══════════════════════════════════════════════════════════════════
+FAMILIA: CYCLE (Contexto de Riesgo)
+ESTADO: Validada (2026-11-10). Sin cambios en código.
+FUNCIÓN: Informar si el entorno actual es tóxico o si hay un riesgo de cola elevado. NO veta operaciones.
+
+QUÉ HACE:
+- Calcula un riskScore (0 a 1) ponderando múltiples factores:
+  • 35% market_toxicity_level (VPIN proxy)
+  • 30% tail_risk_expansion (cisne negro / expansión violenta)
+  • 20% macro_volatility_state (EXTREMA=1.0, EXPANSION=0.75, NORMAL=0.25, COMPRESION=0.0)
+  • 15% macro_volatility_expansion_risk
+- Aplica moduladores por squeeze activo y volatilidad_z extrema.
+- Clasifica en FAVORABLE / CONDITIONAL / NEUTRAL / ADVERSE.
+
+QUÉ NO HACE (SEPARACIÓN DE PODERES):
+- NO veta operaciones.
+- NO decide la dirección (eso es N-DIR-01).
+- NO calcula muros (eso es N-TOUCH-01).
+- NO mide el volumen de la vela actual (eso es N-VOL-01).
+
+INTERPRETACIÓN PARA K1:
+- FAVORABLE (< 0.30) → Entorno limpio. Toxicidad y riesgo de cola bajos. K1 puede operar con confianza.
+- CONDITIONAL (0.30 - 0.50) → Riesgo moderado. K1 debe ser cauteloso, reducir tamaño o exigir más confirmación.
+- NEUTRAL (0.50 - 0.70) → Riesgo elevado. K1 debe evitar nuevas entradas.
+- ADVERSE (> 0.70) → Entorno tóxico o con alto riesgo de cola. K1 debe abstenerse de operar.
+
+FILOSOFÍA (EVIDENCIA EXPERTA):
+- La toxicidad del flujo (VPIN alto) indica que los traders informados dominan el mercado, lo que genera alto slippage y un entorno peligroso para el scalping.
+- El riesgo de cola (cisne negro) es una realidad en M5, especialmente en ventanas de rollover o noticias, donde el spread se dispara.
+- El squeeze de volatilidad es una "energía almacenada" que precede a expansiones violentas (riesgo de cola).
+- La volatilidad_z alta (> 2.0) y el estado EXTREMA son señales de un entorno degradado.
+
+HISTORIAL DE REPARACIONES:
+- Sin reparaciones. La lógica original es correcta y alineada con los estándares institucionales.
+
+PRÓXIMAS MEJORAS (PENDIENTE):
+- Validar los pesos (35/30/20/15) con datos de Caja Negra.
+═══════════════════════════════════════════════════════════════════
