@@ -547,20 +547,26 @@ El narrador debe conservar estas distinciones y evaluar cada evento dentro del c
 
 ## 9. Lectura global que debería entregar
 
-La salida del narrador principal debe organizar la información en bloques reconocibles:
+La salida principal no debe ser una repetición de todos los datos ni un informe enorme en cada ciclo. Debe tener dos modos complementarios:
 
-1. **Lectura del mercado:** régimen H1, contexto M15, estado M5 y ubicación del precio.
-2. **Lectura de pilares:** TREND y DIRECCIÓN por temporalidad, MICRODIRECCIÓN y TRIGGER, con sus metadatos nativos.
-3. **Relación entre pilares:** alineación, conflicto, desfase, duración y evolución del desacople.
-4. **Cronología multitemporal:** qué cambió primero, qué confirmó después y cuánto tardó cada temporalidad.
-5. **Valoración de eventos:** neurona, identidad, decisión original, contexto y evidencia que la sustentó.
-6. **Seguimiento del precio:** recorrido favorable y adverso, continuidad, retroceso, agotamiento y desenlace.
-7. **Forense de muros:** muro relevante, contacto, rechazo, ruptura, aceptación, recuperación y continuidad posterior.
-8. **Diagnóstico:** deficiencias sustentadas, causas probables, causas concurrentes y aspectos no determinables.
-9. **Estadística contextual:** resultados agrupados por régimen, temporalidad, neurona, lado, sesión y tipo de muro, siempre mostrando el tamaño de muestra.
-10. **Preguntas pendientes:** hipótesis que necesitan más evidencia y pruebas concretas que podrían resolverlas.
+- **Vista integrada:** lectura compacta del estado y de los problemas activos, con referencias a la evidencia original.
+- **Respuesta diagnóstica dirigida:** respuesta profunda a una pregunta, evento, neurona, combinación o período concreto, consultando las fuentes y ventanas necesarias.
 
-La narración debe explicar el motivo de cada conclusión y señalar los registros que la sustentan. No basta con decir «TREND está mal», «DIRECCIÓN llegó tarde» o «la neurona falló».
+Cuando se solicite una explicación o se detecte un patrón importante, el narrador debe entregar:
+
+1. **Respuesta directa:** qué ocurre y cuál es la conclusión principal.
+2. **Origen y localización:** fenómeno, capa, módulo, neurona, temporalidad y primer registro verificable.
+3. **Cronología:** primera evidencia, detección, confirmación, aprobación, posible bloqueo y desenlace.
+4. **Calidad del evento:** válido, oportuno, tardío, temprano no confirmado, falso, invalidado, duplicado, en curso o no evaluable.
+5. **Duración y oportunidad:** cuánto permaneció activo y cuánto tiempo o recorrido útil conservó.
+6. **Comportamiento posterior:** recorrido favorable/adverso, continuidad, retroceso, muro y desenlace.
+7. **Relaciones y combinaciones:** qué pilares coincidieron, en qué orden, cuánto duró la relación y qué resultado se observó.
+8. **Problema identificado:** dónde está, a quién afecta, con qué frecuencia aparece y qué impacto observable tiene.
+9. **Propuesta de mejora:** qué conviene investigar o validar y por qué, sin ejecutar cambios.
+10. **Evidencia y límites:** eventos de soporte, contraejemplos, muestra, procedencia, confianza y datos faltantes.
+11. **Siguiente prueba:** qué comparación o validación puede confirmar o descartar la propuesta.
+
+La respuesta debe identificar el evento, la etapa y la evidencia concreta que sostienen cada afirmación. La unificación debe permitir pasar de una pregunta global a un caso individual y de ese caso a su historial comparable. No exige recalcular todo el sistema en cada consulta: debe reutilizar los análisis existentes y profundizar únicamente donde la pregunta lo requiera.
 
 ## 10. Indicadores y comparaciones necesarias
 
@@ -651,14 +657,15 @@ La construcción debe realizarse en orden y con validación de datos antes de mo
 
 **Resultado esperado:** ficha forense completa por evento y diagnóstico comparable por neurona, especialidad y contexto.
 
-### Fase 3 — Incorporación progresiva de evaluaciones posteriores por neurona
+### Fase 3 — Comparación de combinaciones y evaluación por especialidad
 
-- Implementar, cuando corresponda y de forma separada, la Etapa B descrita en README NEURONAS CON RUPTURA.
-- Conservar intacta la Etapa A de cada neurona.
-- Mantener la identidad y el seguimiento del evento.
-- Hacer que el narrador global reciba y contraste ambos resultados.
+- Comparar combinaciones de pilares y secuencias de detección según tipo de evento, régimen, temporalidad, sesión, lado y muro.
+- Medir el aporte incremental de cada componente, detectar redundancias y localizar contradicciones recurrentes.
+- Comparar primero cada neurona contra su propio historial y después contra especialidades realmente comparables.
+- Incorporar, cuando corresponda y de forma separada, la Etapa B descrita en README NEURONAS CON RUPTURA, conservando intacta la Etapa A.
+- Separar la muestra utilizada para descubrir combinaciones de los períodos posteriores usados para validarlas.
 
-**Resultado esperado:** responsabilidad por evento y diagnóstico transversal, sin alterar las decisiones originales.
+**Resultado esperado:** combinaciones candidatas y perfiles de calidad por especialidad, con límites y evidencia suficiente para decidir qué merece una prueba independiente.
 
 ### Fase 4 — Priorización de problemas y propuestas de mejora
 
