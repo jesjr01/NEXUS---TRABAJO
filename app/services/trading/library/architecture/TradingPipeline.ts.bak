@@ -1,0 +1,975 @@
+import { ModelManager } from '../core/ModelManager';
+import { ContextAdaptationEngineV3 } from '../context/ContextAdaptationEngineV3';
+import { ModelPrediction } from '../core/interfaces';
+import { DEFAULT_MOTOR_WEIGHTS } from '../../../../types/trading';
+import { AgenteVitalCapa7 } from '@/app/sistemas_autonomos/receptor_vital/AgenteVitalCapa7';
+// [ETAPA COMPLEMENTARIA + 1.3] Nuevos imports multi-temporal
+import { TemporalOrganizer_Capa40 }      from '../models/advanced/TemporalOrganizer_Capa40';
+import { TemporalOrganizer_Capa50 }      from '../models/combined/TemporalOrganizer_Capa50';
+// [CAPA 6] Router principal de señales
+import { TemporalOrganizer_Capa60, SignalFusionInput } from '../signal/TemporalOrganizer_Capa60';
+// [FACE 3 — B5] Imports C4 por mercado
+// [FASE 2 — ROUTER EURUSD] Agente Enrutador nativo Capa 4.0
+import { EURUSD_ClusterRouter } from '../models/advanced/EURUSD/EURUSD_ClusterRouter';
+// [LIMPIEZA FASE 5] Solo EUR/USD activo. BTCUSD, GBPUSD, SP500 desconectados en Capa 6.
+// [FACE 3 — B5] Imports C7 DRE por mercado
+import { TemporalOrganizer_Capa70 } from '../risk/TemporalOrganizer_Capa70';
+// [LIMPIEZA FASE 5] DRE de BTCUSD, GBPUSD, SP500 desconectados.
+// [NQCL-5 — FASE 1] Telemetría institucional — observer pasivo
+import { AgenteTelemetry_Observer } from '@/app/nexus_control/05_telemetry/agents/AgenteTelemetry_Observer';
+// [NQCL-2 — FASE 2] Auditoría anti-sobreajuste
+import { OverfittingDetector } from '@/app/nexus_control/02_overfitting_detector/OverfittingDetector';
+// [NQCL-3 — FASE 2] Control de riesgo de portfolio
+import { PortfolioRiskEngine } from '@/app/nexus_control/03_portfolio_risk/PortfolioRiskEngine';
+// [NQCL-6 — FASE 5] Auto-Adaptación — umbrales dinámicos
+import { AdaptationConfigStore } from '@/app/nexus_control/06_auto_adaptation/AdaptationConfigStore';
+// [NQCL-7 — FASE 5] Meta-Orquestador — gobierno autónomo por mercado
+import { MetaOrchestrator }      from '@/app/nexus_control/07_meta_orchestrator/MetaOrchestrator';
+
+// [FASE 4] Watchdog Causal y Caja Negra
+import { WatchdogSupervisor } from '@/nexus_blackbox_system/WatchdogSupervisor';
+import { AgenteObservador } from '@/nexus_blackbox_system/AgenteObservador';
+import { WatchdogCausal } from '@/nexus_blackbox_system/WatchdogCausal';
+
+export interface PipelineTelemetry {
+  cycleContext?: { cycleId: string; snapshotId: string; rootTimestamp: number };
+  cae: any;
+  modelPredictions: Record<string, ModelPrediction>;
+  sfe: any;
+  dre: any;
+  latency: number;
+}
+
+export interface PipelineResult {
+  signal: any | null;
+  telemetry: PipelineTelemetry | null;
+}
+
+/**
+ * SISTEMA ARQUITECTÓNICO INSTITUCIONAL — REGLAS OBLIGATORIAS
+ * 
+ * CAPA 0 → INPUT (Data & Config)
+ * CAPA 1 → CAE (Context Adaptation Engine)
+ * CAPA 2 → BÁSICOS (Feature Engine)
+ * CAPA 3 → CUANTITATIVOS (Mathematical Models)
+ * CAPA 4 → ADVANCED ENGINE (Ensemble & Feature Weighting)
+ * CAPA 5 → COMBINED (Activo / Timeframe Adaptation)
+ * CAPA 6 → SFE (Signal Fusion Engine)
+ * CAPA 7 → DRE (Decision & Risk Engine)
+ * CAPA 8 → EXECUTION LAYER (Broker / API)
+ * 
+ * FLUJO OBLIGATORIO:
+ * INPUT → CAE → BÁSICOS → CUANTITATIVOS → ADVANCED → COMBINED → SFE → DRE → EXECUTION
+ */
+// ─────────────────────────────────────────────────────────────────────────────
+// HELPERS PRIVADOS — ETAPA COMPLEMENTARIA
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Enriquece un array de candles con ATR y volatility_z del caeResult.
+ * Replica la lógica de enrichedData (líneas 97-113) para cualquier TF.
+ */
+function enrichCandles(candles: any[], caeRes: any): any[] {
+  return candles.map((d: any, i: number) => {
+    if (i === 0) return { ...d, atr: d.high - d.low, volatility_z: caeRes.volatility_z ?? 0 };
+    const prev = candles[i - 1];
+    return {
+      ...d,
+      atr: Math.max(d.high - d.low, Math.abs(d.high - prev.close), Math.abs(d.low - prev.close)),
+      volatility_z: d.volatility_z ?? caeRes.volatility_z ?? 0
+    };
+  });
+}
+
+/**
+ * Ejecuta solo los modelos cuyos IDs están en allowedIds sobre candles dados.
+ * - GARCH corre primero para inyectar sigma_forecast.
+ * - MICROSTRUCTURE se excluye (solo aplica para TF de operación).
+ */
+function runSubsetModels(
+  allowedIds: ReadonlySet<string>,
+  enriched: any[],
+  basicModels: any[],
+  quantModels: any[],
+  applyParams: (m: any) => void
+): Record<string, ModelPrediction> {
+  const result: Record<string, ModelPrediction> = {};
+  const GARCH_ID = 'math_garch_volatility';
+  const MICRO_ID = 'math_basic_microstructure_regime_v1';
+
+  // GARCH primero — provee sigma_forecast para MonteCarlo y VaR
+  if (allowedIds.has(GARCH_ID)) {
+    const garch = quantModels.find((m: any) => m.id === GARCH_ID);
+    if (garch && garch.status !== 'inactive') {
+      applyParams(garch);
+      const pred = garch.predict(enriched);
+      if (pred) {
+        result[GARCH_ID] = { ...pred, status: 'active' } as any;
+        const last = enriched[enriched.length - 1];
+        if (last && pred.metadata?.volatility_forecast)
+          last.sigma_forecast = pred.metadata.volatility_forecast;
+      }
+    }
+  }
+
+  // C2 básicos del subset (MICROSTRUCTURE excluido)
+  for (const model of basicModels.filter((m: any) => allowedIds.has(m.id) && m.id !== MICRO_ID)) {
+    if (model.status === 'inactive') continue;
+    applyParams(model);
+    const pred = model.predict(enriched);
+    if (pred) result[model.id] = { ...pred, status: 'active' } as any;
+  }
+
+  // C3 cuantitativos del subset (GARCH ya ejecutado)
+  for (const model of quantModels.filter((m: any) => allowedIds.has(m.id) && m.id !== GARCH_ID)) {
+    if (model.status === 'inactive') continue;
+    applyParams(model);
+    const pred = model.predict(enriched);
+    if (pred) result[model.id] = { ...pred, status: 'active' } as any;
+  }
+
+  return result;
+}
+
+export class TradingPipeline {
+
+  // [STYLE AWARENESS - FASE 6] Memoria de estilo para logs visuales sin saturar consola
+  private static lastActiveStyle: Record<string, string> = {};
+
+  // ── [FASE 4 — WATCHDOG SUPERVISOR] ─────────────────────────────────
+  // El control real ahora lo tiene nexus_blackbox_system/WatchdogSupervisor.ts
+  // ───────────────────────────────────────────────────────────────────
+  public static reportParseFailure() {
+    WatchdogSupervisor.reportParseError();
+  }
+
+  public static resetWatchdog() {
+    // El Watchdog Causal externo es auto-curable por ventana temporal.
+    // Este método se mantiene por retrocompatibilidad con las rutas de API.
+  }
+
+  public static execute(chartData: any[], settings: any, capital: number = 10000, activePair: string = 'EURUSD', activeStyle?: string): PipelineResult {
+    const currentStyle = activeStyle ?? 'SCALPING';
+    if (TradingPipeline.lastActiveStyle[activePair] !== currentStyle) {
+      TradingPipeline.lastActiveStyle[activePair] = currentStyle;
+      const colors: Record<string, string> = {
+        'SCALPING': '\x1b[36m\x1b[1m⚡ SCALPING\x1b[0m',
+        'INTRADAY': '\x1b[33m\x1b[1m⏱️ INTRADAY\x1b[0m',
+        'SWING': '\x1b[35m\x1b[1m🛡️ SWING\x1b[0m',
+        'POSITION': '\x1b[34m\x1b[1m🏛️ POSITION\x1b[0m'
+      };
+      const displayStyle = colors[currentStyle] || currentStyle;
+      console.log(`\n\x1b[45m\x1b[37m[NEXUS STYLE SHIFT]\x1b[0m \x1b[1m${activePair}\x1b[0m ha cambiado su horizonte operativo a ${displayStyle}. Recalibrando matemática C1-C7...\n`);
+    }
+
+    WatchdogSupervisor.reportSignal(); // Medición de Throughput para detectar tormentas
+
+    if (WatchdogSupervisor.getStatus() === 'SAFE') {
+      console.warn(`⛔ [PIPELINE BLOCKED] SAFE_MODE ACTIVO en ${activePair}. Esperando estabilización de infraestructura.`);
+      AgenteObservador.capturarRastro('BLOQUEO', activePair, currentStyle, `WATCHDOG-BLOCK-${Date.now()}`, {
+        blockReason: 'SISTEMA_EN_COMA_INDUCIDO_POR_SOBRECARGA',
+        symbol: activePair,
+        timestamp: Date.now()
+      });
+      return { signal: null, telemetry: null };
+    }
+
+    if (WatchdogSupervisor.getStatus() === 'DEGRADED') {
+      // En modo degradado limitamos procesamiento pesado (e.g. no procesamos M1 si hay estrés)
+      if (chartData.length > 0 && chartData[0]?.timeframe === 'M1') {
+        console.warn(`⚠️ [PIPELINE DEGRADADO] Descartando señal M1 de ${activePair} para aliviar Event Loop.`);
+        return { signal: null, telemetry: null };
+      }
+    }
+
+    const startTime = performance.now();
+    // [REPARACIÓN CAJA NEGRA] Heredar ID de Capa 0 para unir la cadena forense
+    const snapshotId = settings?.datoId || Date.now();
+
+    if (!chartData || chartData.length === 0) {
+      console.warn('[PIPELINE BLOCKED] No valid market data');
+      return { signal: null, telemetry: null };
+    }
+
+    if (chartData.length < 30) {
+      return { signal: null, telemetry: null };
+    }
+
+    // =======================================================================
+    // [CAJA NEGRA] TRAZABILIDAD CAPA 0 — DATOS SANITIZADOS (3 CONTEXTOS)
+    // Captura forense del estado exacto entregado por Capa 0 antes de C1.
+    // snapshotId heredado de Capa 0 — garantiza cadena forense 1:1.
+    // =======================================================================
+    try {
+      // 1. Contexto Operacional (TF de operación — M5, M15, H1 según estilo)
+      AgenteObservador.capturarRastro(
+        'APROBADA', activePair, currentStyle,
+        `CAPA0-OPERACIONAL-${settings?.timeframe || 'UNK'}-${snapshotId}`,
+        chartData
+      );
+
+      // 2. Contexto Mayor (H1, H4, D1, W1 según estilo)
+      if (settings?.multiTimeframeContext?.mayor?.candles?.length > 0) {
+        AgenteObservador.capturarRastro(
+          'APROBADA', activePair, currentStyle,
+          `CAPA0-MAYOR-${settings.multiTimeframeContext.mayor.timeframe || 'UNK'}-${snapshotId}`,
+          settings.multiTimeframeContext.mayor.candles
+        );
+      }
+
+      // 3. Contexto Menor (M15, H1, H4 según estilo)
+      if (settings?.multiTimeframeContext?.menor?.candles?.length > 0) {
+        AgenteObservador.capturarRastro(
+          'APROBADA', activePair, currentStyle,
+          `CAPA0-MENOR-${settings.multiTimeframeContext.menor.timeframe || 'UNK'}-${snapshotId}`,
+          settings.multiTimeframeContext.menor.candles
+        );
+      }
+    } catch (e) {
+      // Falla silenciosa — latencia cero requerida por arquitectura
+    }
+    // =======================================================================
+
+    const manager = ModelManager.getInstance();
+    // getActiveModels ahora devuelve TODOS los modelos (activos e inactivos)
+    const allModels = manager.getActiveModels();
+
+    // ==========================================
+    // CAPA 1: CAE (Context Adaptation Engine)
+    // ==========================================
+    // PUENTE C1 — Pasar opciones de entorno disponibles al CAE
+    // Cuando C0 entregue spread real del broker, llegará en settings.spread automáticamente
+    const caeResult = ContextAdaptationEngineV3.process(chartData, settings?.timeframe || 'H1', {
+      spread:     settings?.spread     ?? 0.0001,
+      slippage_k: settings?.slippage_k ?? 0.1,
+      activeStyle: activeStyle ?? 'SCALPING',
+    });
+    if (!caeResult) return { signal: null, telemetry: null };
+
+    // [CAJA NEGRA] TRAZABILIDAD CAPA 1 — CAE Resultado Operacional
+    try {
+      AgenteObservador.capturarRastro(
+        'APROBADA', activePair, currentStyle,
+        `CAPA1-CAE-OPERACIONAL-${settings?.timeframe || 'UNK'}-${snapshotId}`,
+        caeResult
+      );
+    } catch (e) { /* falla silenciosa */ }
+
+    // [FILTRO 1.5 - HIGIENE DE MERCADO ABSOLUTA (DUAL FILTER)]
+    const MARKET_FLOORS: Record<string, number> = {
+      'EURUSD': 0.00020,
+      'GBPUSD': 0.00025,
+      'XAUUSD': 1.50,
+      'BTCUSD': 100.0,
+      'SP500':  5.0
+    };
+    const floor = MARKET_FLOORS[activePair] || 0;
+    if (floor > 0 && caeResult.atr_absolute < floor && caeResult.atr_ratio < 0.8) {
+      const partialTelemetry: PipelineTelemetry = {
+        cae: caeResult,
+        modelPredictions: {},
+        sfe: null,
+        dre: null,
+        latency: performance.now() - startTime
+      };
+      console.log(`[HIGIENE MERCADO] ⛔ Abortado: ${activePair} muerto. ATR: ${caeResult.atr_absolute.toFixed(5)}, Ratio: ${caeResult.atr_ratio.toFixed(2)}`);
+      return { signal: null, telemetry: partialTelemetry };
+    }
+
+    // [FILTRO 1 - CONFIG DEL ENTORNO]: Volatilidad mínima permitida (Flat Market)
+    // [REP 4 - FASE 2] Filtro LOW_VOL ahora responde dinámicamente al slider minVolatility del panel.
+    // Antes: umbral fijo (Z_vol < -1), el slider solo activaba/desactivaba el filtro sin efecto real.
+    // Ahora: minVolatility=0 → filtro desactivado | minVolatility>0 → umbral Z-score dinámico.
+    //   minVol=0.05 (default) → Z_threshold=-1.0 (comportamiento original)
+    //   minVol=0.02          → Z_threshold=-1.9 (más permisivo)
+    //   minVol=0.01          → Z_threshold=-2.5 (muy permisivo)
+    //   minVol=0.00          → filtro DESACTIVADO (el usuario quitó el filtro)
+    const minVol = settings?.engine?.minVolatility ?? 0.05;
+    if (minVol > 0) {
+      const volZ = caeResult.volatility_z ?? 0;
+      // Escalar el umbral Z linealmente: minVol 0.05 → -1.0 | minVol 0.01 → -2.5
+      const zThreshold = -1.0 - ((0.05 - Math.min(minVol, 0.05)) / 0.04) * 1.5;
+      if (volZ < zThreshold) {
+        const partialTelemetry: PipelineTelemetry = {
+          cae: caeResult,
+          modelPredictions: {},
+          sfe: null,
+          dre: null,
+          latency: performance.now() - startTime
+        };
+        return { signal: null, telemetry: partialTelemetry };
+      }
+    }
+    // Si minVol === 0: no filtra por volatilidad (usuario desactivó explícitamente el filtro)
+
+    // [FASE 2 — TOLERANCIA CERO EN DATOS VITALES OHLC]
+    // [FASE 6 — TOLERANCIA CERO EN VOLUMEN]
+    // Antes de enriquecer las velas, se valida que NINGUNA llegue con campos OHLC nulos
+    // ni con volumen ausente. Los motores de OrderFlow, LiquidityVolume y VWAP requieren
+    // volumen real para operar. Sin él, sus cálculos producen señales falsas.
+    // Auditoría forense de 10,474 velas confirma: el EA siempre entrega volume válido.
+    // Si llega una vela sin volumen, es corrupción del broker. Abortar el ciclo.
+    // Dato nulo = ciclo abortado. Sin excepciones. Sin operaciones ciegas.
+    const invalidCandle = chartData.find(
+      (d: any) =>
+        d.high == null || d.low == null || d.close == null || d.open == null ||
+        (!d.volume && !d.tick_volume)
+    );
+    if (invalidCandle) {
+      AgenteObservador.capturarRastro('ERROR', activePair, activeStyle || 'UNKNOWN', `NULL-CANDLE-${Date.now()}`, {
+        message: '[PIPELINE] ❌ Vela con datos OHLC o Volumen nulos detectada. Ciclo abortado. Tolerancia Cero activa.',
+        invalidCandle,
+        timestamp: Date.now()
+      });
+      console.error(`[PIPELINE] ❌ TOLERANCIA CERO: Vela OHLC o Volumen nulo en ${activePair}. Ciclo abortado.`);
+      return { signal: null, telemetry: null };
+    }
+
+    // PUENTE C1→C2: Enriquecer cada vela con su True Range calculado
+    // Evita que cada motor de C2/C3 recalcule ATR desde cero independientemente
+    // Fórmula TR idéntica a la usada en CAE (ContextAdaptationEngineV3, líneas 257-260)
+    const enrichedData = chartData.map((d: any, i: number) => {
+      if (i === 0) return { ...d, atr: d.high - d.low, volatility_z: caeResult.volatility_z ?? 0 };
+      const prev = chartData[i - 1];
+      return {
+        ...d,
+        atr: Math.max(
+          d.high - d.low,
+          Math.abs(d.high - prev.close),
+          Math.abs(d.low  - prev.close)
+        ),
+        // PUENTE C1→C2: SupportResistanceEngineV2 necesita volatility_z para clustering dinámico
+        // CAE (C1) lo calcula como volatility_z. Cuando GARCH (C3) sea integrado,
+        // el campo real llegará en las velas y lo reemplazará automáticamente.
+        volatility_z: d.volatility_z ?? caeResult.volatility_z ?? 0
+      };
+    });
+    const normalizedData = enrichedData;
+
+    // ==========================================
+    // CAPA 2: BÁSICOS (Feature Engine) — DOS PASOS
+    // Paso 1: todos los motores excepto Microstructure
+    // Paso 2: Microstructure con modelPredictions del Paso 1
+    // (Microstructure depende de OrderFlow, Efficiency, Session, LiquidityMap, VWAP)
+    // ==========================================
+    const MICROSTRUCTURE_ID = 'math_basic_microstructure_regime_v1';
+    const basicModels = allModels.filter(m => m.domain === 'basic');
+    const modelPredictions: Record<string, ModelPrediction> = {};
+
+    // [FASE 4 — KALMAN SOLO A CAPA 3] Helper: inyectar adjusted_params del CAE al motor básico
+    // kalman_Q y kalman_R ELIMINADOS de applyCAEParams: ningún motor básico de Capa 2 los implementa.
+    // Su inyección era cómputo inútil en cada ciclo. Solo applyCAEParamsQuant (Capa 3) los conserva.
+    const applyCAEParams = (model: any) => {
+      if (caeResult.adjusted_params) {
+        const p = model.parameters;
+        if (p && 'rsi_period' in p) p.rsi_period = caeResult.adjusted_params.rsi_period;
+        if (p && 'ema_period' in p) p.ema_period = caeResult.adjusted_params.ema_period;
+        // kalman_Q y kalman_R: EXTIRPADOS de Capa 2. Solo Capa 3 los recibe.
+      }
+    };
+
+    // PASO 1 — Ejecutar todos los motores básicos EXCEPTO Microstructure
+    // [FASE 3 — LOG FORENSE OFFLINE_STARVED]
+    // Si un motor devuelve null (datos insuficientes), se registra en log forense como OFFLINE_STARVED.
+    // Antes: el null era silencioso. La Capa 4 no sabía si el motor se abstuvo por elección o por falta de datos.
+    // Ahora: el estado 'starved' es visible y trazable. La Capa 4 puede distinguir abstención de inanición.
+    for (const model of basicModels.filter(m => m.id !== MICROSTRUCTURE_ID)) {
+      if (model.status === 'inactive') {
+        continue;
+      } else {
+        // PUENTE C1→C2: Sincronizar parámetros dinámicos del CAE al motor ANTES de predict
+        // Los motores ya tienen estos campos en sus 'parameters' — solo se actualiza el valor
+        applyCAEParams(model);
+        const pred = model.predict(normalizedData);
+        if (pred) {
+          modelPredictions[model.id] = { ...pred, status: 'active' } as any;
+        } else {
+          // [FASE 3] Motor retornó null → OFFLINE_STARVED. Datos insuficientes para este ciclo.
+          // RECHAZO ABSOLUTO: No se inyectan datos falsos rellenados.
+          AgenteObservador.capturarRastro('ERROR', activePair, currentStyle, `STARVED-${model.id}-${Date.now()}`, {
+            message: `[CAPA 2] Motor ${model.id} retornó null. Estado: OFFLINE_STARVED. Datos insuficientes para este ciclo.`,
+            model_id: model.id,
+            dataLength: normalizedData.length,
+            timestamp: Date.now()
+          });
+        }
+      }
+    }
+
+    // PASO 2 — Ejecutar Microstructure con modelPredictions completos del Paso 1
+    // Recibe los outputs de OrderFlow, Efficiency, Session, LiquidityMap sin recalcularlos
+    const microstructureModel = basicModels.find(m => m.id === MICROSTRUCTURE_ID);
+    if (microstructureModel) {
+      if (microstructureModel.status === 'inactive') {
+        // RECHAZO ABSOLUTO: No se inyectan datos falsos rellenados.
+      } else {
+        applyCAEParams(microstructureModel);
+        const pred = (microstructureModel as any).predict(normalizedData, modelPredictions);
+        if (pred) {
+          modelPredictions[MICROSTRUCTURE_ID] = { ...pred, status: 'active' } as any;
+        }
+      }
+    }
+
+    // ==========================================
+    // CAPA 3: CUANTITATIVOS (Mathematical Models) — DOS PASOS
+    // Paso 1: GARCH primero → extrae sigma_forecast → enriquece normalizedData
+    // Paso 2: Resto de C3 (MonteCarlo, VaR, Hurst, HMM, etc.) con dato enriquecido
+    // ==========================================
+    const GARCH_ID = 'math_garch_volatility';
+    const quantModels = allModels.filter(m => m.domain === 'cuantitativos');
+
+    // Helper: inyectar adjusted_params del CAE al modelo cuantitativo
+    const applyCAEParamsQuant = (model: any) => {
+      if (caeResult.adjusted_params) {
+        const p = model.parameters;
+        if (p && 'rsi_period' in p) p.rsi_period = caeResult.adjusted_params.rsi_period;
+        if (p && 'ema_period' in p) p.ema_period = caeResult.adjusted_params.ema_period;
+        if (p && 'kalman_Q'   in p) p.kalman_Q   = caeResult.adjusted_params.kalman_Q;
+        if (p && 'kalman_R'   in p) p.kalman_R   = caeResult.adjusted_params.kalman_R;
+      }
+    };
+
+    // PASO 1 — GARCH corre primero para producir sigma_forecast
+    const garchModel = quantModels.find(m => m.id === GARCH_ID);
+    if (garchModel) {
+      if (garchModel.status === 'inactive') {
+        // RECHAZO ABSOLUTO: No se inyectan datos falsos rellenados.
+      } else {
+        applyCAEParamsQuant(garchModel);
+        const garchPred = garchModel.predict(normalizedData);
+        if (garchPred) {
+          modelPredictions[GARCH_ID] = { ...garchPred, status: 'active' } as any;
+          // PUENTE GARCH→C3: inyectar volatility_forecast como sigma_forecast en el dato
+          // MonteCarloSimulationModel (línea 48) y VaRCVaRModel (línea 39) ya tienen
+          // la lógica: data[last].sigma_forecast || std — este puente activa esa rama
+          const lastCandle = normalizedData[normalizedData.length - 1];
+          if (lastCandle && garchPred.metadata?.volatility_forecast) {
+            lastCandle.sigma_forecast = garchPred.metadata.volatility_forecast;
+          }
+        } else {
+          // [FASE 4 — C3 STARVED] GARCH retornó null. Datos insuficientes o inanición.
+          // MonteCarlo y VaR dependen de sigma_forecast. Sin GARCH, quedarán sin volatilidad condicional.
+          AgenteObservador.capturarRastro('ERROR', activePair, currentStyle, `STARVED-${GARCH_ID}-${Date.now()}`, {
+            message: `[CAPA 3] Motor ${GARCH_ID} retornó null. Estado: OFFLINE_STARVED. MonteCarlo y VaR operarán sin sigma_forecast.`,
+            model_id: GARCH_ID,
+            dataLength: normalizedData.length,
+            timestamp: Date.now()
+          });
+        }
+      }
+    }
+
+    // PASO 2 — Resto de modelos cuantitativos (MonteCarlo, VaR, Hurst, HMM, Kalman, etc.)
+    // normalizedData ya tiene sigma_forecast si GARCH corrió exitosamente
+    for (const model of quantModels.filter(m => m.id !== GARCH_ID)) {
+      if (model.status === 'inactive') {
+        continue;
+      } else {
+        // PUENTE C1→C3: parámetros dinámicos del CAE a modelos cuantitativos
+        applyCAEParamsQuant(model);
+        const pred = model.predict(normalizedData);
+        if (pred) {
+          modelPredictions[model.id] = { ...pred, status: 'active' } as any;
+        } else {
+          // [FASE 4 — C3 STARVED] Motor cuantitativo retornó null. Datos insuficientes.
+          // Sin este log, el fallo era invisible al AgenteObservador y al pipeline completo.
+          AgenteObservador.capturarRastro('ERROR', activePair, currentStyle, `STARVED-${model.id}-${Date.now()}`, {
+            message: `[CAPA 3] Motor ${model.id} retornó null. Estado: OFFLINE_STARVED. Datos insuficientes para este ciclo.`,
+            model_id: model.id,
+            dataLength: normalizedData.length,
+            timestamp: Date.now()
+          });
+        }
+      }
+    }
+
+    // [CAJA NEGRA] Captura individual OPERACIONAL — C2+C3 sobre TF Operación
+    try {
+      AgenteObservador.capturarRastro(
+        'APROBADA', activePair, currentStyle,
+        `C2C3-OPERACIONAL-${settings?.timeframe || 'UNK'}-${snapshotId}`,
+        modelPredictions
+      );
+    } catch (e) { /* falla silenciosa */ }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // ETAPA COMPLEMENTARIA — C1 + C2 + C3 MULTI-TEMPORAL
+    // Ejecuta un subconjunto de modelos sobre candles Mayor y Menor
+    // para producir señales con contexto temporal real (no solo TF operación).
+    // Prerequisito: multiTimeframeContext inyectado por MotorController (Fase 0)
+    // ══════════════════════════════════════════════════════════════════════
+    const MAYOR_IDS = TemporalOrganizer_Capa40.getMayorIds();
+    const MENOR_IDS = TemporalOrganizer_Capa40.getMenorIds();
+
+    const candles_mayor = settings?.multiTimeframeContext?.mayor?.candles ?? [];
+    const tf_mayor      = settings?.multiTimeframeContext?.mayor?.timeframe ?? (settings?.timeframe || 'H1');
+    const candles_menor = settings?.multiTimeframeContext?.menor?.candles ?? [];
+    const tf_menor      = settings?.multiTimeframeContext?.menor?.timeframe ?? (settings?.timeframe || 'M15');
+
+    let modelPredictions_mayor: Record<string, ModelPrediction> = {};
+    let modelPredictions_menor: Record<string, ModelPrediction> = {};
+
+    // NIVEL MAYOR — CAE propio + 15 modelos sobre candles macro
+    if (candles_mayor.length >= 30) {
+      const caeResultMayor = ContextAdaptationEngineV3.process(candles_mayor, tf_mayor, {
+        spread:     settings?.spread     ?? 0.0001,
+        slippage_k: settings?.slippage_k ?? 0.1,
+        activeStyle: activeStyle ?? 'SCALPING',
+      });
+      if (caeResultMayor) {
+        // [CAJA NEGRA] TRAZABILIDAD CAPA 1 — CAE Resultado Mayor
+        try {
+          AgenteObservador.capturarRastro(
+            'APROBADA', activePair, currentStyle,
+            `CAPA1-CAE-MAYOR-${tf_mayor}-${snapshotId}`,
+            caeResultMayor
+          );
+        } catch (e) { /* falla silenciosa */ }
+
+        const enrichedMayor = enrichCandles(candles_mayor, caeResultMayor);
+        const applyMayor = (model: any) => {
+          if (caeResultMayor.adjusted_params) {
+            const p = model.parameters;
+            if (p && 'rsi_period' in p) p.rsi_period = caeResultMayor.adjusted_params.rsi_period;
+            if (p && 'ema_period' in p) p.ema_period = caeResultMayor.adjusted_params.ema_period;
+            if (p && 'kalman_Q'   in p) p.kalman_Q   = caeResultMayor.adjusted_params.kalman_Q;
+            if (p && 'kalman_R'   in p) p.kalman_R   = caeResultMayor.adjusted_params.kalman_R;
+          }
+        };
+        // [FC-1] Guardar snapshot de parámetros antes de correr con TF Mayor
+        const snapshotMayor = new Map<string, any>();
+        for (const m of ([...basicModels, ...quantModels] as any[])) {
+          if (MAYOR_IDS.has(m.id) && m.parameters) snapshotMayor.set(m.id, { ...m.parameters });
+        }
+        modelPredictions_mayor = runSubsetModels(MAYOR_IDS, enrichedMayor, basicModels, quantModels, applyMayor);
+        // [FC-1] Restaurar parámetros al estado original (TF Operación)
+        for (const [id, params] of snapshotMayor) {
+          const m = ([...basicModels, ...quantModels] as any[]).find((x: any) => x.id === id);
+          if (m) m.parameters = { ...params };
+        }
+        console.log(`[COMP] MAYOR: ${Object.keys(modelPredictions_mayor).length} señales sobre ${tf_mayor}`);
+        // [CAJA NEGRA] Captura individual MAYOR — C2+C3 sobre TF Mayor
+        try {
+          AgenteObservador.capturarRastro(
+            'APROBADA', activePair, currentStyle,
+            `C2C3-MAYOR-${tf_mayor}-${snapshotId}`,
+            modelPredictions_mayor
+          );
+        } catch (e) { /* falla silenciosa */ }
+      }
+    } else {
+      console.warn(`[COMP] MAYOR: candles insuficientes (${candles_mayor.length}) — usando fallback de Etapa 1.1`);
+    }
+
+    // NIVEL MENOR — CAE propio + 14 modelos sobre candles tácticos
+    if (candles_menor.length >= 30) {
+      const caeResultMenor = ContextAdaptationEngineV3.process(candles_menor, tf_menor, {
+        spread:     settings?.spread     ?? 0.0001,
+        slippage_k: settings?.slippage_k ?? 0.1,
+        activeStyle: activeStyle ?? 'SCALPING',
+      });
+      if (caeResultMenor) {
+        // [CAJA NEGRA] TRAZABILIDAD CAPA 1 — CAE Resultado Menor
+        try {
+          AgenteObservador.capturarRastro(
+            'APROBADA', activePair, currentStyle,
+            `CAPA1-CAE-MENOR-${tf_menor}-${snapshotId}`,
+            caeResultMenor
+          );
+        } catch (e) { /* falla silenciosa */ }
+
+        const enrichedMenor = enrichCandles(candles_menor, caeResultMenor);
+        const applyMenor = (model: any) => {
+          if (caeResultMenor.adjusted_params) {
+            const p = model.parameters;
+            if (p && 'rsi_period' in p) p.rsi_period = caeResultMenor.adjusted_params.rsi_period;
+            if (p && 'ema_period' in p) p.ema_period = caeResultMenor.adjusted_params.ema_period;
+            if (p && 'kalman_Q'   in p) p.kalman_Q   = caeResultMenor.adjusted_params.kalman_Q;
+            if (p && 'kalman_R'   in p) p.kalman_R   = caeResultMenor.adjusted_params.kalman_R;
+          }
+        };
+        // [FC-1] Guardar snapshot de parámetros antes de correr con TF Menor
+        const snapshotMenor = new Map<string, any>();
+        for (const m of ([...basicModels, ...quantModels] as any[])) {
+          if (MENOR_IDS.has(m.id) && m.parameters) snapshotMenor.set(m.id, { ...m.parameters });
+        }
+        modelPredictions_menor = runSubsetModels(MENOR_IDS, enrichedMenor, basicModels, quantModels, applyMenor);
+        // [FC-1] Restaurar parámetros al estado original (TF Operación)
+        for (const [id, params] of snapshotMenor) {
+          const m = ([...basicModels, ...quantModels] as any[]).find((x: any) => x.id === id);
+          if (m) m.parameters = { ...params };
+        }
+        console.log(`[COMP] MENOR: ${Object.keys(modelPredictions_menor).length} señales sobre ${tf_menor}`);
+        // [CAJA NEGRA] Captura individual MENOR — C2+C3 sobre TF Menor
+        try {
+          AgenteObservador.capturarRastro(
+            'APROBADA', activePair, currentStyle,
+            `C2C3-MENOR-${tf_menor}-${snapshotId}`,
+            modelPredictions_menor
+          );
+        } catch (e) { /* falla silenciosa */ }
+      }
+    } else {
+      console.warn(`[COMP] MENOR: candles insuficientes (${candles_menor.length}) — usando fallback de Etapa 1.1`);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // ETAPA 1.3 — TEMPORAL ORGANIZER + CLUSTER ENGINES (NUEVA CAPA 4)
+    // ══════════════════════════════════════════════════════════════════════
+    const organizedData = TemporalOrganizer_Capa40.organize({
+      modelPredictions,
+      modelPredictions_mayor,
+      modelPredictions_menor,
+      multiTimeframeContext: settings?.multiTimeframeContext ?? {
+        mayor:    { timeframe: tf_mayor, candles: candles_mayor },
+        menor:    { timeframe: tf_menor, candles: candles_menor },
+        operacion:{ timeframe: settings?.timeframe || 'M5', candles: chartData }
+      },
+      activeStyle: activeStyle ?? 'SCALPING',
+      activePair,
+      marketRegime: caeResult.market_regime
+    });
+
+    // [FACE 3 — CONEXIÓN C4] Routing por mercado activo
+    const activeStyleStr = activeStyle ?? 'SCALPING';
+
+    if (organizedData.mayor.signalCount === 0 || organizedData.menor.signalCount === 0) {
+      console.warn(`[VETO C4] Ejecución abortada por falta de señales válidas en temporalidad superior (${activePair} / ${activeStyleStr}).`);
+      
+      AgenteObservador.capturarRastro('ERROR', activePair, activeStyleStr, `VETO-C4-${Date.now()}`, {
+        message: 'Abortado por falta de señales válidas en temporalidad superior (MAYOR o MENOR).',
+        mayorSignals: organizedData.mayor.signalCount,
+        menorSignals: organizedData.menor.signalCount,
+        timestamp: Date.now()
+      });
+      WatchdogCausal.reportEvent('VETO_C4', activePair);
+
+      return {
+        signal: null,
+        telemetry: {
+          cae: caeResult,
+          modelPredictions: {},
+          sfe: { signal: 'none', probability: 0, strength: 0 },
+          dre: { should_trade: false, reason: 'VETO C4: Señales MAYOR/MENOR insuficientes', risk_score: 0, quality_score: 0 },
+          latency: performance.now() - startTime
+        }
+      };
+    }
+
+    // [CAJA NEGRA] Capturas C2+C3 ya realizadas individualmente por contexto (OPERACIONAL, MAYOR, MENOR)
+    // Ver bloques insertados en líneas ~449, ~497 y ~532 de este archivo.
+
+    // [FASE 2 — ROUTER EURUSD] Bypass para EURUSD con contratos de metadata exactos
+    let mayorOutput: any;
+    let menorOutput: any;
+    if (activePair === 'EURUSD') {
+      mayorOutput = EURUSD_ClusterRouter.route(organizedData.mayor, 'MAYOR');
+      menorOutput = EURUSD_ClusterRouter.route(organizedData.menor, 'MENOR');
+    } else {
+      console.warn(`[C4] Par ${activePair} no tiene Router de Capa 4.0 implementado. Señal descartada.`);
+      return { signal: null, telemetry: null };
+    }
+
+    if (organizedData.operacion.signalCount === 0) {
+      console.warn(`[VETO C4] Ejecución abortada por falta de señales válidas en temporalidad OPERACION (${activePair} / ${activeStyleStr}).`);
+      return { signal: null, telemetry: null };
+    }
+    // [FASE 2 — ROUTER EURUSD] Bypass OPERACION con contratos exactos
+    let operOutput: any;
+    if (activePair === 'EURUSD') {
+      operOutput = EURUSD_ClusterRouter.route(organizedData.operacion, 'OPERACION');
+    } else {
+      console.warn(`[C4] Par ${activePair} no tiene Router OPERACION de Capa 4.0. Señal descartada.`);
+      return { signal: null, telemetry: null };
+    }
+
+    // multiTemporalContext — disponible para Capas 5, 6 y 7 (Etapa 1.4)
+    const multiTemporalContext = { 
+      mayor: mayorOutput, 
+      menor: menorOutput, 
+      operacion: operOutput
+    };
+
+    // [CAJA NEGRA] Guardar copia forense individual de metadata matemática Capa 4 — Router EURUSD
+    try {
+      // 1. Captura C4 MAYOR
+      AgenteObservador.capturarRastro(
+        'APROBADA', activePair, activeStyleStr,
+        `TRACE-C4-MAYOR-${tf_mayor}-${snapshotId}`,
+        mayorOutput
+      );
+      
+      // 2. Captura C4 MENOR
+      AgenteObservador.capturarRastro(
+        'APROBADA', activePair, activeStyleStr,
+        `TRACE-C4-MENOR-${tf_menor}-${snapshotId}`,
+        menorOutput
+      );
+      
+      // 3. Captura C4 OPERACIONAL
+      AgenteObservador.capturarRastro(
+        'APROBADA', activePair, activeStyleStr,
+        `TRACE-C4-OPERACIONAL-${settings?.timeframe || 'UNK'}-${snapshotId}`,
+        operOutput
+      );
+    } catch (e) {
+      // Falla silenciosa — el pipeline jamás debe romperse por fallas forenses
+    }
+
+    // ==========================================
+    // CAPA 4: ADVANCED ENGINE (Ensemble & Feature Weighting) — PROVEEDOR PASIVO
+    // [PURGADO] EnsembleFusionModel eliminado por inyección ilegal.
+    // ==========================================
+
+    
+    // [FALLBACK OBLIGATORIO HASTA FASE 3]
+    const capa4Output = {
+      refinedSignals: [],
+      conflictLevel: 'NONE',
+      modelAgreementScore: 0,
+      metadata: { globalConfidence: 0, systemHealth: 'WEAK' }
+    };
+
+    // [FILTRO 2 — ELIMINADO]: El corte por conflictLevel=HIGH se trasladó al SFE (C6)
+    // como autoridad única de conflicto (conflictFactor=0.00 en SignalFusionEngine).
+    // C5, C6 y C7 ahora evalúan el conflicto con penalización progresiva en lugar de corte ciego.
+
+    // [NQCL-7 — FASE 5] Meta-Orquestador — PUNTO C — antes del selector de C5
+    // Evalúa salud del mercado (healthScore) y emite OrchestratorDecision.
+    // Fail-silent: si falla, metaLotMultiplier=1.0 y pipeline continúa sin cambios.
+    let metaLotMultiplier = 1.0;
+    try {
+      const metaDecision = MetaOrchestrator.evaluate(activePair, multiTemporalContext);
+      if (!metaDecision.proceed) {
+        console.log(`[NQCL-7] Mercado bloqueado: ${activePair} — ${metaDecision.reason}`);
+        const partialTelemetry: PipelineTelemetry = {
+          cae: caeResult, modelPredictions,
+          sfe: { signal: 'none', probability: 0, strength: 0 }, dre: null,
+          latency: performance.now() - startTime,
+        };
+        return { signal: null, telemetry: partialTelemetry };
+      }
+      metaLotMultiplier = metaDecision.lotMultiplier;
+    } catch { /* fail-silent — pipeline continúa sin Meta-Orquestador */ }
+
+    // ==========================================
+    // CAPA 5.0: MARKET ORGANIZER ENGINE (ORQUESTADORES AISLADOS)
+    // ==========================================
+    // 1. Unificar la metadata de los clústeres de Capa 4.0 (Aplanar contextos para el Router)
+    const clusterResults = {
+      ...(multiTemporalContext.mayor || {}),
+      ...(multiTemporalContext.menor || {}),
+      ...(multiTemporalContext.operacion || {})
+    };
+
+    // 2. Invocar el organizador de Capa 5.0 (Distribución ciega hacia el Sub-Router del Mercado)
+    const capa5Result = TemporalOrganizer_Capa50.organize({
+      clusterResults,
+      activeStyle: activeStyle ?? 'SCALPING',
+      activePair,
+      marketRegime: caeResult.market_regime
+    });
+
+    // 3. Extraer los resultados finales de los Orquestadores
+    const orchestratorResults = capa5Result.orchestratorResults;
+
+    if (!orchestratorResults) {
+      console.warn(`[CAPA 5: ABORTO] El Orquestador de Capa 5.0 no generó resultados válidos o el mercado está bloqueado. Pipeline terminado.`);
+      return { signal: null, telemetry: null };
+    }
+
+        // [CAJA NEGRA] Captura de Metadata de Capa 5 (Orquestadores) antes de entrar a Capa 6
+    try {
+      AgenteObservador.capturarRastro(
+        'APROBADA', 
+        activePair, 
+        currentStyle ?? 'SCALPING', 
+        `TRACE-C5-ORQUESTADOR-${snapshotId}`, 
+        orchestratorResults
+      );
+    } catch (e) {
+      // Falla silenciosa — latencia cero
+    }
+    
+        // ================================================================
+    // CAPA 6: NUEVO PIPELINE MODULAR (TemporalOrganizer_Capa60)
+    // ================================================================
+
+    // ── 1. METADATA DE CAPA 5 — ya declarada arriba (~línea 716) ──
+    if (!orchestratorResults || Object.keys(orchestratorResults).length === 0) {
+        console.warn(`[CAPA 6] ⛔ Orquestadores de Capa 5 nulos o vacíos. Pipeline abortado.`);
+        return { signal: null, telemetry: null };
+    }
+
+    // ── 2. LECTURA DE UMBRAL DINÁMICO (NQCL-6) ──
+    let dynamicThreshold: number | null = null;
+    try {
+        if (AdaptationConfigStore.wasAdapted()) {
+            dynamicThreshold = AdaptationConfigStore.getCurrent().signalConfidenceThreshold;
+        }
+    } catch { /* fail-silent */ }
+
+    // ── 3. EJECUTAR CAPA 6 (Router Principal + Sub-router) ──
+    const signalFusionInput: SignalFusionInput = {
+        orchestratorResults,
+        activeStyle: activeStyle ?? 'SCALPING',
+        activePair: activePair ?? 'EURUSD',
+        weights: settings.motorWeights || DEFAULT_MOTOR_WEIGHTS,
+        traceId: snapshotId,
+        brokerTime: chartData?.[chartData.length - 1]?.time,
+    };
+    const fusionOutput = TemporalOrganizer_Capa60.organize(signalFusionInput);
+    const decision = fusionOutput.decision;
+    const riskSupport = fusionOutput.riskSupport;
+
+    // ── 3. ABORT SI CAPA 6 NO PRODUJO DECISION O RISKSUPPORT ──
+    if (!decision || !riskSupport) {
+        console.log(`[CAPA 6] ⛔ Sin decisión — Motor rechazó la señal para ${activePair} [${activeStyle ?? 'SCALPING'}]. Motivo: decision=${!!decision} | riskSupport=${!!riskSupport}`);
+        const partialTelemetry: PipelineTelemetry = {
+            cae: caeResult,
+            modelPredictions,
+            sfe: { signal: 'none', probability: 0, strength: 0 },
+            dre: null,
+            latency: performance.now() - startTime
+        };
+        return { signal: null, telemetry: partialTelemetry };
+    }
+
+    // ── 4. TELEMETRIA COMPLETA ──
+    const fullTelemetry: PipelineTelemetry = {
+        cae: caeResult,
+        modelPredictions,
+        sfe: {
+            signal:      decision.action,
+            probability: riskSupport.confidence?.risk ?? 0,
+            strength:    riskSupport.confidence?.risk ?? 0,
+            style:       decision.style,
+        },
+        dre:     null,
+        latency: performance.now() - startTime
+    };
+
+    // [CAJA NEGRA] Captura antes de Capa 7
+    console.log(`[CAPA 6] ✅ Señal APROBADA para ${activePair} [${decision.style}] — Acción: ${decision.action} | Confianza: ${(riskSupport.confidence?.risk ?? 0).toFixed(4)}`);
+    try {
+        AgenteObservador.capturarRastro(
+            'APROBADA',
+            activePair,
+            decision.style ?? currentStyle ?? 'SCALPING',
+            `TRACE-C6-FUSION-${snapshotId}`,
+            decision
+        );
+    } catch (e) {
+        // Falla silenciosa — latencia cero
+    }
+
+    // ── 5. PUENTE CAPA 6 → CAPA 7 (Ensamblaje puro sin penalizaciones) ──
+    const decisionPayload = {
+        action:           decision.action,
+        symbol:           decision.symbol,
+        style:            fusionOutput.style,
+        traceId:          riskSupport.traceId || (capa4Output.metadata as any)?.traceId || `trace_${Date.now()}`,
+        technical_limits: decision.technical_limits,
+        risk_modulators: {
+            confidence:               riskSupport.confidence               ?? 0,
+            market_toxicity:          riskSupport.market_toxicity          ?? 0,
+            liquidity_rejection_risk: riskSupport.liquidity_rejection_risk ?? 0,
+            opportunity_score:        riskSupport.opportunity_score        ?? 0,
+            trend_strength:           riskSupport.trend_strength           ?? 0,
+            market_alignment:         riskSupport.market_alignment         ?? 0,
+            drawdown_risk:            riskSupport.drawdown_risk            ?? 0,
+        },
+        lot_helpers: {
+            execution_noise:       riskSupport.execution_noise       ?? 0,
+            structural_fragility:  riskSupport.structural_fragility  ?? 0,
+            risk_environment_state: riskSupport.risk_environment_state ?? 'UNKNOWN',
+        },
+    };
+
+    // ── 6. CUENTA REAL DE MT5 ──
+    const brokerParams = AgenteVitalCapa7.getBrokerParamsSync(activePair) || {};
+    const accountParams = {
+        equity:     (settings?.account_equity && settings.account_equity > 0) ? settings.account_equity : capital,
+        leverage:   brokerParams.leverage   || 100,
+        tickValue:  brokerParams.tickValue  || 1,
+        tickSize:   brokerParams.tickSize   || 0.00001,
+        volumeMin:  brokerParams.volumeMin  || 0.01,
+        volumeStep: brokerParams.volumeStep || 0.01,
+        volumeMax:  brokerParams.volumeMax  || 100,
+        stopLevel:  brokerParams.stopLevel  || 0,
+    };
+
+    // ── 7. RISKMODE ──
+    const styleToRiskMode: Record<string, 'CONSERVADOR' | 'BALANCEADO' | 'AGRESIVO'> = {
+        'SCALPING': 'CONSERVADOR',
+        'INTRADAY': 'BALANCEADO',
+        'SWING':    'AGRESIVO',
+        'POSITION': 'AGRESIVO',
+    };
+    const riskMode = (activeStyle && styleToRiskMode[activeStyle]) || settings?.risk_mode || 'BALANCEADO';
+
+    // ── 8. EJECUCION DEL ROUTER MAESTRO CAPA 70 ──
+    let finalDecision = TemporalOrganizer_Capa70.organize({
+        decision:    decisionPayload,
+        riskSupport: riskSupport,
+        account:     accountParams,
+        riskMode:    riskMode,
+        weights: settings.motorWeights || DEFAULT_MOTOR_WEIGHTS
+    });
+
+    // 4. [AGENTE EXTERNO] PortfolioRiskEngine: Ajuste POST-Capa 7
+    try {
+      const openPos = PortfolioRiskEngine.getSnapshot().openPositions;
+      // finalDecision.result alberga el output del motor (ScalpingRiskOutput, etc.)
+      if (openPos.length > 0 && finalDecision.result && finalDecision.result.lotSize > 0) {
+        
+        // Adaptador: Convertir Capa7ToCapa8Payload al formato viejo de PortfolioRiskEngine
+        const dreOutputAdapter = {
+          should_trade: true, // Ya que result existe, se considera válido
+          lot_size: finalDecision.result.lotSize,
+          symbol: finalDecision.result.symbol,
+          action: finalDecision.result.action
+        };
+
+        const adj = PortfolioRiskEngine.adjust(dreOutputAdapter, activePair, openPos);
+        if (adj.adjustedLotSize < dreOutputAdapter.lot_size) {
+          finalDecision.result.lotSize = adj.adjustedLotSize; // Reasignar lotaje corregido
+          // Nota: El contrato nuevo no exige un campo 'reason', pero si el sistema de logs lo requiere, 
+          // debe manejarse a nivel de telemetría, el payload puro de Capa 7 hacia Capa 8 se mantiene intacto.
+        }
+      }
+    } catch { /* silencio */ }
+
+    // [CAJA NEGRA] Captura de Metadata de Capa 7 (DRE Final) antes de pasar a Capa 8 (Broker/MT5)
+    if (finalDecision && finalDecision.result) {
+        try {
+            AgenteObservador.capturarRastro(
+                'APROBADA', 
+                activePair, 
+                finalDecision.result.style ?? activeStyle ?? 'SCALPING', 
+                `TRACE-C7-DRE-${snapshotId}`, 
+                finalDecision.result
+            );
+        } catch (e) {
+            // Falla silenciosa — latencia cero (Protección estricta contra caída del Worker)
+        }
+    }
+
+    const latency = performance.now() - startTime;
+
+    const telemetry: PipelineTelemetry = {
+      cycleContext: settings.cycleContext,
+      cae: caeResult,
+      modelPredictions,
+      sfe: decisionPayload,
+      dre: finalDecision.result, // Se guarda el DRE puro
+      latency
+    };
+
+    // 5. [AGENTE EXTERNO] AgenteTelemetry_Observer: Registro Institucional
+    try { AgenteTelemetry_Observer.observe(activePair, activeStyle ?? 'DEFAULT', telemetry); } catch { /* silencio */ }
+    
+    return { signal: finalDecision.result, telemetry };
+  }
+}
