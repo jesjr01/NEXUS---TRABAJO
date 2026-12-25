@@ -1,0 +1,4094 @@
+{
+  "periodType": "DAILY",
+  "periodKey": "2026-12-21",
+  "label": "Día 2026-12-21",
+  "startDate": "2026-12-21",
+  "endDate": "2026-12-21",
+  "daysIncluded": [
+    "2026-12-21"
+  ],
+  "updatedAt": 1798204926113,
+  "decisions": {
+    "totalEvaluated": 64,
+    "totalApproved": 3,
+    "totalRejected": 61,
+    "approvalRate": 4.7,
+    "rejectionRate": 95.3,
+    "k1RejectionsCount": 56,
+    "k2RejectionsCount": 7,
+    "c7RejectionsCount": 0,
+    "rejectionRanking": [
+      {
+        "code": "CONVICTION_TOO_LOW",
+        "label": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)",
+        "count": 56,
+        "percentage": 92,
+        "sampleDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 04_rebote (SELL): esperando [M5_TREND_ALIGNMENT] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      {
+        "code": "REJECTED_GEOMETRY",
+        "label": "Rechazo por Barrera Geométrica K2",
+        "count": 4,
+        "percentage": 7,
+        "sampleDetail": "INSUFFICIENT_USEFUL_SPACE_BELOW_5.5_PIPS"
+      },
+      {
+        "code": "K1_TO_K2_ADAPTER_VALIDATION_FAILED",
+        "label": "K1_TO_K2_ADAPTER_VALIDATION_FAILED",
+        "count": 1,
+        "percentage": 2,
+        "sampleDetail": "C5_TP1_INVALID"
+      }
+    ],
+    "sessionBreakdown": {
+      "LONDRES": {
+        "total": 0,
+        "approved": 0,
+        "rejected": 0,
+        "topRejectReason": "N/A"
+      },
+      "OVERLAP_NY_LDN": {
+        "total": 36,
+        "approved": 3,
+        "rejected": 33,
+        "topRejectReason": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)"
+      },
+      "NUEVA_YORK": {
+        "total": 28,
+        "approved": 0,
+        "rejected": 28,
+        "topRejectReason": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)"
+      },
+      "ASIA_OTRO": {
+        "total": 0,
+        "approved": 0,
+        "rejected": 0,
+        "topRejectReason": "N/A"
+      }
+    },
+    "blockingBlocksRanking": {
+      "SPACE": 0,
+      "DIRECTION": 0,
+      "STRENGTH": 0,
+      "RISK": 0,
+      "CONTEXT": 0
+    },
+    "lastUpdated": 1798204926113
+  },
+  "k1": {
+    "totalK1Events": 13,
+    "evaluatedEventsCount": 13,
+    "global": {
+      "code": "GLOBAL_K1",
+      "label": "Todas las Aprobaciones K1",
+      "totalK1Approved": 13,
+      "executedFinal": 7,
+      "blockedK2C7": 6,
+      "evaluatedWithBars": 13,
+      "productiveCount": 8,
+      "goodCount": 2,
+      "hit25Count": 0,
+      "productivePct": 62,
+      "avgMfePips": 6.79,
+      "avgMaePips": 6.92,
+      "avgMfeExecuted": 9.01,
+      "avgMfeBlocked": 4.2,
+      "scaleBuckets": {
+        "b0_5": 5,
+        "b5_10": 6,
+        "b10_15": 0,
+        "b15_20": 2,
+        "b20_25": 0
+      },
+      "pillars": {
+        "trendH1": {
+          "key": "trendH1",
+          "label": "Trend H1",
+          "totalWithData": 13,
+          "favorCount": 2,
+          "contraCount": 4,
+          "lateralCount": 7,
+          "favorPct": 15,
+          "contraPct": 31,
+          "lateralPct": 54,
+          "avgMfeWhenFavor": 2.45,
+          "avgMfeWhenContra": 10.98,
+          "avgMfeWhenLateral": 5.64,
+          "winRateFavorPct": 0,
+          "winRateContraPct": 75
+        },
+        "dirH1": {
+          "key": "dirH1",
+          "label": "Dirección 1H",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "trendM15": {
+          "key": "trendM15",
+          "label": "Trend M15",
+          "totalWithData": 13,
+          "favorCount": 1,
+          "contraCount": 2,
+          "lateralCount": 10,
+          "favorPct": 8,
+          "contraPct": 15,
+          "lateralPct": 77,
+          "avgMfeWhenFavor": 4.7,
+          "avgMfeWhenContra": 2.45,
+          "avgMfeWhenLateral": 7.87,
+          "winRateFavorPct": 0,
+          "winRateContraPct": 0
+        },
+        "trendM5": {
+          "key": "trendM5",
+          "label": "Trend M5",
+          "totalWithData": 13,
+          "favorCount": 5,
+          "contraCount": 4,
+          "lateralCount": 4,
+          "favorPct": 38,
+          "contraPct": 31,
+          "lateralPct": 31,
+          "avgMfeWhenFavor": 10.5,
+          "avgMfeWhenContra": 5.92,
+          "avgMfeWhenLateral": 3.02,
+          "winRateFavorPct": 80,
+          "winRateContraPct": 75
+        },
+        "dirM15": {
+          "key": "dirM15",
+          "label": "Dirección 15M",
+          "totalWithData": 13,
+          "favorCount": 4,
+          "contraCount": 6,
+          "lateralCount": 3,
+          "favorPct": 31,
+          "contraPct": 46,
+          "lateralPct": 23,
+          "avgMfeWhenFavor": 11.95,
+          "avgMfeWhenContra": 5.15,
+          "avgMfeWhenLateral": 3.2,
+          "winRateFavorPct": 100,
+          "winRateContraPct": 67
+        },
+        "dirM5": {
+          "key": "dirM5",
+          "label": "Dirección 5M",
+          "totalWithData": 13,
+          "favorCount": 6,
+          "contraCount": 4,
+          "lateralCount": 3,
+          "favorPct": 46,
+          "contraPct": 31,
+          "lateralPct": 23,
+          "avgMfeWhenFavor": 8.75,
+          "avgMfeWhenContra": 6.65,
+          "avgMfeWhenLateral": 3.07,
+          "winRateFavorPct": 67,
+          "winRateContraPct": 100
+        },
+        "dirMicro": {
+          "key": "dirMicro",
+          "label": "MicroDir M5",
+          "totalWithData": 13,
+          "favorCount": 12,
+          "contraCount": 0,
+          "lateralCount": 1,
+          "favorPct": 92,
+          "contraPct": 0,
+          "lateralPct": 8,
+          "avgMfeWhenFavor": 6.77,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": 7.1,
+          "winRateFavorPct": 58,
+          "winRateContraPct": null
+        },
+        "trigger": {
+          "key": "trigger",
+          "label": "Trigger M5",
+          "totalWithData": 13,
+          "favorCount": 13,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 6.79,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 62,
+          "winRateContraPct": null
+        }
+      }
+    },
+    "byNeuron": {
+      "N-01": {
+        "code": "N-01",
+        "label": "01 Trend Continua",
+        "totalK1Approved": 0,
+        "executedFinal": 0,
+        "blockedK2C7": 0,
+        "evaluatedWithBars": 0,
+        "productiveCount": 0,
+        "goodCount": 0,
+        "hit25Count": 0,
+        "productivePct": 0,
+        "avgMfePips": null,
+        "avgMaePips": null,
+        "avgMfeExecuted": null,
+        "avgMfeBlocked": null,
+        "scaleBuckets": {
+          "b0_5": 0,
+          "b5_10": 0,
+          "b10_15": 0,
+          "b15_20": 0,
+          "b20_25": 0
+        },
+        "pillars": {
+          "trendH1": {
+            "key": "trendH1",
+            "label": "Trend H1",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirH1": {
+            "key": "dirH1",
+            "label": "Dirección 1H",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM15": {
+            "key": "trendM15",
+            "label": "Trend M15",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM5": {
+            "key": "trendM5",
+            "label": "Trend M5",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirM15": {
+            "key": "dirM15",
+            "label": "Dirección 15M",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirM5": {
+            "key": "dirM5",
+            "label": "Dirección 5M",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirMicro": {
+            "key": "dirMicro",
+            "label": "MicroDir M5",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trigger": {
+            "key": "trigger",
+            "label": "Trigger M5",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          }
+        }
+      },
+      "N-02": {
+        "code": "N-02",
+        "label": "02 Reversión",
+        "totalK1Approved": 8,
+        "executedFinal": 3,
+        "blockedK2C7": 5,
+        "evaluatedWithBars": 8,
+        "productiveCount": 4,
+        "goodCount": 0,
+        "hit25Count": 0,
+        "productivePct": 50,
+        "avgMfePips": 4.48,
+        "avgMaePips": 7.94,
+        "avgMfeExecuted": 5.1,
+        "avgMfeBlocked": 4.1,
+        "scaleBuckets": {
+          "b0_5": 4,
+          "b5_10": 4,
+          "b10_15": 0,
+          "b15_20": 0,
+          "b20_25": 0
+        },
+        "pillars": {
+          "trendH1": {
+            "key": "trendH1",
+            "label": "Trend H1",
+            "totalWithData": 8,
+            "favorCount": 2,
+            "contraCount": 0,
+            "lateralCount": 6,
+            "favorPct": 25,
+            "contraPct": 0,
+            "lateralPct": 75,
+            "avgMfeWhenFavor": 2.45,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 5.15,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "dirH1": {
+            "key": "dirH1",
+            "label": "Dirección 1H",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM15": {
+            "key": "trendM15",
+            "label": "Trend M15",
+            "totalWithData": 8,
+            "favorCount": 0,
+            "contraCount": 2,
+            "lateralCount": 6,
+            "favorPct": 0,
+            "contraPct": 25,
+            "lateralPct": 75,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": 2.45,
+            "avgMfeWhenLateral": 5.15,
+            "winRateFavorPct": null,
+            "winRateContraPct": 0
+          },
+          "trendM5": {
+            "key": "trendM5",
+            "label": "Trend M5",
+            "totalWithData": 8,
+            "favorCount": 0,
+            "contraCount": 4,
+            "lateralCount": 4,
+            "favorPct": 0,
+            "contraPct": 50,
+            "lateralPct": 50,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": 5.92,
+            "avgMfeWhenLateral": 3.02,
+            "winRateFavorPct": null,
+            "winRateContraPct": 75
+          },
+          "dirM15": {
+            "key": "dirM15",
+            "label": "Dirección 15M",
+            "totalWithData": 8,
+            "favorCount": 0,
+            "contraCount": 6,
+            "lateralCount": 2,
+            "favorPct": 0,
+            "contraPct": 75,
+            "lateralPct": 25,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": 5.15,
+            "avgMfeWhenLateral": 2.45,
+            "winRateFavorPct": null,
+            "winRateContraPct": 67
+          },
+          "dirM5": {
+            "key": "dirM5",
+            "label": "Dirección 5M",
+            "totalWithData": 8,
+            "favorCount": 1,
+            "contraCount": 4,
+            "lateralCount": 3,
+            "favorPct": 13,
+            "contraPct": 50,
+            "lateralPct": 38,
+            "avgMfeWhenFavor": 0,
+            "avgMfeWhenContra": 6.65,
+            "avgMfeWhenLateral": 3.07,
+            "winRateFavorPct": 0,
+            "winRateContraPct": 100
+          },
+          "dirMicro": {
+            "key": "dirMicro",
+            "label": "MicroDir M5",
+            "totalWithData": 8,
+            "favorCount": 8,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 4.48,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 50,
+            "winRateContraPct": null
+          },
+          "trigger": {
+            "key": "trigger",
+            "label": "Trigger M5",
+            "totalWithData": 8,
+            "favorCount": 8,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 4.48,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 50,
+            "winRateContraPct": null
+          }
+        }
+      },
+      "N-03": {
+        "code": "N-03",
+        "label": "03 Pullback",
+        "totalK1Approved": 4,
+        "executedFinal": 4,
+        "blockedK2C7": 0,
+        "evaluatedWithBars": 4,
+        "productiveCount": 4,
+        "goodCount": 2,
+        "hit25Count": 0,
+        "productivePct": 100,
+        "avgMfePips": 11.95,
+        "avgMaePips": 5.28,
+        "avgMfeExecuted": 11.95,
+        "avgMfeBlocked": null,
+        "scaleBuckets": {
+          "b0_5": 0,
+          "b5_10": 2,
+          "b10_15": 0,
+          "b15_20": 2,
+          "b20_25": 0
+        },
+        "pillars": {
+          "trendH1": {
+            "key": "trendH1",
+            "label": "Trend H1",
+            "totalWithData": 4,
+            "favorCount": 0,
+            "contraCount": 3,
+            "lateralCount": 1,
+            "favorPct": 0,
+            "contraPct": 75,
+            "lateralPct": 25,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": 13.07,
+            "avgMfeWhenLateral": 8.6,
+            "winRateFavorPct": null,
+            "winRateContraPct": 100
+          },
+          "dirH1": {
+            "key": "dirH1",
+            "label": "Dirección 1H",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM15": {
+            "key": "trendM15",
+            "label": "Trend M15",
+            "totalWithData": 4,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 4,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 100,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 11.95,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM5": {
+            "key": "trendM5",
+            "label": "Trend M5",
+            "totalWithData": 4,
+            "favorCount": 4,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 11.95,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 100,
+            "winRateContraPct": null
+          },
+          "dirM15": {
+            "key": "dirM15",
+            "label": "Dirección 15M",
+            "totalWithData": 4,
+            "favorCount": 4,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 11.95,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 100,
+            "winRateContraPct": null
+          },
+          "dirM5": {
+            "key": "dirM5",
+            "label": "Dirección 5M",
+            "totalWithData": 4,
+            "favorCount": 4,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 11.95,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 100,
+            "winRateContraPct": null
+          },
+          "dirMicro": {
+            "key": "dirMicro",
+            "label": "MicroDir M5",
+            "totalWithData": 4,
+            "favorCount": 3,
+            "contraCount": 0,
+            "lateralCount": 1,
+            "favorPct": 75,
+            "contraPct": 0,
+            "lateralPct": 25,
+            "avgMfeWhenFavor": 13.57,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 7.1,
+            "winRateFavorPct": 100,
+            "winRateContraPct": null
+          },
+          "trigger": {
+            "key": "trigger",
+            "label": "Trigger M5",
+            "totalWithData": 4,
+            "favorCount": 4,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 11.95,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 100,
+            "winRateContraPct": null
+          }
+        }
+      },
+      "N-04": {
+        "code": "N-04",
+        "label": "04 Rebote",
+        "totalK1Approved": 0,
+        "executedFinal": 0,
+        "blockedK2C7": 0,
+        "evaluatedWithBars": 0,
+        "productiveCount": 0,
+        "goodCount": 0,
+        "hit25Count": 0,
+        "productivePct": 0,
+        "avgMfePips": null,
+        "avgMaePips": null,
+        "avgMfeExecuted": null,
+        "avgMfeBlocked": null,
+        "scaleBuckets": {
+          "b0_5": 0,
+          "b5_10": 0,
+          "b10_15": 0,
+          "b15_20": 0,
+          "b20_25": 0
+        },
+        "pillars": {
+          "trendH1": {
+            "key": "trendH1",
+            "label": "Trend H1",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirH1": {
+            "key": "dirH1",
+            "label": "Dirección 1H",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM15": {
+            "key": "trendM15",
+            "label": "Trend M15",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM5": {
+            "key": "trendM5",
+            "label": "Trend M5",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirM15": {
+            "key": "dirM15",
+            "label": "Dirección 15M",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirM5": {
+            "key": "dirM5",
+            "label": "Dirección 5M",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirMicro": {
+            "key": "dirMicro",
+            "label": "MicroDir M5",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trigger": {
+            "key": "trigger",
+            "label": "Trigger M5",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          }
+        }
+      },
+      "N-05": {
+        "code": "N-05",
+        "label": "05 Ruptura",
+        "totalK1Approved": 1,
+        "executedFinal": 0,
+        "blockedK2C7": 1,
+        "evaluatedWithBars": 1,
+        "productiveCount": 0,
+        "goodCount": 0,
+        "hit25Count": 0,
+        "productivePct": 0,
+        "avgMfePips": 4.7,
+        "avgMaePips": 5.4,
+        "avgMfeExecuted": null,
+        "avgMfeBlocked": 4.7,
+        "scaleBuckets": {
+          "b0_5": 1,
+          "b5_10": 0,
+          "b10_15": 0,
+          "b15_20": 0,
+          "b20_25": 0
+        },
+        "pillars": {
+          "trendH1": {
+            "key": "trendH1",
+            "label": "Trend H1",
+            "totalWithData": 1,
+            "favorCount": 0,
+            "contraCount": 1,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 100,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": 4.7,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": 0
+          },
+          "dirH1": {
+            "key": "dirH1",
+            "label": "Dirección 1H",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM15": {
+            "key": "trendM15",
+            "label": "Trend M15",
+            "totalWithData": 1,
+            "favorCount": 1,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 4.7,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "trendM5": {
+            "key": "trendM5",
+            "label": "Trend M5",
+            "totalWithData": 1,
+            "favorCount": 1,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 4.7,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "dirM15": {
+            "key": "dirM15",
+            "label": "Dirección 15M",
+            "totalWithData": 1,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 1,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 100,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 4.7,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirM5": {
+            "key": "dirM5",
+            "label": "Dirección 5M",
+            "totalWithData": 1,
+            "favorCount": 1,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 4.7,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "dirMicro": {
+            "key": "dirMicro",
+            "label": "MicroDir M5",
+            "totalWithData": 1,
+            "favorCount": 1,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 4.7,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "trigger": {
+            "key": "trigger",
+            "label": "Trigger M5",
+            "totalWithData": 1,
+            "favorCount": 1,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 4.7,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          }
+        }
+      }
+    },
+    "topWinningCombos": [
+      {
+        "signature": "trendH1:CONTRA|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:✕ T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+        "count": 2,
+        "productiveCount": 2,
+        "winRatePct": 100,
+        "avgMfePips": 16.05,
+        "avgMaePips": 2.45,
+        "contraPillars": [
+          "Trend H1"
+        ],
+        "neurons": [
+          "N-03"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 1,
+        "winRatePct": 100,
+        "avgMfePips": 8.6,
+        "avgMaePips": 9.8,
+        "contraPillars": [],
+        "neurons": [
+          "N-03"
+        ]
+      },
+      {
+        "signature": "trendH1:CONTRA|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:LATERAL|trigger:FAVOR",
+        "shortLabel": "TH1:✕ T15:~ T5:✓ D15:✓ D5:✓ MIC:~ TRG:✓",
+        "count": 1,
+        "productiveCount": 1,
+        "winRatePct": 100,
+        "avgMfePips": 7.1,
+        "avgMaePips": 6.4,
+        "contraPillars": [
+          "Trend H1"
+        ],
+        "neurons": [
+          "N-03"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:CONTRA|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:✕ D15:✕ D5:✕ MIC:✓ TRG:✓",
+        "count": 3,
+        "productiveCount": 3,
+        "winRatePct": 100,
+        "avgMfePips": 6.9,
+        "avgMaePips": 6.07,
+        "contraPillars": [
+          "Trend M5",
+          "Dirección 15M",
+          "Dirección 5M"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:~ D15:✕ D5:✕ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 1,
+        "winRatePct": 100,
+        "avgMfePips": 5.9,
+        "avgMaePips": 7.6,
+        "contraPillars": [
+          "Dirección 15M",
+          "Dirección 5M"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      }
+    ],
+    "topLosingCombos": [
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:~ D15:✕ D5:✓ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 0,
+        "avgMaePips": 11.2,
+        "contraPillars": [
+          "Dirección 15M"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      },
+      {
+        "signature": "trendH1:FAVOR|trendM15:CONTRA|trendM5:LATERAL|dirM15:LATERAL|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:✓ T15:✕ T5:~ D15:~ D5:~ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 1.9,
+        "avgMaePips": 8.4,
+        "contraPillars": [
+          "Trend M15"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      },
+      {
+        "signature": "trendH1:FAVOR|trendM15:CONTRA|trendM5:CONTRA|dirM15:LATERAL|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:✓ T15:✕ T5:✕ D15:~ D5:~ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 3,
+        "avgMaePips": 7.3,
+        "contraPillars": [
+          "Trend M15",
+          "Trend M5"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:~ D15:✕ D5:~ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 4.3,
+        "avgMaePips": 10.8,
+        "contraPillars": [
+          "Dirección 15M"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      },
+      {
+        "signature": "trendH1:CONTRA|trendM15:FAVOR|trendM5:FAVOR|dirM15:LATERAL|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:✕ T15:✓ T5:✓ D15:~ D5:✓ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 4.7,
+        "avgMaePips": 5.4,
+        "contraPillars": [
+          "Trend H1"
+        ],
+        "neurons": [
+          "N-05"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:~ D15:✕ D5:✕ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 1,
+        "winRatePct": 100,
+        "avgMfePips": 5.9,
+        "avgMaePips": 7.6,
+        "contraPillars": [
+          "Dirección 15M",
+          "Dirección 5M"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      }
+    ]
+  },
+  "alignment": {
+    "totalCycles": 102,
+    "triggerVsMicro": {
+      "label": "Trigger vs MicroDirección",
+      "totalComparable": 102,
+      "alignedDirectional": 68,
+      "alignedPct": 67,
+      "bothNeutral": 3,
+      "conflicts": 0,
+      "confirmedAligned": 55
+    },
+    "h1TrendVsDir": {
+      "label": "Trend 1H vs Dirección 1H",
+      "totalComparable": 0,
+      "alignedDirectional": 0,
+      "alignedPct": 0,
+      "bothNeutral": 0,
+      "conflicts": 0
+    },
+    "m15TrendVsDir": {
+      "label": "Trend 15M vs Dirección 15M",
+      "totalComparable": 102,
+      "alignedDirectional": 6,
+      "alignedPct": 6,
+      "bothNeutral": 6,
+      "conflicts": 1
+    },
+    "m5TrendVsDir": {
+      "label": "Trend 5M vs Dirección 5M",
+      "totalComparable": 102,
+      "alignedDirectional": 47,
+      "alignedPct": 46,
+      "bothNeutral": 17,
+      "conflicts": 0
+    }
+  },
+  "ngeo05": {
+    "totalEvaluated": 28,
+    "rompeCount": 1,
+    "noRompeCount": 17,
+    "notAvailableCount": 10,
+    "byWallTimeframe": {
+      "H1": 0,
+      "M15": 4,
+      "M5": 14,
+      "NONE": 10
+    },
+    "exPost": {
+      "pending": 0,
+      "rompeConfirmada": 0,
+      "falsaRuptura": 0,
+      "noRompeAcertado": 4,
+      "frenoFalso": 3,
+      "sinLlegada": 3
+    },
+    "microNotes": {
+      "conjuntoAFavor": 0,
+      "avisoFrenoContraMuro": 18,
+      "microListaTriggerDebil": 10
+    }
+  },
+  "deltaVsPrevious": {
+    "previousPeriodKey": "2026-12-18",
+    "previousLabel": "Día 2026-12-18",
+    "decisionsDelta": 22,
+    "approvalRateDelta": -0.1,
+    "k1EventsDelta": 4,
+    "k1ProductivePctDelta": -16,
+    "k1AvgMfeDelta": -4.72,
+    "k1AvgMaeDelta": 0.93,
+    "ngeo05RompeDelta": 1,
+    "topRejectShift": "REJECTED_GEOMETRY (+7%)",
+    "trendVerdict": "DESMEJORA",
+    "summaryText": "vs 2026-12-18: · Prod K1 -16% · MFE -4.72p · MAE +0.93p · Aprob -0.1%"
+  },
+  "_records": {
+    "decisions": {
+      "TICK-20261221-160000-000042": {
+        "tickKey": "TICK-20261221-160000-000042",
+        "timestamp": 1797883200436,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 04_rebote (SELL): esperando [M5_TREND_ALIGNMENT] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-155514-000041": {
+        "tickKey": "TICK-20261221-155514-000041",
+        "timestamp": 1797882915121,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION]"
+      },
+      "TICK-20261221-155000-000040": {
+        "tickKey": "TICK-20261221-155000-000040",
+        "timestamp": 1797882600374,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION]"
+      },
+      "TICK-20261221-154500-000038": {
+        "tickKey": "TICK-20261221-154500-000038",
+        "timestamp": 1797882300533,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION]"
+      },
+      "TICK-20261221-154000-000037": {
+        "tickKey": "TICK-20261221-154000-000037",
+        "timestamp": 1797882000336,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION]"
+      },
+      "TICK-20261221-153500-000036": {
+        "tickKey": "TICK-20261221-153500-000036",
+        "timestamp": 1797881700300,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-153000-000034": {
+        "tickKey": "TICK-20261221-153000-000034",
+        "timestamp": 1797881400437,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-152500-000033": {
+        "tickKey": "TICK-20261221-152500-000033",
+        "timestamp": 1797881100229,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-152000-000032": {
+        "tickKey": "TICK-20261221-152000-000032",
+        "timestamp": 1797880800764,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION]"
+      },
+      "TICK-20261221-151500-000030": {
+        "tickKey": "TICK-20261221-151500-000030",
+        "timestamp": 1797880500284,
+        "status": "RECHAZADA",
+        "decisionLayer": "K2",
+        "session": "NUEVA_YORK",
+        "rejectCode": "REJECTED_GEOMETRY",
+        "rejectDetail": "INSUFFICIENT_USEFUL_SPACE_BELOW_5.5_PIPS"
+      },
+      "TICK-20261221-151000-000029": {
+        "tickKey": "TICK-20261221-151000-000029",
+        "timestamp": 1797880200280,
+        "status": "RECHAZADA",
+        "decisionLayer": "K2",
+        "session": "NUEVA_YORK",
+        "rejectCode": "REJECTED_GEOMETRY",
+        "rejectDetail": "INSUFFICIENT_USEFUL_SPACE_BELOW_5.5_PIPS"
+      },
+      "TICK-20261221-150500-000028": {
+        "tickKey": "TICK-20261221-150500-000028",
+        "timestamp": 1797879900276,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 02_reversion (BUY): esperando [TRIGGER_CONFIRMATION] | 03_pullback (SELL): esperando [M5_REACTION]"
+      },
+      "TICK-20261221-150000-000025": {
+        "tickKey": "TICK-20261221-150000-000025",
+        "timestamp": 1797879600327,
+        "status": "RECHAZADA",
+        "decisionLayer": "K2",
+        "session": "NUEVA_YORK",
+        "rejectCode": "K1_TO_K2_ADAPTER_VALIDATION_FAILED",
+        "rejectDetail": "C5_TP1_INVALID"
+      },
+      "TICK-20261221-145500-000024": {
+        "tickKey": "TICK-20261221-145500-000024",
+        "timestamp": 1797879300251,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [BREAK_CONFIRMATION]"
+      },
+      "TICK-20261221-145000-000023": {
+        "tickKey": "TICK-20261221-145000-000023",
+        "timestamp": 1797879000935,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-144500-000021": {
+        "tickKey": "TICK-20261221-144500-000021",
+        "timestamp": 1797878700338,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-144000-000020": {
+        "tickKey": "TICK-20261221-144000-000020",
+        "timestamp": 1797878400314,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-143500-000019": {
+        "tickKey": "TICK-20261221-143500-000019",
+        "timestamp": 1797878100267,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-143000-000017": {
+        "tickKey": "TICK-20261221-143000-000017",
+        "timestamp": 1797877800481,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-142500-000016": {
+        "tickKey": "TICK-20261221-142500-000016",
+        "timestamp": 1797877500351,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-142000-000015": {
+        "tickKey": "TICK-20261221-142000-000015",
+        "timestamp": 1797877200654,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-141500-000013": {
+        "tickKey": "TICK-20261221-141500-000013",
+        "timestamp": 1797876900270,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-141000-000012": {
+        "tickKey": "TICK-20261221-141000-000012",
+        "timestamp": 1797876600319,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: DIRECTION_CONFLICT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: M15_TREND_AGAINST | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: CHASE_TOO_LATE"
+      },
+      "TICK-20261221-140500-000011": {
+        "tickKey": "TICK-20261221-140500-000011",
+        "timestamp": 1797876300247,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 05_ruptura (SELL): esperando [BREAK_CONFIRMATION]"
+      },
+      "TICK-20261221-140000-000008": {
+        "tickKey": "TICK-20261221-140000-000008",
+        "timestamp": 1797876000348,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [TRIGGER_CONFIRMATION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-135500-000007": {
+        "tickKey": "TICK-20261221-135500-000007",
+        "timestamp": 1797875700635,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [TRIGGER_CONFIRMATION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-135002-000006": {
+        "tickKey": "TICK-20261221-135002-000006",
+        "timestamp": 1797875402823,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [TRIGGER_CONFIRMATION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-134458-000004": {
+        "tickKey": "TICK-20261221-134458-000004",
+        "timestamp": 1797875098910,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "NUEVA_YORK",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [PULLBACK_THESIS, TRIGGER_CONFIRMATION] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-115459-000059": {
+        "tickKey": "TICK-20261221-115459-000059",
+        "timestamp": 1797868500115,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (BUY): esperando [M5_REACTION] | 05_ruptura (BUY): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-115000-000058": {
+        "tickKey": "TICK-20261221-115000-000058",
+        "timestamp": 1797868200447,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 02_reversion (SELL): esperando [TRIGGER_CONFIRMATION] | 03_pullback (BUY): esperando [M5_REACTION] | 05_ruptura (BUY): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-114501-000056": {
+        "tickKey": "TICK-20261221-114501-000056",
+        "timestamp": 1797867901445,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (BUY): esperando [M5_REACTION]"
+      },
+      "TICK-20261221-113959-000055": {
+        "tickKey": "TICK-20261221-113959-000055",
+        "timestamp": 1797867599446,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-113500-000054": {
+        "tickKey": "TICK-20261221-113500-000054",
+        "timestamp": 1797867300353,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-112959-000052": {
+        "tickKey": "TICK-20261221-112959-000052",
+        "timestamp": 1797866999480,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-112459-000051": {
+        "tickKey": "TICK-20261221-112459-000051",
+        "timestamp": 1797866700101,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-111959-000050": {
+        "tickKey": "TICK-20261221-111959-000050",
+        "timestamp": 1797866399510,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-111459-000048": {
+        "tickKey": "TICK-20261221-111459-000048",
+        "timestamp": 1797866099590,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-110959-000047": {
+        "tickKey": "TICK-20261221-110959-000047",
+        "timestamp": 1797865799448,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-110459-000046": {
+        "tickKey": "TICK-20261221-110459-000046",
+        "timestamp": 1797865499849,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-105959-000043": {
+        "tickKey": "TICK-20261221-105959-000043",
+        "timestamp": 1797865199541,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-105500-000042": {
+        "tickKey": "TICK-20261221-105500-000042",
+        "timestamp": 1797864901482,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-105001-000041": {
+        "tickKey": "TICK-20261221-105001-000041",
+        "timestamp": 1797864601755,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-104459-000039": {
+        "tickKey": "TICK-20261221-104459-000039",
+        "timestamp": 1797864299648,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-103959-000038": {
+        "tickKey": "TICK-20261221-103959-000038",
+        "timestamp": 1797864000126,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-103500-000037": {
+        "tickKey": "TICK-20261221-103500-000037",
+        "timestamp": 1797863701186,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-102959-000035": {
+        "tickKey": "TICK-20261221-102959-000035",
+        "timestamp": 1797863399946,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-102459-000034": {
+        "tickKey": "TICK-20261221-102459-000034",
+        "timestamp": 1797863099438,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-101959-000033": {
+        "tickKey": "TICK-20261221-101959-000033",
+        "timestamp": 1797862799430,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-101459-000031": {
+        "tickKey": "TICK-20261221-101459-000031",
+        "timestamp": 1797862500146,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: NO_REVERSAL_EVENT | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-100959-000030": {
+        "tickKey": "TICK-20261221-100959-000030",
+        "timestamp": 1797862199543,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 05_ruptura (BUY): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-100459-000029": {
+        "tickKey": "TICK-20261221-100459-000029",
+        "timestamp": 1797861899756,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 05_ruptura (BUY): esperando [BREAK_CONFIRMATION]"
+      },
+      "TICK-20261221-100000-000026": {
+        "tickKey": "TICK-20261221-100000-000026",
+        "timestamp": 1797861600751,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 05_ruptura (BUY): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-095459-000025": {
+        "tickKey": "TICK-20261221-095459-000025",
+        "timestamp": 1797861299535,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: REVERSAL_FAILED_RESUMED | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-094959-000024": {
+        "tickKey": "TICK-20261221-094959-000024",
+        "timestamp": 1797860999650,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: EVENT_STALE | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-094459-000022": {
+        "tickKey": "TICK-20261221-094459-000022",
+        "timestamp": 1797860699593,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [NOT_APPLICABLE]: 01_trend_continua: RANGE_CONTEXT | 02_reversion: EVENT_STALE | 03_pullback: NO_PULLBACK_EVENT | 04_rebote: REBOUND_EVENT_INVALIDATED | 05_ruptura: NO_TREND_REFERENCE"
+      },
+      "TICK-20261221-094001-000021": {
+        "tickKey": "TICK-20261221-094001-000021",
+        "timestamp": 1797860401281,
+        "status": "APROBADA",
+        "decisionLayer": "TOTAL",
+        "session": "OVERLAP_NY_LDN"
+      },
+      "TICK-20261221-093500-000020": {
+        "tickKey": "TICK-20261221-093500-000020",
+        "timestamp": 1797860100295,
+        "status": "RECHAZADA",
+        "decisionLayer": "K2",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "REJECTED_GEOMETRY",
+        "rejectDetail": "INSUFFICIENT_USEFUL_SPACE_BELOW_5.5_PIPS"
+      },
+      "TICK-20261221-093000-000018": {
+        "tickKey": "TICK-20261221-093000-000018",
+        "timestamp": 1797859800337,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 02_reversion (SELL): esperando [TRIGGER_CONFIRMATION]"
+      },
+      "TICK-20261221-092500-000017": {
+        "tickKey": "TICK-20261221-092500-000017",
+        "timestamp": 1797859500251,
+        "status": "RECHAZADA",
+        "decisionLayer": "K2",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "REJECTED_GEOMETRY",
+        "rejectDetail": "INSUFFICIENT_USEFUL_SPACE_BELOW_5.5_PIPS"
+      },
+      "TICK-20261221-091959-000016": {
+        "tickKey": "TICK-20261221-091959-000016",
+        "timestamp": 1797859199595,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 02_reversion (SELL): esperando [TRIGGER_CONFIRMATION] | 03_pullback (BUY): esperando [TRIGGER_CONFIRMATION] | 05_ruptura (BUY): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-091459-000014": {
+        "tickKey": "TICK-20261221-091459-000014",
+        "timestamp": 1797858900041,
+        "status": "APROBADA",
+        "decisionLayer": "K2",
+        "session": "OVERLAP_NY_LDN"
+      },
+      "TICK-20261221-090959-000013": {
+        "tickKey": "TICK-20261221-090959-000013",
+        "timestamp": 1797858599526,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (BUY): esperando [PULLBACK_THESIS] | 05_ruptura (BUY): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-090459-000012": {
+        "tickKey": "TICK-20261221-090459-000012",
+        "timestamp": 1797858299634,
+        "status": "RECHAZADA",
+        "decisionLayer": "K1",
+        "session": "OVERLAP_NY_LDN",
+        "rejectCode": "CONVICTION_TOO_LOW",
+        "rejectDetail": "HOLD K1 [SEEKING]: 03_pullback (BUY): esperando [PULLBACK_THESIS, TRIGGER_CONFIRMATION] | 05_ruptura (BUY): esperando [WALL_BREAK]"
+      },
+      "TICK-20261221-085001-000007": {
+        "tickKey": "TICK-20261221-085001-000007",
+        "timestamp": 1797857401526,
+        "status": "APROBADA",
+        "decisionLayer": "K2",
+        "session": "OVERLAP_NY_LDN"
+      }
+    },
+    "k1": {
+      "TICK-20261221-151500-000030": {
+        "tickKey": "TICK-20261221-151500-000030",
+        "timestamp": 1797880500284,
+        "timestampIso": "2026-12-21T19:15:00.284Z",
+        "action": "BUY",
+        "neurons": [
+          "N-02"
+        ],
+        "primaryNeuron": "N-02",
+        "finalStatus": "RECHAZADA",
+        "decisionLayer": "K2",
+        "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+        "entryPrice": 1.07023,
+        "entryBarTime": 1797880200,
+        "pillars": {
+          "trendH1": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA"
+          },
+          "trendM15": {
+            "stance": "CONTRA",
+            "raw": "BAJISTA"
+          },
+          "trendM5": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "dirM15": {
+            "stance": "LATERAL",
+            "raw": "NEUTRAL"
+          },
+          "dirM5": {
+            "stance": "LATERAL",
+            "raw": "NEUTRAL"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:FAVOR|trendM15:CONTRA|trendM5:LATERAL|dirM15:LATERAL|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:✓ T15:✕ T5:~ D15:~ D5:~ MIC:✓ TRG:✓",
+        "mfePips": 1.9,
+        "rawMfePips": 1.9,
+        "maePips": 8.4,
+        "netEndPips": 1.1,
+        "barsTracked": 48,
+        "barsToPeak": 39,
+        "endReason": "TIMEOUT_48V",
+        "outcome": "PERDEDORA"
+      },
+      "TICK-20261221-151000-000029": {
+        "tickKey": "TICK-20261221-151000-000029",
+        "timestamp": 1797880200280,
+        "timestampIso": "2026-12-21T19:10:00.280Z",
+        "action": "BUY",
+        "neurons": [
+          "N-02"
+        ],
+        "primaryNeuron": "N-02",
+        "finalStatus": "RECHAZADA",
+        "decisionLayer": "K2",
+        "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+        "entryPrice": 1.07012,
+        "entryBarTime": 1797879900,
+        "pillars": {
+          "trendH1": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA"
+          },
+          "trendM15": {
+            "stance": "CONTRA",
+            "raw": "BAJISTA"
+          },
+          "trendM5": {
+            "stance": "CONTRA",
+            "raw": "BAJISTA"
+          },
+          "dirM15": {
+            "stance": "LATERAL",
+            "raw": "NEUTRAL"
+          },
+          "dirM5": {
+            "stance": "LATERAL",
+            "raw": "NEUTRAL"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:FAVOR|trendM15:CONTRA|trendM5:CONTRA|dirM15:LATERAL|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:✓ T15:✕ T5:✕ D15:~ D5:~ MIC:✓ TRG:✓",
+        "mfePips": 3,
+        "rawMfePips": 3,
+        "maePips": 7.3,
+        "netEndPips": 0.3,
+        "barsTracked": 48,
+        "barsToPeak": 40,
+        "endReason": "TIMEOUT_48V",
+        "outcome": "CORTA"
+      },
+      "TICK-20261221-150000-000025": {
+        "tickKey": "TICK-20261221-150000-000025",
+        "timestamp": 1797879600327,
+        "timestampIso": "2026-12-21T19:00:00.327Z",
+        "action": "SELL",
+        "neurons": [
+          "N-05"
+        ],
+        "primaryNeuron": "N-05",
+        "finalStatus": "RECHAZADA",
+        "decisionLayer": "K2",
+        "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+        "entryPrice": 1.06986,
+        "entryBarTime": 1797879300,
+        "pillars": {
+          "trendH1": {
+            "stance": "CONTRA",
+            "raw": "ALCISTA"
+          },
+          "trendM15": {
+            "stance": "FAVOR",
+            "raw": "BAJISTA"
+          },
+          "trendM5": {
+            "stance": "FAVOR",
+            "raw": "BAJISTA"
+          },
+          "dirM15": {
+            "stance": "LATERAL",
+            "raw": "NEUTRAL"
+          },
+          "dirM5": {
+            "stance": "FAVOR",
+            "raw": "BEAR"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BEAR"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "BAJISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:CONTRA|trendM15:FAVOR|trendM5:FAVOR|dirM15:LATERAL|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:✕ T15:✓ T5:✓ D15:~ D5:✓ MIC:✓ TRG:✓",
+        "mfePips": 4.7,
+        "rawMfePips": 4.7,
+        "maePips": 5.4,
+        "netEndPips": -1.2,
+        "barsTracked": 48,
+        "barsToPeak": 27,
+        "endReason": "TIMEOUT_48V",
+        "outcome": "CORTA"
+      },
+      "TICK-20261221-094001-000021": {
+        "tickKey": "TICK-20261221-094001-000021",
+        "timestamp": 1797860401281,
+        "timestampIso": "2026-12-21T13:40:01.281Z",
+        "action": "SELL",
+        "neurons": [
+          "N-02"
+        ],
+        "primaryNeuron": "N-02",
+        "finalStatus": "APROBADA",
+        "decisionLayer": "TOTAL",
+        "verdictLabel": "APROBACIÓN TOTAL MT5 (K1 + K2 + C7)",
+        "entryPrice": 1.06991,
+        "entryBarTime": 1797860100,
+        "pillars": {
+          "trendH1": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM15": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM5": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "dirM15": {
+            "stance": "CONTRA",
+            "raw": "BULL"
+          },
+          "dirM5": {
+            "stance": "FAVOR",
+            "raw": "BEAR"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BEAR"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "BAJISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:~ T15:~ T5:~ D15:✕ D5:✓ MIC:✓ TRG:✓",
+        "mfePips": 0,
+        "rawMfePips": 0,
+        "maePips": 11.2,
+        "netEndPips": -10.7,
+        "barsTracked": 3,
+        "barsToPeak": null,
+        "endReason": "REVERSED",
+        "outcome": "PERDEDORA"
+      },
+      "TICK-20261221-093500-000020": {
+        "tickKey": "TICK-20261221-093500-000020",
+        "timestamp": 1797860100295,
+        "timestampIso": "2026-12-21T13:35:00.295Z",
+        "action": "SELL",
+        "neurons": [
+          "N-02"
+        ],
+        "primaryNeuron": "N-02",
+        "finalStatus": "RECHAZADA",
+        "decisionLayer": "K2",
+        "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+        "entryPrice": 1.07019,
+        "entryBarTime": 1797859800,
+        "pillars": {
+          "trendH1": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM15": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM5": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "dirM15": {
+            "stance": "CONTRA",
+            "raw": "BULL"
+          },
+          "dirM5": {
+            "stance": "LATERAL",
+            "raw": "NEUTRAL"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BEAR"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "BAJISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:~ T15:~ T5:~ D15:✕ D5:~ MIC:✓ TRG:✓",
+        "mfePips": 4.3,
+        "rawMfePips": 4.3,
+        "maePips": 10.8,
+        "netEndPips": -8.1,
+        "barsTracked": 5,
+        "barsToPeak": 1,
+        "endReason": "REVERSED",
+        "outcome": "PERDEDORA"
+      },
+      "TICK-20261221-092500-000017": {
+        "tickKey": "TICK-20261221-092500-000017",
+        "timestamp": 1797859500251,
+        "timestampIso": "2026-12-21T13:25:00.251Z",
+        "action": "SELL",
+        "neurons": [
+          "N-02"
+        ],
+        "primaryNeuron": "N-02",
+        "finalStatus": "RECHAZADA",
+        "decisionLayer": "K2",
+        "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+        "entryPrice": 1.0703,
+        "entryBarTime": 1797859200,
+        "pillars": {
+          "trendH1": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM15": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM5": {
+            "stance": "CONTRA",
+            "raw": "ALCISTA"
+          },
+          "dirM15": {
+            "stance": "CONTRA",
+            "raw": "BULL"
+          },
+          "dirM5": {
+            "stance": "CONTRA",
+            "raw": "BULL"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BEAR"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "BAJISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:CONTRA|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:~ T15:~ T5:✕ D15:✕ D5:✕ MIC:✓ TRG:✓",
+        "mfePips": 5.4,
+        "rawMfePips": 5.4,
+        "maePips": 7.3,
+        "netEndPips": -6.8,
+        "barsTracked": 6,
+        "barsToPeak": 3,
+        "endReason": "REVERSED",
+        "outcome": "PRODUCTIVA"
+      },
+      "TICK-20261221-091459-000014": {
+        "tickKey": "TICK-20261221-091459-000014",
+        "timestamp": 1797858900041,
+        "timestampIso": "2026-12-21T13:15:00.041Z",
+        "action": "SELL",
+        "neurons": [
+          "N-02"
+        ],
+        "primaryNeuron": "N-02",
+        "finalStatus": "APROBADA",
+        "decisionLayer": "K2",
+        "verdictLabel": "APROBADA K1+K2 (PENDIENTE C7)",
+        "entryPrice": 1.07052,
+        "entryBarTime": 1797858600,
+        "pillars": {
+          "trendH1": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM15": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM5": {
+            "stance": "CONTRA",
+            "raw": "ALCISTA"
+          },
+          "dirM15": {
+            "stance": "CONTRA",
+            "raw": "BULL"
+          },
+          "dirM5": {
+            "stance": "CONTRA",
+            "raw": "BULL"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BEAR"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "BAJISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:CONTRA|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:~ T15:~ T5:✕ D15:✕ D5:✕ MIC:✓ TRG:✓",
+        "mfePips": 7.6,
+        "rawMfePips": 7.6,
+        "maePips": 5.1,
+        "netEndPips": -4.6,
+        "barsTracked": 8,
+        "barsToPeak": 5,
+        "endReason": "REVERSED",
+        "outcome": "PRODUCTIVA"
+      },
+      "TICK-20261221-085500-000008": {
+        "tickKey": "TICK-20261221-085500-000008",
+        "timestamp": 1797857700826,
+        "timestampIso": "2026-12-21T12:55:00.826Z",
+        "action": "SELL",
+        "neurons": [
+          "N-02"
+        ],
+        "primaryNeuron": "N-02",
+        "finalStatus": "RECHAZADA",
+        "decisionLayer": "K2",
+        "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+        "entryPrice": 1.07035,
+        "entryBarTime": 1797857400,
+        "pillars": {
+          "trendH1": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM15": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM5": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "dirM15": {
+            "stance": "CONTRA",
+            "raw": "BULL"
+          },
+          "dirM5": {
+            "stance": "CONTRA",
+            "raw": "BULL"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BEAR"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "BAJISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:~ T15:~ T5:~ D15:✕ D5:✕ MIC:✓ TRG:✓",
+        "mfePips": 5.9,
+        "rawMfePips": 5.9,
+        "maePips": 7.6,
+        "netEndPips": -6.3,
+        "barsTracked": 12,
+        "barsToPeak": 9,
+        "endReason": "REVERSED",
+        "outcome": "PRODUCTIVA"
+      },
+      "TICK-20261221-085001-000007": {
+        "tickKey": "TICK-20261221-085001-000007",
+        "timestamp": 1797857401526,
+        "timestampIso": "2026-12-21T12:50:01.526Z",
+        "action": "SELL",
+        "neurons": [
+          "N-02"
+        ],
+        "primaryNeuron": "N-02",
+        "finalStatus": "APROBADA",
+        "decisionLayer": "K2",
+        "verdictLabel": "APROBADA K1+K2 (PENDIENTE C7)",
+        "entryPrice": 1.07053,
+        "entryBarTime": 1797857100,
+        "pillars": {
+          "trendH1": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM15": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM5": {
+            "stance": "CONTRA",
+            "raw": "ALCISTA"
+          },
+          "dirM15": {
+            "stance": "CONTRA",
+            "raw": "BULL"
+          },
+          "dirM5": {
+            "stance": "CONTRA",
+            "raw": "BULL"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BEAR"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "BAJISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:CONTRA|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:~ T15:~ T5:✕ D15:✕ D5:✕ MIC:✓ TRG:✓",
+        "mfePips": 7.7,
+        "rawMfePips": 7.7,
+        "maePips": 5.8,
+        "netEndPips": -4.5,
+        "barsTracked": 13,
+        "barsToPeak": 10,
+        "endReason": "REVERSED",
+        "outcome": "PRODUCTIVA"
+      },
+      "TICK-20261221-072959-000040": {
+        "tickKey": "TICK-20261221-072959-000040",
+        "timestamp": 1797852599458,
+        "timestampIso": "2026-12-21T11:29:59.458Z",
+        "action": "BUY",
+        "neurons": [
+          "N-03"
+        ],
+        "primaryNeuron": "N-03",
+        "finalStatus": "APROBADA",
+        "decisionLayer": "K1",
+        "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+        "entryPrice": 1.07074,
+        "entryBarTime": 1797852300,
+        "pillars": {
+          "trendH1": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM15": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM5": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA"
+          },
+          "dirM15": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "dirM5": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:~ T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+        "mfePips": 8.6,
+        "rawMfePips": 8.6,
+        "maePips": 9.8,
+        "netEndPips": -1.6,
+        "barsTracked": 36,
+        "barsToPeak": 31,
+        "endReason": "REVERSED",
+        "outcome": "PRODUCTIVA"
+      },
+      "TICK-20261221-064001-000026": {
+        "tickKey": "TICK-20261221-064001-000026",
+        "timestamp": 1797849601707,
+        "timestampIso": "2026-12-21T10:40:01.707Z",
+        "action": "BUY",
+        "neurons": [
+          "N-03"
+        ],
+        "primaryNeuron": "N-03",
+        "finalStatus": "APROBADA",
+        "decisionLayer": "K1",
+        "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+        "entryPrice": 1.0704,
+        "entryBarTime": 1797849300,
+        "pillars": {
+          "trendH1": {
+            "stance": "CONTRA",
+            "raw": "BAJISTA"
+          },
+          "trendM15": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM5": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA"
+          },
+          "dirM15": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "dirM5": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "dirMicro": {
+            "stance": "LATERAL",
+            "raw": "NEUTRAL"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:CONTRA|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:LATERAL|trigger:FAVOR",
+        "comboShort": "TH1:✕ T15:~ T5:✓ D15:✓ D5:✓ MIC:~ TRG:✓",
+        "mfePips": 7.1,
+        "rawMfePips": 7.1,
+        "maePips": 6.4,
+        "netEndPips": -4.9,
+        "barsTracked": 36,
+        "barsToPeak": 29,
+        "endReason": "REVERSED",
+        "outcome": "PRODUCTIVA"
+      },
+      "TICK-20261221-060959-000018": {
+        "tickKey": "TICK-20261221-060959-000018",
+        "timestamp": 1797847799650,
+        "timestampIso": "2026-12-21T10:09:59.650Z",
+        "action": "BUY",
+        "neurons": [
+          "N-03"
+        ],
+        "primaryNeuron": "N-03",
+        "finalStatus": "APROBADA",
+        "decisionLayer": "K1",
+        "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+        "entryPrice": 1.06957,
+        "entryBarTime": 1797847500,
+        "pillars": {
+          "trendH1": {
+            "stance": "CONTRA",
+            "raw": "BAJISTA"
+          },
+          "trendM15": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM5": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA"
+          },
+          "dirM15": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "dirM5": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:CONTRA|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:✕ T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+        "mfePips": 15.4,
+        "rawMfePips": 15.4,
+        "maePips": 0,
+        "netEndPips": 3.4,
+        "barsTracked": 42,
+        "barsToPeak": 35,
+        "endReason": "REVERSED",
+        "outcome": "BUENA"
+      },
+      "TICK-20261221-054959-000012": {
+        "tickKey": "TICK-20261221-054959-000012",
+        "timestamp": 1797846599539,
+        "timestampIso": "2026-12-21T09:49:59.539Z",
+        "action": "BUY",
+        "neurons": [
+          "N-03"
+        ],
+        "primaryNeuron": "N-03",
+        "finalStatus": "APROBADA",
+        "decisionLayer": "K1",
+        "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+        "entryPrice": 1.06944,
+        "entryBarTime": 1797846300,
+        "pillars": {
+          "trendH1": {
+            "stance": "CONTRA",
+            "raw": "BAJISTA"
+          },
+          "trendM15": {
+            "stance": "LATERAL",
+            "raw": "LATERAL"
+          },
+          "trendM5": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA"
+          },
+          "dirM15": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "dirM5": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "dirMicro": {
+            "stance": "FAVOR",
+            "raw": "BULL"
+          },
+          "trigger": {
+            "stance": "FAVOR",
+            "raw": "ALCISTA (OK)"
+          }
+        },
+        "comboSignature": "trendH1:CONTRA|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "comboShort": "TH1:✕ T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+        "mfePips": 16.7,
+        "rawMfePips": 16.7,
+        "maePips": 4.9,
+        "netEndPips": 4.7,
+        "barsTracked": 46,
+        "barsToPeak": 39,
+        "endReason": "REVERSED",
+        "outcome": "BUENA"
+      }
+    },
+    "alignment": {
+      "TICK-20261221-160000-000042": {
+        "tickKey": "TICK-20261221-160000-000042",
+        "timestamp": 1797883200425,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-155514-000041": {
+        "tickKey": "TICK-20261221-155514-000041",
+        "timestamp": 1797882915109,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-155000-000040": {
+        "tickKey": "TICK-20261221-155000-000040",
+        "timestamp": 1797882600361,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-154500-000038": {
+        "tickKey": "TICK-20261221-154500-000038",
+        "timestamp": 1797882300523,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-154000-000037": {
+        "tickKey": "TICK-20261221-154000-000037",
+        "timestamp": 1797882000328,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-153500-000036": {
+        "tickKey": "TICK-20261221-153500-000036",
+        "timestamp": 1797881700293,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-153000-000034": {
+        "tickKey": "TICK-20261221-153000-000034",
+        "timestamp": 1797881400422,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-152500-000033": {
+        "tickKey": "TICK-20261221-152500-000033",
+        "timestamp": 1797881100213,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-152000-000032": {
+        "tickKey": "TICK-20261221-152000-000032",
+        "timestamp": 1797880800596,
+        "triggerDir": "NEUTRAL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-151500-000030": {
+        "tickKey": "TICK-20261221-151500-000030",
+        "timestamp": 1797880500264,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-151000-000029": {
+        "tickKey": "TICK-20261221-151000-000029",
+        "timestamp": 1797880200253,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-150500-000028": {
+        "tickKey": "TICK-20261221-150500-000028",
+        "timestamp": 1797879900266,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-150000-000025": {
+        "tickKey": "TICK-20261221-150000-000025",
+        "timestamp": 1797879600259,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-145500-000024": {
+        "tickKey": "TICK-20261221-145500-000024",
+        "timestamp": 1797879300235,
+        "triggerDir": "NEUTRAL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-145000-000023": {
+        "tickKey": "TICK-20261221-145000-000023",
+        "timestamp": 1797879000917,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-144500-000021": {
+        "tickKey": "TICK-20261221-144500-000021",
+        "timestamp": 1797878700331,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-144000-000020": {
+        "tickKey": "TICK-20261221-144000-000020",
+        "timestamp": 1797878400305,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-143500-000019": {
+        "tickKey": "TICK-20261221-143500-000019",
+        "timestamp": 1797878100260,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-143000-000017": {
+        "tickKey": "TICK-20261221-143000-000017",
+        "timestamp": 1797877800418,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-142500-000016": {
+        "tickKey": "TICK-20261221-142500-000016",
+        "timestamp": 1797877500338,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-142000-000015": {
+        "tickKey": "TICK-20261221-142000-000015",
+        "timestamp": 1797877200633,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-141500-000013": {
+        "tickKey": "TICK-20261221-141500-000013",
+        "timestamp": 1797876900257,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-141000-000012": {
+        "tickKey": "TICK-20261221-141000-000012",
+        "timestamp": 1797876600310,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-140500-000011": {
+        "tickKey": "TICK-20261221-140500-000011",
+        "timestamp": 1797876300230,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BULL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-140000-000008": {
+        "tickKey": "TICK-20261221-140000-000008",
+        "timestamp": 1797876000335,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "BEAR",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-135500-000007": {
+        "tickKey": "TICK-20261221-135500-000007",
+        "timestamp": 1797875700614,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-135002-000006": {
+        "tickKey": "TICK-20261221-135002-000006",
+        "timestamp": 1797875402807,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-134458-000004": {
+        "tickKey": "TICK-20261221-134458-000004",
+        "timestamp": 1797875098898,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "BEAR",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-115459-000059": {
+        "tickKey": "TICK-20261221-115459-000059",
+        "timestamp": 1797868500090,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "BULL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-115000-000058": {
+        "tickKey": "TICK-20261221-115000-000058",
+        "timestamp": 1797868200438,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "BULL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-114501-000056": {
+        "tickKey": "TICK-20261221-114501-000056",
+        "timestamp": 1797867901428,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "BULL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-113959-000055": {
+        "tickKey": "TICK-20261221-113959-000055",
+        "timestamp": 1797867599433,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-113500-000054": {
+        "tickKey": "TICK-20261221-113500-000054",
+        "timestamp": 1797867300343,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-112959-000052": {
+        "tickKey": "TICK-20261221-112959-000052",
+        "timestamp": 1797866999466,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-112459-000051": {
+        "tickKey": "TICK-20261221-112459-000051",
+        "timestamp": 1797866700093,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-111959-000050": {
+        "tickKey": "TICK-20261221-111959-000050",
+        "timestamp": 1797866399504,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-111459-000048": {
+        "tickKey": "TICK-20261221-111459-000048",
+        "timestamp": 1797866099578,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-110959-000047": {
+        "tickKey": "TICK-20261221-110959-000047",
+        "timestamp": 1797865799438,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-110459-000046": {
+        "tickKey": "TICK-20261221-110459-000046",
+        "timestamp": 1797865499836,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-105959-000043": {
+        "tickKey": "TICK-20261221-105959-000043",
+        "timestamp": 1797865199531,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-105500-000042": {
+        "tickKey": "TICK-20261221-105500-000042",
+        "timestamp": 1797864901477,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-105001-000041": {
+        "tickKey": "TICK-20261221-105001-000041",
+        "timestamp": 1797864601722,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-104459-000039": {
+        "tickKey": "TICK-20261221-104459-000039",
+        "timestamp": 1797864299638,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-103959-000038": {
+        "tickKey": "TICK-20261221-103959-000038",
+        "timestamp": 1797864000119,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-103500-000037": {
+        "tickKey": "TICK-20261221-103500-000037",
+        "timestamp": 1797863701087,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-102959-000035": {
+        "tickKey": "TICK-20261221-102959-000035",
+        "timestamp": 1797863399932,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-102459-000034": {
+        "tickKey": "TICK-20261221-102459-000034",
+        "timestamp": 1797863099426,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-101959-000033": {
+        "tickKey": "TICK-20261221-101959-000033",
+        "timestamp": 1797862799414,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-101459-000031": {
+        "tickKey": "TICK-20261221-101459-000031",
+        "timestamp": 1797862500136,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-100959-000030": {
+        "tickKey": "TICK-20261221-100959-000030",
+        "timestamp": 1797862199529,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "BULL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-100459-000029": {
+        "tickKey": "TICK-20261221-100459-000029",
+        "timestamp": 1797861899748,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "BULL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-100000-000026": {
+        "tickKey": "TICK-20261221-100000-000026",
+        "timestamp": 1797861600739,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "BULL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-095459-000025": {
+        "tickKey": "TICK-20261221-095459-000025",
+        "timestamp": 1797861299517,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-094959-000024": {
+        "tickKey": "TICK-20261221-094959-000024",
+        "timestamp": 1797860999636,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-094459-000022": {
+        "tickKey": "TICK-20261221-094459-000022",
+        "timestamp": 1797860699580,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "NEUTRAL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-094001-000021": {
+        "tickKey": "TICK-20261221-094001-000021",
+        "timestamp": 1797860401261,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BEAR"
+      },
+      "TICK-20261221-093500-000020": {
+        "tickKey": "TICK-20261221-093500-000020",
+        "timestamp": 1797860100273,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "NEUTRAL"
+      },
+      "TICK-20261221-093000-000018": {
+        "tickKey": "TICK-20261221-093000-000018",
+        "timestamp": 1797859800325,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-092500-000017": {
+        "tickKey": "TICK-20261221-092500-000017",
+        "timestamp": 1797859500217,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-091959-000016": {
+        "tickKey": "TICK-20261221-091959-000016",
+        "timestamp": 1797859199585,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-091459-000014": {
+        "tickKey": "TICK-20261221-091459-000014",
+        "timestamp": 1797858900016,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-090959-000013": {
+        "tickKey": "TICK-20261221-090959-000013",
+        "timestamp": 1797858599511,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-090459-000012": {
+        "tickKey": "TICK-20261221-090459-000012",
+        "timestamp": 1797858299623,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-085959-000009": {
+        "tickKey": "TICK-20261221-085959-000009",
+        "timestamp": 1797857999825,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-085500-000008": {
+        "tickKey": "TICK-20261221-085500-000008",
+        "timestamp": 1797857700817,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-085001-000007": {
+        "tickKey": "TICK-20261221-085001-000007",
+        "timestamp": 1797857401514,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-084459-000005": {
+        "tickKey": "TICK-20261221-084459-000005",
+        "timestamp": 1797857099485,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-083959-000004": {
+        "tickKey": "TICK-20261221-083959-000004",
+        "timestamp": 1797856799564,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-082459-000056": {
+        "tickKey": "TICK-20261221-082459-000056",
+        "timestamp": 1797855900012,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-081959-000055": {
+        "tickKey": "TICK-20261221-081959-000055",
+        "timestamp": 1797855599928,
+        "triggerDir": "NEUTRAL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-081459-000053": {
+        "tickKey": "TICK-20261221-081459-000053",
+        "timestamp": 1797855299996,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-081000-000052": {
+        "tickKey": "TICK-20261221-081000-000052",
+        "timestamp": 1797855000706,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-080500-000051": {
+        "tickKey": "TICK-20261221-080500-000051",
+        "timestamp": 1797854700244,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "NEUTRAL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-075959-000048": {
+        "tickKey": "TICK-20261221-075959-000048",
+        "timestamp": 1797854400092,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-075500-000047": {
+        "tickKey": "TICK-20261221-075500-000047",
+        "timestamp": 1797854100317,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-074959-000046": {
+        "tickKey": "TICK-20261221-074959-000046",
+        "timestamp": 1797853799433,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-074501-000044": {
+        "tickKey": "TICK-20261221-074501-000044",
+        "timestamp": 1797853502030,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-073959-000043": {
+        "tickKey": "TICK-20261221-073959-000043",
+        "timestamp": 1797853199551,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-073459-000042": {
+        "tickKey": "TICK-20261221-073459-000042",
+        "timestamp": 1797852899436,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-072959-000040": {
+        "tickKey": "TICK-20261221-072959-000040",
+        "timestamp": 1797852599445,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-072459-000039": {
+        "tickKey": "TICK-20261221-072459-000039",
+        "timestamp": 1797852299471,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-072000-000038": {
+        "tickKey": "TICK-20261221-072000-000038",
+        "timestamp": 1797852000216,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "BULL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-071459-000036": {
+        "tickKey": "TICK-20261221-071459-000036",
+        "timestamp": 1797851699477,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-070959-000035": {
+        "tickKey": "TICK-20261221-070959-000035",
+        "timestamp": 1797851399588,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-070459-000034": {
+        "tickKey": "TICK-20261221-070459-000034",
+        "timestamp": 1797851099662,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "NEUTRAL",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-065959-000031": {
+        "tickKey": "TICK-20261221-065959-000031",
+        "timestamp": 1797850799560,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-065459-000030": {
+        "tickKey": "TICK-20261221-065459-000030",
+        "timestamp": 1797850499532,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-065002-000029": {
+        "tickKey": "TICK-20261221-065002-000029",
+        "timestamp": 1797850202747,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-064459-000027": {
+        "tickKey": "TICK-20261221-064459-000027",
+        "timestamp": 1797849899483,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-064001-000026": {
+        "tickKey": "TICK-20261221-064001-000026",
+        "timestamp": 1797849601638,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-063459-000025": {
+        "tickKey": "TICK-20261221-063459-000025",
+        "timestamp": 1797849299523,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-062959-000023": {
+        "tickKey": "TICK-20261221-062959-000023",
+        "timestamp": 1797848999566,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-062459-000022": {
+        "tickKey": "TICK-20261221-062459-000022",
+        "timestamp": 1797848699504,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-061959-000021": {
+        "tickKey": "TICK-20261221-061959-000021",
+        "timestamp": 1797848399533,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-061459-000019": {
+        "tickKey": "TICK-20261221-061459-000019",
+        "timestamp": 1797848100889,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-060959-000018": {
+        "tickKey": "TICK-20261221-060959-000018",
+        "timestamp": 1797847799611,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-060459-000017": {
+        "tickKey": "TICK-20261221-060459-000017",
+        "timestamp": 1797847499478,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": true,
+        "microDir": "BEAR",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-060000-000014": {
+        "tickKey": "TICK-20261221-060000-000014",
+        "timestamp": 1797847200390,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "BEAR",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-055459-000013": {
+        "tickKey": "TICK-20261221-055459-000013",
+        "timestamp": 1797846899424,
+        "triggerDir": "BEAR",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-054959-000012": {
+        "tickKey": "TICK-20261221-054959-000012",
+        "timestamp": 1797846599522,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-054459-000010": {
+        "tickKey": "TICK-20261221-054459-000010",
+        "timestamp": 1797846299437,
+        "triggerDir": "BULL",
+        "triggerConfirmed": true,
+        "microDir": "BULL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      },
+      "TICK-20261221-053959-000009": {
+        "tickKey": "TICK-20261221-053959-000009",
+        "timestamp": 1797845999430,
+        "triggerDir": "BULL",
+        "triggerConfirmed": false,
+        "microDir": "NEUTRAL",
+        "h1Trend": "BEAR",
+        "h1Dir": "NONE",
+        "m15Trend": "NEUTRAL",
+        "m15Dir": "BULL",
+        "m5Trend": "BULL",
+        "m5Dir": "BULL"
+      }
+    },
+    "ngeo05": {
+      "TICK-20261221-160000-000042": {
+        "tickKey": "TICK-20261221-160000-000042",
+        "timestamp": 1797883200425,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-155514-000041": {
+        "tickKey": "TICK-20261221-155514-000041",
+        "timestamp": 1797882915109,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-155000-000040": {
+        "tickKey": "TICK-20261221-155000-000040",
+        "timestamp": 1797882600361,
+        "verdict": "NO_DISPONIBLE",
+        "wallTimeframe": "NONE",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-154500-000038": {
+        "tickKey": "TICK-20261221-154500-000038",
+        "timestamp": 1797882300523,
+        "verdict": "NO_DISPONIBLE",
+        "wallTimeframe": "NONE",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-154000-000037": {
+        "tickKey": "TICK-20261221-154000-000037",
+        "timestamp": 1797882000328,
+        "verdict": "NO_DISPONIBLE",
+        "wallTimeframe": "NONE",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-153500-000036": {
+        "tickKey": "TICK-20261221-153500-000036",
+        "timestamp": 1797881700293,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M15",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-153000-000034": {
+        "tickKey": "TICK-20261221-153000-000034",
+        "timestamp": 1797881400422,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M15",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-152500-000033": {
+        "tickKey": "TICK-20261221-152500-000033",
+        "timestamp": 1797881100213,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M15",
+        "exPostOutcome": "NO_ROMPE_ACERTADO",
+        "microCategory": "MICRO_LISTA_TRIGGER_DEBIL"
+      },
+      "TICK-20261221-152000-000032": {
+        "tickKey": "TICK-20261221-152000-000032",
+        "timestamp": 1797880800596,
+        "verdict": "NO_DISPONIBLE",
+        "wallTimeframe": "NONE",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-151500-000030": {
+        "tickKey": "TICK-20261221-151500-000030",
+        "timestamp": 1797880500264,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "SIN_LLEGADA",
+        "microCategory": "MICRO_LISTA_TRIGGER_DEBIL"
+      },
+      "TICK-20261221-151000-000029": {
+        "tickKey": "TICK-20261221-151000-000029",
+        "timestamp": 1797880200253,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "SIN_LLEGADA",
+        "microCategory": "MICRO_LISTA_TRIGGER_DEBIL"
+      },
+      "TICK-20261221-150500-000028": {
+        "tickKey": "TICK-20261221-150500-000028",
+        "timestamp": 1797879900266,
+        "verdict": "NO_DISPONIBLE",
+        "wallTimeframe": "NONE",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-150000-000025": {
+        "tickKey": "TICK-20261221-150000-000025",
+        "timestamp": 1797879600259,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M15",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-145500-000024": {
+        "tickKey": "TICK-20261221-145500-000024",
+        "timestamp": 1797879300235,
+        "verdict": "NO_DISPONIBLE",
+        "wallTimeframe": "NONE",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-145000-000023": {
+        "tickKey": "TICK-20261221-145000-000023",
+        "timestamp": 1797879000917,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "NO_ROMPE_ACERTADO",
+        "microCategory": "MICRO_LISTA_TRIGGER_DEBIL"
+      },
+      "TICK-20261221-144500-000021": {
+        "tickKey": "TICK-20261221-144500-000021",
+        "timestamp": 1797878700331,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "NO_ROMPE_ACERTADO",
+        "microCategory": "MICRO_LISTA_TRIGGER_DEBIL"
+      },
+      "TICK-20261221-144000-000020": {
+        "tickKey": "TICK-20261221-144000-000020",
+        "timestamp": 1797878400305,
+        "verdict": "NO_DISPONIBLE",
+        "wallTimeframe": "NONE",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-143500-000019": {
+        "tickKey": "TICK-20261221-143500-000019",
+        "timestamp": 1797878100260,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "NO_ROMPE_ACERTADO",
+        "microCategory": "MICRO_LISTA_TRIGGER_DEBIL"
+      },
+      "TICK-20261221-143000-000017": {
+        "tickKey": "TICK-20261221-143000-000017",
+        "timestamp": 1797877800418,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "FRENO_FALSO_ATRAVESO",
+        "microCategory": "MICRO_LISTA_TRIGGER_DEBIL"
+      },
+      "TICK-20261221-142500-000016": {
+        "tickKey": "TICK-20261221-142500-000016",
+        "timestamp": 1797877500338,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "FRENO_FALSO_ATRAVESO",
+        "microCategory": "MICRO_LISTA_TRIGGER_DEBIL"
+      },
+      "TICK-20261221-142000-000015": {
+        "tickKey": "TICK-20261221-142000-000015",
+        "timestamp": 1797877200633,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-141500-000013": {
+        "tickKey": "TICK-20261221-141500-000013",
+        "timestamp": 1797876900257,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-141000-000012": {
+        "tickKey": "TICK-20261221-141000-000012",
+        "timestamp": 1797876600310,
+        "verdict": "NO_DISPONIBLE",
+        "wallTimeframe": "NONE",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-140500-000011": {
+        "tickKey": "TICK-20261221-140500-000011",
+        "timestamp": 1797876300230,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "FRENO_FALSO_ATRAVESO",
+        "microCategory": "MICRO_LISTA_TRIGGER_DEBIL"
+      },
+      "TICK-20261221-140000-000008": {
+        "tickKey": "TICK-20261221-140000-000008",
+        "timestamp": 1797876000335,
+        "verdict": "NO_ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "SIN_LLEGADA",
+        "microCategory": "MICRO_LISTA_TRIGGER_DEBIL"
+      },
+      "TICK-20261221-135500-000007": {
+        "tickKey": "TICK-20261221-135500-000007",
+        "timestamp": 1797875700614,
+        "verdict": "NO_DISPONIBLE",
+        "wallTimeframe": "NONE",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-135002-000006": {
+        "tickKey": "TICK-20261221-135002-000006",
+        "timestamp": 1797875402807,
+        "verdict": "NO_DISPONIBLE",
+        "wallTimeframe": "NONE",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      },
+      "TICK-20261221-134458-000004": {
+        "tickKey": "TICK-20261221-134458-000004",
+        "timestamp": 1797875098898,
+        "verdict": "ROMPE",
+        "wallTimeframe": "M5",
+        "exPostOutcome": "SIN_MURO_EVALUABLE",
+        "microCategory": "AVISO_FRENO_CONTRA_MURO"
+      }
+    }
+  }
+}

@@ -1,0 +1,1266 @@
+{
+  "periodType": "WEEKLY",
+  "periodKey": "2026-W52",
+  "label": "Semana 2026-W52 (2026-12-21 a 2026-12-27)",
+  "startDate": "2026-12-21",
+  "endDate": "2026-12-27",
+  "daysIncluded": [
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24"
+  ],
+  "updatedAt": 1798204926137,
+  "decisions": {
+    "totalEvaluated": 504,
+    "totalApproved": 4,
+    "totalRejected": 500,
+    "approvalRate": 0.8,
+    "rejectionRate": 99.2,
+    "k1RejectionsCount": 466,
+    "k2RejectionsCount": 36,
+    "c7RejectionsCount": 0,
+    "rejectionRanking": [
+      {
+        "code": "CONVICTION_TOO_LOW",
+        "label": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)",
+        "count": 466,
+        "percentage": 93,
+        "sampleDetail": "HOLD K1 [SEEKING]: 03_pullback (SELL): esperando [M5_REACTION] | 04_rebote (SELL): esperando [M5_TREND_ALIGNMENT] | 05_ruptura (SELL): esperando [WALL_BREAK]"
+      },
+      {
+        "code": "K1_TO_K2_ADAPTER_VALIDATION_FAILED",
+        "label": "K1_TO_K2_ADAPTER_VALIDATION_FAILED",
+        "count": 24,
+        "percentage": 5,
+        "sampleDetail": "C5_TP1_INVALID"
+      },
+      {
+        "code": "REJECTED_GEOMETRY",
+        "label": "Rechazo por Barrera Geométrica K2",
+        "count": 8,
+        "percentage": 2,
+        "sampleDetail": "INSUFFICIENT_USEFUL_SPACE_BELOW_5.5_PIPS"
+      },
+      {
+        "code": "NO_EXECUTABLE_WALL_AHEAD",
+        "label": "NO_EXECUTABLE_WALL_AHEAD",
+        "count": 2,
+        "percentage": 0,
+        "sampleDetail": "N_GEO_05_NO_SELECTED_WALL"
+      }
+    ],
+    "sessionBreakdown": {
+      "LONDRES": {
+        "total": 178,
+        "approved": 0,
+        "rejected": 178,
+        "topRejectReason": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)"
+      },
+      "OVERLAP_NY_LDN": {
+        "total": 179,
+        "approved": 3,
+        "rejected": 176,
+        "topRejectReason": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)"
+      },
+      "NUEVA_YORK": {
+        "total": 147,
+        "approved": 1,
+        "rejected": 146,
+        "topRejectReason": "Sin Entrada en Estrategias C6 (0/3 en ENTRY_FOUND)"
+      },
+      "ASIA_OTRO": {
+        "total": 0,
+        "approved": 0,
+        "rejected": 0,
+        "topRejectReason": "N/A"
+      }
+    },
+    "blockingBlocksRanking": {
+      "SPACE": 0,
+      "DIRECTION": 0,
+      "STRENGTH": 0,
+      "RISK": 0,
+      "CONTEXT": 0
+    },
+    "lastUpdated": 1798204926137
+  },
+  "k1": {
+    "totalK1Events": 43,
+    "evaluatedEventsCount": 43,
+    "global": {
+      "code": "GLOBAL_K1",
+      "label": "Todas las Aprobaciones K1",
+      "totalK1Approved": 43,
+      "executedFinal": 8,
+      "blockedK2C7": 35,
+      "evaluatedWithBars": 43,
+      "productiveCount": 31,
+      "goodCount": 17,
+      "hit25Count": 1,
+      "productivePct": 72,
+      "avgMfePips": 9.9,
+      "avgMaePips": 5.6,
+      "avgMfeExecuted": 8.39,
+      "avgMfeBlocked": 10.25,
+      "scaleBuckets": {
+        "b0_5": 12,
+        "b5_10": 14,
+        "b10_15": 6,
+        "b15_20": 5,
+        "b20_25": 6
+      },
+      "pillars": {
+        "trendH1": {
+          "key": "trendH1",
+          "label": "Trend H1",
+          "totalWithData": 43,
+          "favorCount": 7,
+          "contraCount": 8,
+          "lateralCount": 28,
+          "favorPct": 16,
+          "contraPct": 19,
+          "lateralPct": 65,
+          "avgMfeWhenFavor": 6.09,
+          "avgMfeWhenContra": 12.25,
+          "avgMfeWhenLateral": 10.19,
+          "winRateFavorPct": 43,
+          "winRateContraPct": 63
+        },
+        "dirH1": {
+          "key": "dirH1",
+          "label": "Dirección 1H",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "trendM15": {
+          "key": "trendM15",
+          "label": "Trend M15",
+          "totalWithData": 43,
+          "favorCount": 23,
+          "contraCount": 2,
+          "lateralCount": 18,
+          "favorPct": 53,
+          "contraPct": 5,
+          "lateralPct": 42,
+          "avgMfeWhenFavor": 12.98,
+          "avgMfeWhenContra": 2.45,
+          "avgMfeWhenLateral": 6.81,
+          "winRateFavorPct": 78,
+          "winRateContraPct": 0
+        },
+        "trendM5": {
+          "key": "trendM5",
+          "label": "Trend M5",
+          "totalWithData": 43,
+          "favorCount": 33,
+          "contraCount": 4,
+          "lateralCount": 6,
+          "favorPct": 77,
+          "contraPct": 9,
+          "lateralPct": 14,
+          "avgMfeWhenFavor": 11.78,
+          "avgMfeWhenContra": 5.92,
+          "avgMfeWhenLateral": 2.27,
+          "winRateFavorPct": 82,
+          "winRateContraPct": 75
+        },
+        "dirM15": {
+          "key": "dirM15",
+          "label": "Dirección 15M",
+          "totalWithData": 43,
+          "favorCount": 33,
+          "contraCount": 6,
+          "lateralCount": 4,
+          "favorPct": 77,
+          "contraPct": 14,
+          "lateralPct": 9,
+          "avgMfeWhenFavor": 11.48,
+          "avgMfeWhenContra": 5.15,
+          "avgMfeWhenLateral": 4.08,
+          "winRateFavorPct": 79,
+          "winRateContraPct": 67
+        },
+        "dirM5": {
+          "key": "dirM5",
+          "label": "Dirección 5M",
+          "totalWithData": 43,
+          "favorCount": 36,
+          "contraCount": 4,
+          "lateralCount": 3,
+          "favorPct": 84,
+          "contraPct": 9,
+          "lateralPct": 7,
+          "avgMfeWhenFavor": 10.84,
+          "avgMfeWhenContra": 6.65,
+          "avgMfeWhenLateral": 3.07,
+          "winRateFavorPct": 75,
+          "winRateContraPct": 100
+        },
+        "dirMicro": {
+          "key": "dirMicro",
+          "label": "MicroDir M5",
+          "totalWithData": 43,
+          "favorCount": 40,
+          "contraCount": 0,
+          "lateralCount": 3,
+          "favorPct": 93,
+          "contraPct": 0,
+          "lateralPct": 7,
+          "avgMfeWhenFavor": 9.88,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": 10.17,
+          "winRateFavorPct": 70,
+          "winRateContraPct": null
+        },
+        "trigger": {
+          "key": "trigger",
+          "label": "Trigger M5",
+          "totalWithData": 43,
+          "favorCount": 43,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 9.9,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 72,
+          "winRateContraPct": null
+        }
+      }
+    },
+    "byNeuron": {
+      "N-01": {
+        "code": "N-01",
+        "label": "01 Trend Continua",
+        "totalK1Approved": 17,
+        "executedFinal": 0,
+        "blockedK2C7": 17,
+        "evaluatedWithBars": 17,
+        "productiveCount": 15,
+        "goodCount": 12,
+        "hit25Count": 0,
+        "productivePct": 88,
+        "avgMfePips": 13.29,
+        "avgMaePips": 4.31,
+        "avgMfeExecuted": null,
+        "avgMfeBlocked": 13.29,
+        "scaleBuckets": {
+          "b0_5": 2,
+          "b5_10": 3,
+          "b10_15": 5,
+          "b15_20": 3,
+          "b20_25": 4
+        },
+        "pillars": {
+          "trendH1": {
+            "key": "trendH1",
+            "label": "Trend H1",
+            "totalWithData": 17,
+            "favorCount": 3,
+            "contraCount": 0,
+            "lateralCount": 14,
+            "favorPct": 18,
+            "contraPct": 0,
+            "lateralPct": 82,
+            "avgMfeWhenFavor": 6.67,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 14.71,
+            "winRateFavorPct": 67,
+            "winRateContraPct": null
+          },
+          "dirH1": {
+            "key": "dirH1",
+            "label": "Dirección 1H",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM15": {
+            "key": "trendM15",
+            "label": "Trend M15",
+            "totalWithData": 17,
+            "favorCount": 17,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 13.29,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 88,
+            "winRateContraPct": null
+          },
+          "trendM5": {
+            "key": "trendM5",
+            "label": "Trend M5",
+            "totalWithData": 17,
+            "favorCount": 17,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 13.29,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 88,
+            "winRateContraPct": null
+          },
+          "dirM15": {
+            "key": "dirM15",
+            "label": "Dirección 15M",
+            "totalWithData": 17,
+            "favorCount": 17,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 13.29,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 88,
+            "winRateContraPct": null
+          },
+          "dirM5": {
+            "key": "dirM5",
+            "label": "Dirección 5M",
+            "totalWithData": 17,
+            "favorCount": 17,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 13.29,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 88,
+            "winRateContraPct": null
+          },
+          "dirMicro": {
+            "key": "dirMicro",
+            "label": "MicroDir M5",
+            "totalWithData": 17,
+            "favorCount": 16,
+            "contraCount": 0,
+            "lateralCount": 1,
+            "favorPct": 94,
+            "contraPct": 0,
+            "lateralPct": 6,
+            "avgMfeWhenFavor": 13.09,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 16.5,
+            "winRateFavorPct": 88,
+            "winRateContraPct": null
+          },
+          "trigger": {
+            "key": "trigger",
+            "label": "Trigger M5",
+            "totalWithData": 17,
+            "favorCount": 17,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 13.29,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 88,
+            "winRateContraPct": null
+          }
+        }
+      },
+      "N-02": {
+        "code": "N-02",
+        "label": "02 Reversión",
+        "totalK1Approved": 9,
+        "executedFinal": 3,
+        "blockedK2C7": 6,
+        "evaluatedWithBars": 9,
+        "productiveCount": 4,
+        "goodCount": 0,
+        "hit25Count": 0,
+        "productivePct": 44,
+        "avgMfePips": 4.02,
+        "avgMaePips": 8.34,
+        "avgMfeExecuted": 5.1,
+        "avgMfeBlocked": 3.48,
+        "scaleBuckets": {
+          "b0_5": 5,
+          "b5_10": 4,
+          "b10_15": 0,
+          "b15_20": 0,
+          "b20_25": 0
+        },
+        "pillars": {
+          "trendH1": {
+            "key": "trendH1",
+            "label": "Trend H1",
+            "totalWithData": 9,
+            "favorCount": 2,
+            "contraCount": 0,
+            "lateralCount": 7,
+            "favorPct": 22,
+            "contraPct": 0,
+            "lateralPct": 78,
+            "avgMfeWhenFavor": 2.45,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 4.47,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "dirH1": {
+            "key": "dirH1",
+            "label": "Dirección 1H",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM15": {
+            "key": "trendM15",
+            "label": "Trend M15",
+            "totalWithData": 9,
+            "favorCount": 0,
+            "contraCount": 2,
+            "lateralCount": 7,
+            "favorPct": 0,
+            "contraPct": 22,
+            "lateralPct": 78,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": 2.45,
+            "avgMfeWhenLateral": 4.47,
+            "winRateFavorPct": null,
+            "winRateContraPct": 0
+          },
+          "trendM5": {
+            "key": "trendM5",
+            "label": "Trend M5",
+            "totalWithData": 9,
+            "favorCount": 0,
+            "contraCount": 4,
+            "lateralCount": 5,
+            "favorPct": 0,
+            "contraPct": 44,
+            "lateralPct": 56,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": 5.92,
+            "avgMfeWhenLateral": 2.5,
+            "winRateFavorPct": null,
+            "winRateContraPct": 75
+          },
+          "dirM15": {
+            "key": "dirM15",
+            "label": "Dirección 15M",
+            "totalWithData": 9,
+            "favorCount": 1,
+            "contraCount": 6,
+            "lateralCount": 2,
+            "favorPct": 11,
+            "contraPct": 67,
+            "lateralPct": 22,
+            "avgMfeWhenFavor": 0.4,
+            "avgMfeWhenContra": 5.15,
+            "avgMfeWhenLateral": 2.45,
+            "winRateFavorPct": 0,
+            "winRateContraPct": 67
+          },
+          "dirM5": {
+            "key": "dirM5",
+            "label": "Dirección 5M",
+            "totalWithData": 9,
+            "favorCount": 2,
+            "contraCount": 4,
+            "lateralCount": 3,
+            "favorPct": 22,
+            "contraPct": 44,
+            "lateralPct": 33,
+            "avgMfeWhenFavor": 0.2,
+            "avgMfeWhenContra": 6.65,
+            "avgMfeWhenLateral": 3.07,
+            "winRateFavorPct": 0,
+            "winRateContraPct": 100
+          },
+          "dirMicro": {
+            "key": "dirMicro",
+            "label": "MicroDir M5",
+            "totalWithData": 9,
+            "favorCount": 9,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 4.02,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 44,
+            "winRateContraPct": null
+          },
+          "trigger": {
+            "key": "trigger",
+            "label": "Trigger M5",
+            "totalWithData": 9,
+            "favorCount": 9,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 4.02,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 44,
+            "winRateContraPct": null
+          }
+        }
+      },
+      "N-03": {
+        "code": "N-03",
+        "label": "03 Pullback",
+        "totalK1Approved": 18,
+        "executedFinal": 5,
+        "blockedK2C7": 13,
+        "evaluatedWithBars": 18,
+        "productiveCount": 15,
+        "goodCount": 8,
+        "hit25Count": 1,
+        "productivePct": 83,
+        "avgMfePips": 12.02,
+        "avgMaePips": 4.77,
+        "avgMfeExecuted": 10.36,
+        "avgMfeBlocked": 12.66,
+        "scaleBuckets": {
+          "b0_5": 3,
+          "b5_10": 7,
+          "b10_15": 1,
+          "b15_20": 3,
+          "b20_25": 4
+        },
+        "pillars": {
+          "trendH1": {
+            "key": "trendH1",
+            "label": "Trend H1",
+            "totalWithData": 18,
+            "favorCount": 2,
+            "contraCount": 6,
+            "lateralCount": 10,
+            "favorPct": 11,
+            "contraPct": 33,
+            "lateralPct": 56,
+            "avgMfeWhenFavor": 8.85,
+            "avgMfeWhenContra": 15.37,
+            "avgMfeWhenLateral": 10.65,
+            "winRateFavorPct": 50,
+            "winRateContraPct": 83
+          },
+          "dirH1": {
+            "key": "dirH1",
+            "label": "Dirección 1H",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM15": {
+            "key": "trendM15",
+            "label": "Trend M15",
+            "totalWithData": 18,
+            "favorCount": 7,
+            "contraCount": 0,
+            "lateralCount": 11,
+            "favorPct": 39,
+            "contraPct": 0,
+            "lateralPct": 61,
+            "avgMfeWhenFavor": 17.89,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 8.29,
+            "winRateFavorPct": 86,
+            "winRateContraPct": null
+          },
+          "trendM5": {
+            "key": "trendM5",
+            "label": "Trend M5",
+            "totalWithData": 18,
+            "favorCount": 18,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 12.02,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 83,
+            "winRateContraPct": null
+          },
+          "dirM15": {
+            "key": "dirM15",
+            "label": "Dirección 15M",
+            "totalWithData": 18,
+            "favorCount": 17,
+            "contraCount": 0,
+            "lateralCount": 1,
+            "favorPct": 94,
+            "contraPct": 0,
+            "lateralPct": 6,
+            "avgMfeWhenFavor": 12.34,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 6.7,
+            "winRateFavorPct": 82,
+            "winRateContraPct": null
+          },
+          "dirM5": {
+            "key": "dirM5",
+            "label": "Dirección 5M",
+            "totalWithData": 18,
+            "favorCount": 18,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 12.02,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 83,
+            "winRateContraPct": null
+          },
+          "dirMicro": {
+            "key": "dirMicro",
+            "label": "MicroDir M5",
+            "totalWithData": 18,
+            "favorCount": 16,
+            "contraCount": 0,
+            "lateralCount": 2,
+            "favorPct": 89,
+            "contraPct": 0,
+            "lateralPct": 11,
+            "avgMfeWhenFavor": 12.65,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 7,
+            "winRateFavorPct": 81,
+            "winRateContraPct": null
+          },
+          "trigger": {
+            "key": "trigger",
+            "label": "Trigger M5",
+            "totalWithData": 18,
+            "favorCount": 18,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 12.02,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 83,
+            "winRateContraPct": null
+          }
+        }
+      },
+      "N-04": {
+        "code": "N-04",
+        "label": "04 Rebote",
+        "totalK1Approved": 0,
+        "executedFinal": 0,
+        "blockedK2C7": 0,
+        "evaluatedWithBars": 0,
+        "productiveCount": 0,
+        "goodCount": 0,
+        "hit25Count": 0,
+        "productivePct": 0,
+        "avgMfePips": null,
+        "avgMaePips": null,
+        "avgMfeExecuted": null,
+        "avgMfeBlocked": null,
+        "scaleBuckets": {
+          "b0_5": 0,
+          "b5_10": 0,
+          "b10_15": 0,
+          "b15_20": 0,
+          "b20_25": 0
+        },
+        "pillars": {
+          "trendH1": {
+            "key": "trendH1",
+            "label": "Trend H1",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirH1": {
+            "key": "dirH1",
+            "label": "Dirección 1H",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM15": {
+            "key": "trendM15",
+            "label": "Trend M15",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM5": {
+            "key": "trendM5",
+            "label": "Trend M5",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirM15": {
+            "key": "dirM15",
+            "label": "Dirección 15M",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirM5": {
+            "key": "dirM5",
+            "label": "Dirección 5M",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "dirMicro": {
+            "key": "dirMicro",
+            "label": "MicroDir M5",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trigger": {
+            "key": "trigger",
+            "label": "Trigger M5",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          }
+        }
+      },
+      "N-05": {
+        "code": "N-05",
+        "label": "05 Ruptura",
+        "totalK1Approved": 3,
+        "executedFinal": 0,
+        "blockedK2C7": 3,
+        "evaluatedWithBars": 3,
+        "productiveCount": 0,
+        "goodCount": 0,
+        "hit25Count": 0,
+        "productivePct": 0,
+        "avgMfePips": 2.13,
+        "avgMaePips": 7.57,
+        "avgMfeExecuted": null,
+        "avgMfeBlocked": 2.13,
+        "scaleBuckets": {
+          "b0_5": 3,
+          "b5_10": 0,
+          "b10_15": 0,
+          "b15_20": 0,
+          "b20_25": 0
+        },
+        "pillars": {
+          "trendH1": {
+            "key": "trendH1",
+            "label": "Trend H1",
+            "totalWithData": 3,
+            "favorCount": 0,
+            "contraCount": 2,
+            "lateralCount": 1,
+            "favorPct": 0,
+            "contraPct": 67,
+            "lateralPct": 33,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": 2.9,
+            "avgMfeWhenLateral": 0.6,
+            "winRateFavorPct": null,
+            "winRateContraPct": 0
+          },
+          "dirH1": {
+            "key": "dirH1",
+            "label": "Dirección 1H",
+            "totalWithData": 0,
+            "favorCount": 0,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 0,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": null,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": null,
+            "winRateContraPct": null
+          },
+          "trendM15": {
+            "key": "trendM15",
+            "label": "Trend M15",
+            "totalWithData": 3,
+            "favorCount": 3,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 2.13,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "trendM5": {
+            "key": "trendM5",
+            "label": "Trend M5",
+            "totalWithData": 3,
+            "favorCount": 2,
+            "contraCount": 0,
+            "lateralCount": 1,
+            "favorPct": 67,
+            "contraPct": 0,
+            "lateralPct": 33,
+            "avgMfeWhenFavor": 2.65,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 1.1,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "dirM15": {
+            "key": "dirM15",
+            "label": "Dirección 15M",
+            "totalWithData": 3,
+            "favorCount": 2,
+            "contraCount": 0,
+            "lateralCount": 1,
+            "favorPct": 67,
+            "contraPct": 0,
+            "lateralPct": 33,
+            "avgMfeWhenFavor": 0.85,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": 4.7,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "dirM5": {
+            "key": "dirM5",
+            "label": "Dirección 5M",
+            "totalWithData": 3,
+            "favorCount": 3,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 2.13,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "dirMicro": {
+            "key": "dirMicro",
+            "label": "MicroDir M5",
+            "totalWithData": 3,
+            "favorCount": 3,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 2.13,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          },
+          "trigger": {
+            "key": "trigger",
+            "label": "Trigger M5",
+            "totalWithData": 3,
+            "favorCount": 3,
+            "contraCount": 0,
+            "lateralCount": 0,
+            "favorPct": 100,
+            "contraPct": 0,
+            "lateralPct": 0,
+            "avgMfeWhenFavor": 2.13,
+            "avgMfeWhenContra": null,
+            "avgMfeWhenLateral": null,
+            "winRateFavorPct": 0,
+            "winRateContraPct": null
+          }
+        }
+      }
+    },
+    "topWinningCombos": [
+      {
+        "signature": "trendH1:CONTRA|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:✕ T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+        "count": 2,
+        "productiveCount": 2,
+        "winRatePct": 100,
+        "avgMfePips": 24.5,
+        "avgMaePips": 3.2,
+        "contraPillars": [
+          "Trend H1"
+        ],
+        "neurons": [
+          "N-03"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:LATERAL|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:✓ T5:✓ D15:✓ D5:✓ MIC:~ TRG:✓",
+        "count": 1,
+        "productiveCount": 1,
+        "winRatePct": 100,
+        "avgMfePips": 16.5,
+        "avgMaePips": 2.5,
+        "contraPillars": [],
+        "neurons": [
+          "N-01"
+        ]
+      },
+      {
+        "signature": "trendH1:CONTRA|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:LATERAL|trigger:FAVOR",
+        "shortLabel": "TH1:✕ T15:~ T5:✓ D15:✓ D5:✓ MIC:~ TRG:✓",
+        "count": 1,
+        "productiveCount": 1,
+        "winRatePct": 100,
+        "avgMfePips": 7.1,
+        "avgMaePips": 6.4,
+        "contraPillars": [
+          "Trend H1"
+        ],
+        "neurons": [
+          "N-03"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:CONTRA|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:✕ D15:✕ D5:✕ MIC:✓ TRG:✓",
+        "count": 3,
+        "productiveCount": 3,
+        "winRatePct": 100,
+        "avgMfePips": 6.9,
+        "avgMaePips": 6.07,
+        "contraPillars": [
+          "Trend M5",
+          "Dirección 15M",
+          "Dirección 5M"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:LATERAL|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:✓ D15:✓ D5:✓ MIC:~ TRG:✓",
+        "count": 1,
+        "productiveCount": 1,
+        "winRatePct": 100,
+        "avgMfePips": 6.9,
+        "avgMaePips": 3.8,
+        "contraPillars": [],
+        "neurons": [
+          "N-03"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:FAVOR|dirM15:LATERAL|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:✓ D15:~ D5:✓ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 1,
+        "winRatePct": 100,
+        "avgMfePips": 6.7,
+        "avgMaePips": 4.6,
+        "contraPillars": [],
+        "neurons": [
+          "N-03"
+        ]
+      }
+    ],
+    "topLosingCombos": [
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:~ D15:✕ D5:✓ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 0,
+        "avgMaePips": 11.2,
+        "contraPillars": [
+          "Dirección 15M"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:LATERAL|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:~ D15:✓ D5:✓ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 0.4,
+        "avgMaePips": 11.6,
+        "contraPillars": [],
+        "neurons": [
+          "N-02"
+        ]
+      },
+      {
+        "signature": "trendH1:CONTRA|trendM15:FAVOR|trendM5:LATERAL|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:✕ T15:✓ T5:~ D15:✓ D5:✓ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 1.1,
+        "avgMaePips": 7.7,
+        "contraPillars": [
+          "Trend H1"
+        ],
+        "neurons": [
+          "N-05"
+        ]
+      },
+      {
+        "signature": "trendH1:FAVOR|trendM15:CONTRA|trendM5:LATERAL|dirM15:LATERAL|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:✓ T15:✕ T5:~ D15:~ D5:~ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 1.9,
+        "avgMaePips": 8.4,
+        "contraPillars": [
+          "Trend M15"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      },
+      {
+        "signature": "trendH1:FAVOR|trendM15:CONTRA|trendM5:CONTRA|dirM15:LATERAL|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:✓ T15:✕ T5:✕ D15:~ D5:~ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 3,
+        "avgMaePips": 7.3,
+        "contraPillars": [
+          "Trend M15",
+          "Trend M5"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      },
+      {
+        "signature": "trendH1:LATERAL|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+        "shortLabel": "TH1:~ T15:~ T5:~ D15:✕ D5:~ MIC:✓ TRG:✓",
+        "count": 1,
+        "productiveCount": 0,
+        "winRatePct": 0,
+        "avgMfePips": 4.3,
+        "avgMaePips": 10.8,
+        "contraPillars": [
+          "Dirección 15M"
+        ],
+        "neurons": [
+          "N-02"
+        ]
+      }
+    ]
+  },
+  "alignment": {
+    "totalCycles": 542,
+    "triggerVsMicro": {
+      "label": "Trigger vs MicroDirección",
+      "totalComparable": 542,
+      "alignedDirectional": 359,
+      "alignedPct": 66,
+      "bothNeutral": 12,
+      "conflicts": 0,
+      "confirmedAligned": 261
+    },
+    "h1TrendVsDir": {
+      "label": "Trend 1H vs Dirección 1H",
+      "totalComparable": 25,
+      "alignedDirectional": 0,
+      "alignedPct": 0,
+      "bothNeutral": 0,
+      "conflicts": 0
+    },
+    "m15TrendVsDir": {
+      "label": "Trend 15M vs Dirección 15M",
+      "totalComparable": 542,
+      "alignedDirectional": 175,
+      "alignedPct": 32,
+      "bothNeutral": 84,
+      "conflicts": 15
+    },
+    "m5TrendVsDir": {
+      "label": "Trend 5M vs Dirección 5M",
+      "totalComparable": 542,
+      "alignedDirectional": 215,
+      "alignedPct": 40,
+      "bothNeutral": 78,
+      "conflicts": 5
+    }
+  },
+  "ngeo05": {
+    "totalEvaluated": 372,
+    "rompeCount": 9,
+    "noRompeCount": 249,
+    "notAvailableCount": 114,
+    "byWallTimeframe": {
+      "H1": 24,
+      "M15": 100,
+      "M5": 134,
+      "NONE": 114
+    },
+    "exPost": {
+      "pending": 4,
+      "rompeConfirmada": 4,
+      "falsaRuptura": 2,
+      "noRompeAcertado": 132,
+      "frenoFalso": 51,
+      "sinLlegada": 15
+    },
+    "microNotes": {
+      "conjuntoAFavor": 15,
+      "avisoFrenoContraMuro": 235,
+      "microListaTriggerDebil": 122
+    }
+  },
+  "deltaVsPrevious": {
+    "previousPeriodKey": "2026-W51",
+    "previousLabel": "Semana 2026-W51 (2026-12-14 a 2026-12-20)",
+    "decisionsDelta": 301,
+    "approvalRateDelta": -0.7,
+    "k1EventsDelta": 4,
+    "k1ProductivePctDelta": -5,
+    "k1AvgMfeDelta": -2.75,
+    "k1AvgMaeDelta": -0.04,
+    "ngeo05RompeDelta": -21,
+    "topRejectShift": "REJECTED_GEOMETRY (-7%)",
+    "trendVerdict": "DESMEJORA",
+    "summaryText": "vs 2026-W51: · Prod K1 -5% · MFE -2.75p · MAE -0.04p · Aprob -0.7%"
+  }
+}

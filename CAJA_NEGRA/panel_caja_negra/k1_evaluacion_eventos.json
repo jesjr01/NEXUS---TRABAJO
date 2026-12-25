@@ -1,0 +1,5951 @@
+{
+  "updatedAt": 1798204926055,
+  "documentPath": "C:\\Users\\Jes01\\AppData\\Roaming\\ai-studio-applet\\nexus_data\\CAJA_NEGRA\\panel_caja_negra\\k1_evaluacion_eventos.md",
+  "jsonPath": "C:\\Users\\Jes01\\AppData\\Roaming\\ai-studio-applet\\nexus_data\\CAJA_NEGRA\\panel_caja_negra\\k1_evaluacion_eventos.json",
+  "capTargetPips": 25,
+  "maxFollowBars": 48,
+  "totalK1Events": 82,
+  "evaluatedEventsCount": 82,
+  "global": {
+    "code": "GLOBAL_K1",
+    "label": "Todas las Aprobaciones K1",
+    "totalK1Approved": 82,
+    "executedFinal": 27,
+    "blockedK2C7": 55,
+    "evaluatedWithBars": 82,
+    "productiveCount": 61,
+    "goodCount": 42,
+    "hit25Count": 9,
+    "productivePct": 74,
+    "avgMfePips": 11.21,
+    "avgMaePips": 5.75,
+    "avgMfeExecuted": 10.85,
+    "avgMfeBlocked": 11.38,
+    "scaleBuckets": {
+      "b0_5": 21,
+      "b5_10": 19,
+      "b10_15": 15,
+      "b15_20": 11,
+      "b20_25": 16
+    },
+    "pillars": {
+      "trendH1": {
+        "key": "trendH1",
+        "label": "Trend H1",
+        "totalWithData": 52,
+        "favorCount": 8,
+        "contraCount": 10,
+        "lateralCount": 34,
+        "favorPct": 15,
+        "contraPct": 19,
+        "lateralPct": 65,
+        "avgMfeWhenFavor": 7.36,
+        "avgMfeWhenContra": 13.02,
+        "avgMfeWhenLateral": 10.25,
+        "winRateFavorPct": 50,
+        "winRateContraPct": 70
+      },
+      "dirH1": {
+        "key": "dirH1",
+        "label": "Dirección 1H",
+        "totalWithData": 0,
+        "favorCount": 0,
+        "contraCount": 0,
+        "lateralCount": 0,
+        "favorPct": 0,
+        "contraPct": 0,
+        "lateralPct": 0,
+        "avgMfeWhenFavor": null,
+        "avgMfeWhenContra": null,
+        "avgMfeWhenLateral": null,
+        "winRateFavorPct": null,
+        "winRateContraPct": null
+      },
+      "trendM15": {
+        "key": "trendM15",
+        "label": "Trend M15",
+        "totalWithData": 52,
+        "favorCount": 24,
+        "contraCount": 2,
+        "lateralCount": 26,
+        "favorPct": 46,
+        "contraPct": 4,
+        "lateralPct": 50,
+        "avgMfeWhenFavor": 12.47,
+        "avgMfeWhenContra": 2.45,
+        "avgMfeWhenLateral": 8.98,
+        "winRateFavorPct": 75,
+        "winRateContraPct": 0
+      },
+      "trendM5": {
+        "key": "trendM5",
+        "label": "Trend M5",
+        "totalWithData": 52,
+        "favorCount": 41,
+        "contraCount": 5,
+        "lateralCount": 6,
+        "favorPct": 79,
+        "contraPct": 10,
+        "lateralPct": 12,
+        "avgMfeWhenFavor": 11.59,
+        "avgMfeWhenContra": 9.74,
+        "avgMfeWhenLateral": 2.27,
+        "winRateFavorPct": 78,
+        "winRateContraPct": 80
+      },
+      "dirM15": {
+        "key": "dirM15",
+        "label": "Dirección 15M",
+        "totalWithData": 50,
+        "favorCount": 36,
+        "contraCount": 7,
+        "lateralCount": 7,
+        "favorPct": 72,
+        "contraPct": 14,
+        "lateralPct": 14,
+        "avgMfeWhenFavor": 10.82,
+        "avgMfeWhenContra": 4.74,
+        "avgMfeWhenLateral": 9.26,
+        "winRateFavorPct": 75,
+        "winRateContraPct": 57
+      },
+      "dirM5": {
+        "key": "dirM5",
+        "label": "Dirección 5M",
+        "totalWithData": 50,
+        "favorCount": 41,
+        "contraCount": 4,
+        "lateralCount": 5,
+        "favorPct": 82,
+        "contraPct": 8,
+        "lateralPct": 10,
+        "avgMfeWhenFavor": 10.01,
+        "avgMfeWhenContra": 6.65,
+        "avgMfeWhenLateral": 10.1,
+        "winRateFavorPct": 71,
+        "winRateContraPct": 100
+      },
+      "dirMicro": {
+        "key": "dirMicro",
+        "label": "MicroDir M5",
+        "totalWithData": 46,
+        "favorCount": 43,
+        "contraCount": 0,
+        "lateralCount": 3,
+        "favorPct": 93,
+        "contraPct": 0,
+        "lateralPct": 7,
+        "avgMfeWhenFavor": 9.48,
+        "avgMfeWhenContra": null,
+        "avgMfeWhenLateral": 10.17,
+        "winRateFavorPct": 67,
+        "winRateContraPct": null
+      },
+      "trigger": {
+        "key": "trigger",
+        "label": "Trigger M5",
+        "totalWithData": 52,
+        "favorCount": 52,
+        "contraCount": 0,
+        "lateralCount": 0,
+        "favorPct": 100,
+        "contraPct": 0,
+        "lateralPct": 0,
+        "avgMfeWhenFavor": 10.34,
+        "avgMfeWhenContra": null,
+        "avgMfeWhenLateral": null,
+        "winRateFavorPct": 71,
+        "winRateContraPct": null
+      }
+    }
+  },
+  "byNeuron": {
+    "N-01": {
+      "code": "N-01",
+      "label": "01 Trend Continua",
+      "totalK1Approved": 37,
+      "executedFinal": 5,
+      "blockedK2C7": 32,
+      "evaluatedWithBars": 37,
+      "productiveCount": 31,
+      "goodCount": 27,
+      "hit25Count": 3,
+      "productivePct": 84,
+      "avgMfePips": 13.2,
+      "avgMaePips": 4.83,
+      "avgMfeExecuted": 15.52,
+      "avgMfeBlocked": 12.83,
+      "scaleBuckets": {
+        "b0_5": 6,
+        "b5_10": 4,
+        "b10_15": 12,
+        "b15_20": 6,
+        "b20_25": 9
+      },
+      "pillars": {
+        "trendH1": {
+          "key": "trendH1",
+          "label": "Trend H1",
+          "totalWithData": 18,
+          "favorCount": 3,
+          "contraCount": 0,
+          "lateralCount": 15,
+          "favorPct": 17,
+          "contraPct": 0,
+          "lateralPct": 83,
+          "avgMfeWhenFavor": 6.67,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": 13.78,
+          "winRateFavorPct": 67,
+          "winRateContraPct": null
+        },
+        "dirH1": {
+          "key": "dirH1",
+          "label": "Dirección 1H",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "trendM15": {
+          "key": "trendM15",
+          "label": "Trend M15",
+          "totalWithData": 18,
+          "favorCount": 18,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 12.59,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 83,
+          "winRateContraPct": null
+        },
+        "trendM5": {
+          "key": "trendM5",
+          "label": "Trend M5",
+          "totalWithData": 18,
+          "favorCount": 18,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 12.59,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 83,
+          "winRateContraPct": null
+        },
+        "dirM15": {
+          "key": "dirM15",
+          "label": "Dirección 15M",
+          "totalWithData": 18,
+          "favorCount": 18,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 12.59,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 83,
+          "winRateContraPct": null
+        },
+        "dirM5": {
+          "key": "dirM5",
+          "label": "Dirección 5M",
+          "totalWithData": 18,
+          "favorCount": 18,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 12.59,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 83,
+          "winRateContraPct": null
+        },
+        "dirMicro": {
+          "key": "dirMicro",
+          "label": "MicroDir M5",
+          "totalWithData": 17,
+          "favorCount": 16,
+          "contraCount": 0,
+          "lateralCount": 1,
+          "favorPct": 94,
+          "contraPct": 0,
+          "lateralPct": 6,
+          "avgMfeWhenFavor": 13.09,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": 16.5,
+          "winRateFavorPct": 88,
+          "winRateContraPct": null
+        },
+        "trigger": {
+          "key": "trigger",
+          "label": "Trigger M5",
+          "totalWithData": 18,
+          "favorCount": 18,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 12.59,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 83,
+          "winRateContraPct": null
+        }
+      }
+    },
+    "N-02": {
+      "code": "N-02",
+      "label": "02 Reversión",
+      "totalK1Approved": 15,
+      "executedFinal": 9,
+      "blockedK2C7": 6,
+      "evaluatedWithBars": 15,
+      "productiveCount": 8,
+      "goodCount": 2,
+      "hit25Count": 1,
+      "productivePct": 53,
+      "avgMfePips": 5.9,
+      "avgMaePips": 7.73,
+      "avgMfeExecuted": 7.51,
+      "avgMfeBlocked": 3.48,
+      "scaleBuckets": {
+        "b0_5": 7,
+        "b5_10": 6,
+        "b10_15": 1,
+        "b15_20": 0,
+        "b20_25": 1
+      },
+      "pillars": {
+        "trendH1": {
+          "key": "trendH1",
+          "label": "Trend H1",
+          "totalWithData": 10,
+          "favorCount": 2,
+          "contraCount": 1,
+          "lateralCount": 7,
+          "favorPct": 20,
+          "contraPct": 10,
+          "lateralPct": 70,
+          "avgMfeWhenFavor": 2.45,
+          "avgMfeWhenContra": 25,
+          "avgMfeWhenLateral": 4.47,
+          "winRateFavorPct": 0,
+          "winRateContraPct": 100
+        },
+        "dirH1": {
+          "key": "dirH1",
+          "label": "Dirección 1H",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "trendM15": {
+          "key": "trendM15",
+          "label": "Trend M15",
+          "totalWithData": 10,
+          "favorCount": 0,
+          "contraCount": 2,
+          "lateralCount": 8,
+          "favorPct": 0,
+          "contraPct": 20,
+          "lateralPct": 80,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": 2.45,
+          "avgMfeWhenLateral": 7.04,
+          "winRateFavorPct": null,
+          "winRateContraPct": 0
+        },
+        "trendM5": {
+          "key": "trendM5",
+          "label": "Trend M5",
+          "totalWithData": 10,
+          "favorCount": 0,
+          "contraCount": 5,
+          "lateralCount": 5,
+          "favorPct": 0,
+          "contraPct": 50,
+          "lateralPct": 50,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": 9.74,
+          "avgMfeWhenLateral": 2.5,
+          "winRateFavorPct": null,
+          "winRateContraPct": 80
+        },
+        "dirM15": {
+          "key": "dirM15",
+          "label": "Dirección 15M",
+          "totalWithData": 10,
+          "favorCount": 1,
+          "contraCount": 6,
+          "lateralCount": 3,
+          "favorPct": 10,
+          "contraPct": 60,
+          "lateralPct": 30,
+          "avgMfeWhenFavor": 0.4,
+          "avgMfeWhenContra": 5.15,
+          "avgMfeWhenLateral": 9.97,
+          "winRateFavorPct": 0,
+          "winRateContraPct": 67
+        },
+        "dirM5": {
+          "key": "dirM5",
+          "label": "Dirección 5M",
+          "totalWithData": 10,
+          "favorCount": 2,
+          "contraCount": 4,
+          "lateralCount": 4,
+          "favorPct": 20,
+          "contraPct": 40,
+          "lateralPct": 40,
+          "avgMfeWhenFavor": 0.2,
+          "avgMfeWhenContra": 6.65,
+          "avgMfeWhenLateral": 8.55,
+          "winRateFavorPct": 0,
+          "winRateContraPct": 100
+        },
+        "dirMicro": {
+          "key": "dirMicro",
+          "label": "MicroDir M5",
+          "totalWithData": 9,
+          "favorCount": 9,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 4.02,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 44,
+          "winRateContraPct": null
+        },
+        "trigger": {
+          "key": "trigger",
+          "label": "Trigger M5",
+          "totalWithData": 10,
+          "favorCount": 10,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 6.12,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 50,
+          "winRateContraPct": null
+        }
+      }
+    },
+    "N-03": {
+      "code": "N-03",
+      "label": "03 Pullback",
+      "totalK1Approved": 32,
+      "executedFinal": 13,
+      "blockedK2C7": 19,
+      "evaluatedWithBars": 32,
+      "productiveCount": 26,
+      "goodCount": 17,
+      "hit25Count": 6,
+      "productivePct": 81,
+      "avgMfePips": 13.22,
+      "avgMaePips": 5.3,
+      "avgMfeExecuted": 13.12,
+      "avgMfeBlocked": 13.3,
+      "scaleBuckets": {
+        "b0_5": 6,
+        "b5_10": 9,
+        "b10_15": 2,
+        "b15_20": 6,
+        "b20_25": 9
+      },
+      "pillars": {
+        "trendH1": {
+          "key": "trendH1",
+          "label": "Trend H1",
+          "totalWithData": 23,
+          "favorCount": 2,
+          "contraCount": 7,
+          "lateralCount": 14,
+          "favorPct": 9,
+          "contraPct": 30,
+          "lateralPct": 61,
+          "avgMfeWhenFavor": 8.85,
+          "avgMfeWhenContra": 14.2,
+          "avgMfeWhenLateral": 11.9,
+          "winRateFavorPct": 50,
+          "winRateContraPct": 86
+        },
+        "dirH1": {
+          "key": "dirH1",
+          "label": "Dirección 1H",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "trendM15": {
+          "key": "trendM15",
+          "label": "Trend M15",
+          "totalWithData": 23,
+          "favorCount": 7,
+          "contraCount": 0,
+          "lateralCount": 16,
+          "favorPct": 30,
+          "contraPct": 0,
+          "lateralPct": 70,
+          "avgMfeWhenFavor": 17.89,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": 9.91,
+          "winRateFavorPct": 86,
+          "winRateContraPct": null
+        },
+        "trendM5": {
+          "key": "trendM5",
+          "label": "Trend M5",
+          "totalWithData": 23,
+          "favorCount": 23,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 12.33,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 83,
+          "winRateContraPct": null
+        },
+        "dirM15": {
+          "key": "dirM15",
+          "label": "Dirección 15M",
+          "totalWithData": 21,
+          "favorCount": 19,
+          "contraCount": 0,
+          "lateralCount": 2,
+          "favorPct": 90,
+          "contraPct": 0,
+          "lateralPct": 10,
+          "avgMfeWhenFavor": 11.57,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": 6.95,
+          "winRateFavorPct": 79,
+          "winRateContraPct": null
+        },
+        "dirM5": {
+          "key": "dirM5",
+          "label": "Dirección 5M",
+          "totalWithData": 21,
+          "favorCount": 21,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 11.13,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 81,
+          "winRateContraPct": null
+        },
+        "dirMicro": {
+          "key": "dirMicro",
+          "label": "MicroDir M5",
+          "totalWithData": 20,
+          "favorCount": 18,
+          "contraCount": 0,
+          "lateralCount": 2,
+          "favorPct": 90,
+          "contraPct": 0,
+          "lateralPct": 10,
+          "avgMfeWhenFavor": 11.81,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": 7,
+          "winRateFavorPct": 78,
+          "winRateContraPct": null
+        },
+        "trigger": {
+          "key": "trigger",
+          "label": "Trigger M5",
+          "totalWithData": 23,
+          "favorCount": 23,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 12.33,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 83,
+          "winRateContraPct": null
+        }
+      }
+    },
+    "N-04": {
+      "code": "N-04",
+      "label": "04 Rebote",
+      "totalK1Approved": 0,
+      "executedFinal": 0,
+      "blockedK2C7": 0,
+      "evaluatedWithBars": 0,
+      "productiveCount": 0,
+      "goodCount": 0,
+      "hit25Count": 0,
+      "productivePct": 0,
+      "avgMfePips": null,
+      "avgMaePips": null,
+      "avgMfeExecuted": null,
+      "avgMfeBlocked": null,
+      "scaleBuckets": {
+        "b0_5": 0,
+        "b5_10": 0,
+        "b10_15": 0,
+        "b15_20": 0,
+        "b20_25": 0
+      },
+      "pillars": {
+        "trendH1": {
+          "key": "trendH1",
+          "label": "Trend H1",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "dirH1": {
+          "key": "dirH1",
+          "label": "Dirección 1H",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "trendM15": {
+          "key": "trendM15",
+          "label": "Trend M15",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "trendM5": {
+          "key": "trendM5",
+          "label": "Trend M5",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "dirM15": {
+          "key": "dirM15",
+          "label": "Dirección 15M",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "dirM5": {
+          "key": "dirM5",
+          "label": "Dirección 5M",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "dirMicro": {
+          "key": "dirMicro",
+          "label": "MicroDir M5",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "trigger": {
+          "key": "trigger",
+          "label": "Trigger M5",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        }
+      }
+    },
+    "N-05": {
+      "code": "N-05",
+      "label": "05 Ruptura",
+      "totalK1Approved": 5,
+      "executedFinal": 1,
+      "blockedK2C7": 4,
+      "evaluatedWithBars": 5,
+      "productiveCount": 1,
+      "goodCount": 1,
+      "hit25Count": 0,
+      "productivePct": 20,
+      "avgMfePips": 5,
+      "avgMaePips": 8.62,
+      "avgMfeExecuted": 2.3,
+      "avgMfeBlocked": 5.68,
+      "scaleBuckets": {
+        "b0_5": 4,
+        "b5_10": 0,
+        "b10_15": 0,
+        "b15_20": 1,
+        "b20_25": 0
+      },
+      "pillars": {
+        "trendH1": {
+          "key": "trendH1",
+          "label": "Trend H1",
+          "totalWithData": 5,
+          "favorCount": 1,
+          "contraCount": 2,
+          "lateralCount": 2,
+          "favorPct": 20,
+          "contraPct": 40,
+          "lateralPct": 40,
+          "avgMfeWhenFavor": 16.3,
+          "avgMfeWhenContra": 2.9,
+          "avgMfeWhenLateral": 1.45,
+          "winRateFavorPct": 100,
+          "winRateContraPct": 0
+        },
+        "dirH1": {
+          "key": "dirH1",
+          "label": "Dirección 1H",
+          "totalWithData": 0,
+          "favorCount": 0,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 0,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": null,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": null,
+          "winRateContraPct": null
+        },
+        "trendM15": {
+          "key": "trendM15",
+          "label": "Trend M15",
+          "totalWithData": 5,
+          "favorCount": 3,
+          "contraCount": 0,
+          "lateralCount": 2,
+          "favorPct": 60,
+          "contraPct": 0,
+          "lateralPct": 40,
+          "avgMfeWhenFavor": 2.13,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": 9.3,
+          "winRateFavorPct": 0,
+          "winRateContraPct": null
+        },
+        "trendM5": {
+          "key": "trendM5",
+          "label": "Trend M5",
+          "totalWithData": 5,
+          "favorCount": 4,
+          "contraCount": 0,
+          "lateralCount": 1,
+          "favorPct": 80,
+          "contraPct": 0,
+          "lateralPct": 20,
+          "avgMfeWhenFavor": 5.97,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": 1.1,
+          "winRateFavorPct": 25,
+          "winRateContraPct": null
+        },
+        "dirM15": {
+          "key": "dirM15",
+          "label": "Dirección 15M",
+          "totalWithData": 5,
+          "favorCount": 2,
+          "contraCount": 1,
+          "lateralCount": 2,
+          "favorPct": 40,
+          "contraPct": 20,
+          "lateralPct": 40,
+          "avgMfeWhenFavor": 0.85,
+          "avgMfeWhenContra": 2.3,
+          "avgMfeWhenLateral": 10.5,
+          "winRateFavorPct": 0,
+          "winRateContraPct": 0
+        },
+        "dirM5": {
+          "key": "dirM5",
+          "label": "Dirección 5M",
+          "totalWithData": 5,
+          "favorCount": 4,
+          "contraCount": 0,
+          "lateralCount": 1,
+          "favorPct": 80,
+          "contraPct": 0,
+          "lateralPct": 20,
+          "avgMfeWhenFavor": 2.17,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": 16.3,
+          "winRateFavorPct": 0,
+          "winRateContraPct": null
+        },
+        "dirMicro": {
+          "key": "dirMicro",
+          "label": "MicroDir M5",
+          "totalWithData": 4,
+          "favorCount": 4,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 2.17,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 0,
+          "winRateContraPct": null
+        },
+        "trigger": {
+          "key": "trigger",
+          "label": "Trigger M5",
+          "totalWithData": 5,
+          "favorCount": 5,
+          "contraCount": 0,
+          "lateralCount": 0,
+          "favorPct": 100,
+          "contraPct": 0,
+          "lateralPct": 0,
+          "avgMfeWhenFavor": 5,
+          "avgMfeWhenContra": null,
+          "avgMfeWhenLateral": null,
+          "winRateFavorPct": 20,
+          "winRateContraPct": null
+        }
+      }
+    }
+  },
+  "topWinningCombos": [
+    {
+      "signature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:FAVOR",
+      "shortLabel": "TH1:~ DH1:? T15:~ T5:✓ D15:? D5:? MIC:? TRG:✓",
+      "count": 2,
+      "productiveCount": 2,
+      "winRatePct": 100,
+      "avgMfePips": 25,
+      "avgMaePips": 5.3,
+      "contraPillars": [],
+      "neurons": [
+        "N-03"
+      ]
+    },
+    {
+      "signature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:CONTRA|dirM15:LATERAL|dirM5:LATERAL|dirMicro:SIN_DATO|trigger:FAVOR",
+      "shortLabel": "TH1:✕ DH1:? T15:~ T5:✕ D15:~ D5:~ MIC:? TRG:✓",
+      "count": 1,
+      "productiveCount": 1,
+      "winRatePct": 100,
+      "avgMfePips": 25,
+      "avgMaePips": 6.1,
+      "contraPillars": [
+        "Trend H1",
+        "Trend M5"
+      ],
+      "neurons": [
+        "N-02"
+      ]
+    },
+    {
+      "signature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "shortLabel": "TH1:✕ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "count": 2,
+      "productiveCount": 2,
+      "winRatePct": 100,
+      "avgMfePips": 24.5,
+      "avgMaePips": 3.2,
+      "contraPillars": [
+        "Trend H1"
+      ],
+      "neurons": [
+        "N-03"
+      ]
+    },
+    {
+      "signature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:LATERAL|trigger:FAVOR",
+      "shortLabel": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:~ TRG:✓",
+      "count": 1,
+      "productiveCount": 1,
+      "winRatePct": 100,
+      "avgMfePips": 16.5,
+      "avgMaePips": 2.5,
+      "contraPillars": [],
+      "neurons": [
+        "N-01"
+      ]
+    },
+    {
+      "signature": "trendH1:FAVOR|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:LATERAL|dirM5:LATERAL|dirMicro:SIN_DATO|trigger:FAVOR",
+      "shortLabel": "TH1:✓ DH1:? T15:~ T5:✓ D15:~ D5:~ MIC:? TRG:✓",
+      "count": 1,
+      "productiveCount": 1,
+      "winRatePct": 100,
+      "avgMfePips": 16.3,
+      "avgMaePips": 3.9,
+      "contraPillars": [],
+      "neurons": [
+        "N-05"
+      ]
+    },
+    {
+      "signature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:LATERAL|dirM5:FAVOR|dirMicro:SIN_DATO|trigger:FAVOR",
+      "shortLabel": "TH1:✕ DH1:? T15:~ T5:✓ D15:~ D5:✓ MIC:? TRG:✓",
+      "count": 1,
+      "productiveCount": 1,
+      "winRatePct": 100,
+      "avgMfePips": 7.2,
+      "avgMaePips": 7.6,
+      "contraPillars": [
+        "Trend H1"
+      ],
+      "neurons": [
+        "N-03"
+      ]
+    }
+  ],
+  "topLosingCombos": [
+    {
+      "signature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "shortLabel": "TH1:~ DH1:? T15:~ T5:~ D15:✕ D5:✓ MIC:✓ TRG:✓",
+      "count": 1,
+      "productiveCount": 0,
+      "winRatePct": 0,
+      "avgMfePips": 0,
+      "avgMaePips": 11.2,
+      "contraPillars": [
+        "Dirección 15M"
+      ],
+      "neurons": [
+        "N-02"
+      ]
+    },
+    {
+      "signature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:LATERAL|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "shortLabel": "TH1:~ DH1:? T15:~ T5:~ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "count": 1,
+      "productiveCount": 0,
+      "winRatePct": 0,
+      "avgMfePips": 0.4,
+      "avgMaePips": 11.6,
+      "contraPillars": [],
+      "neurons": [
+        "N-02"
+      ]
+    },
+    {
+      "signature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:SIN_DATO|trigger:FAVOR",
+      "shortLabel": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:? TRG:✓",
+      "count": 1,
+      "productiveCount": 0,
+      "winRatePct": 0,
+      "avgMfePips": 0.7,
+      "avgMaePips": 10,
+      "contraPillars": [],
+      "neurons": [
+        "N-01"
+      ]
+    },
+    {
+      "signature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:LATERAL|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "shortLabel": "TH1:✕ DH1:? T15:✓ T5:~ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "count": 1,
+      "productiveCount": 0,
+      "winRatePct": 0,
+      "avgMfePips": 1.1,
+      "avgMaePips": 7.7,
+      "contraPillars": [
+        "Trend H1"
+      ],
+      "neurons": [
+        "N-05"
+      ]
+    },
+    {
+      "signature": "trendH1:FAVOR|dirH1:SIN_DATO|trendM15:CONTRA|trendM5:LATERAL|dirM15:LATERAL|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+      "shortLabel": "TH1:✓ DH1:? T15:✕ T5:~ D15:~ D5:~ MIC:✓ TRG:✓",
+      "count": 1,
+      "productiveCount": 0,
+      "winRatePct": 0,
+      "avgMfePips": 1.9,
+      "avgMaePips": 8.4,
+      "contraPillars": [
+        "Trend M15"
+      ],
+      "neurons": [
+        "N-02"
+      ]
+    },
+    {
+      "signature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:CONTRA|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "shortLabel": "TH1:~ DH1:? T15:~ T5:✓ D15:✕ D5:✓ MIC:✓ TRG:✓",
+      "count": 1,
+      "productiveCount": 0,
+      "winRatePct": 0,
+      "avgMfePips": 2.3,
+      "avgMaePips": 12.7,
+      "contraPillars": [
+        "Dirección 15M"
+      ],
+      "neurons": [
+        "N-05"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "tickKey": "TICK-20261224-105959-000170",
+      "timestamp": 1798124400070,
+      "timestampIso": "2026-12-24T15:00:00.070Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07125,
+      "entryBarTime": 1798124100,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 4.7,
+      "rawMfePips": 4.7,
+      "maePips": 10.4,
+      "netEndPips": -9.9,
+      "barsTracked": 12,
+      "barsToPeak": 4,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261224-103959-000165",
+      "timestamp": 1798123200193,
+      "timestampIso": "2026-12-24T14:40:00.193Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07092,
+      "entryBarTime": 1798122900,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 8,
+      "rawMfePips": 8,
+      "maePips": 7.1,
+      "netEndPips": -4.2,
+      "barsTracked": 15,
+      "barsToPeak": 8,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261224-102959-000162",
+      "timestamp": 1798122599966,
+      "timestampIso": "2026-12-24T14:29:59.966Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07075,
+      "entryBarTime": 1798122300,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 9.7,
+      "rawMfePips": 9.7,
+      "maePips": 5.4,
+      "netEndPips": -2.5,
+      "barsTracked": 17,
+      "barsToPeak": 10,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261224-102459-000161",
+      "timestamp": 1798122300140,
+      "timestampIso": "2026-12-24T14:25:00.140Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07053,
+      "entryBarTime": 1798122000,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 11.9,
+      "rawMfePips": 11.9,
+      "maePips": 3.2,
+      "netEndPips": -0.3,
+      "barsTracked": 18,
+      "barsToPeak": 11,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261224-101959-000160",
+      "timestamp": 1798121999979,
+      "timestampIso": "2026-12-24T14:19:59.979Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07064,
+      "entryBarTime": 1798121700,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 10.8,
+      "rawMfePips": 10.8,
+      "maePips": 4.3,
+      "netEndPips": -1.4,
+      "barsTracked": 19,
+      "barsToPeak": 12,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261224-101500-000158",
+      "timestamp": 1798121700725,
+      "timestampIso": "2026-12-24T14:15:00.725Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07038,
+      "entryBarTime": 1798121400,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 13.4,
+      "rawMfePips": 13.4,
+      "maePips": 1.7,
+      "netEndPips": 1.2,
+      "barsTracked": 20,
+      "barsToPeak": 13,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261224-101001-000157",
+      "timestamp": 1798121401361,
+      "timestampIso": "2026-12-24T14:10:01.361Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07025,
+      "entryBarTime": 1798121100,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 14.7,
+      "rawMfePips": 14.7,
+      "maePips": 0.4,
+      "netEndPips": 2.5,
+      "barsTracked": 21,
+      "barsToPeak": 14,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261224-100501-000156",
+      "timestamp": 1798121101977,
+      "timestampIso": "2026-12-24T14:05:01.977Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07007,
+      "entryBarTime": 1798120800,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:LATERAL|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:~ TRG:✓",
+      "mfePips": 16.5,
+      "rawMfePips": 16.5,
+      "maePips": 2.5,
+      "netEndPips": 4.3,
+      "barsTracked": 22,
+      "barsToPeak": 15,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261224-095959-000153",
+      "timestamp": 1798120799945,
+      "timestampIso": "2026-12-24T13:59:59.945Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01",
+        "N-03"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07015,
+      "entryBarTime": 1798120500,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 15.7,
+      "rawMfePips": 15.7,
+      "maePips": 3.3,
+      "netEndPips": 3.5,
+      "barsTracked": 23,
+      "barsToPeak": 16,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261224-093959-000148",
+      "timestamp": 1798119600053,
+      "timestampIso": "2026-12-24T13:40:00.053Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06971,
+      "entryBarTime": 1798119300,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 20.1,
+      "rawMfePips": 20.1,
+      "maePips": 1.9,
+      "netEndPips": 7.9,
+      "barsTracked": 27,
+      "barsToPeak": 20,
+      "endReason": "REVERSED",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261224-093501-000147",
+      "timestamp": 1798119301265,
+      "timestampIso": "2026-12-24T13:35:01.265Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06976,
+      "entryBarTime": 1798119000,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 19.6,
+      "rawMfePips": 19.6,
+      "maePips": 2.4,
+      "netEndPips": 7.4,
+      "barsTracked": 28,
+      "barsToPeak": 21,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261224-093001-000145",
+      "timestamp": 1798119001658,
+      "timestampIso": "2026-12-24T13:30:01.658Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01",
+        "N-03"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06966,
+      "entryBarTime": 1798118700,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 20.6,
+      "rawMfePips": 20.6,
+      "maePips": 1.4,
+      "netEndPips": 8.4,
+      "barsTracked": 29,
+      "barsToPeak": 22,
+      "endReason": "REVERSED",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261224-090959-000140",
+      "timestamp": 1798117800634,
+      "timestampIso": "2026-12-24T13:10:00.634Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.0695,
+      "entryBarTime": 1798117500,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 22.2,
+      "rawMfePips": 22.2,
+      "maePips": 1.9,
+      "netEndPips": 10,
+      "barsTracked": 33,
+      "barsToPeak": 26,
+      "endReason": "REVERSED",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261224-090459-000139",
+      "timestamp": 1798117500121,
+      "timestampIso": "2026-12-24T13:05:00.121Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01",
+        "N-03"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.0695,
+      "entryBarTime": 1798117200,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 22.2,
+      "rawMfePips": 22.2,
+      "maePips": 1.9,
+      "netEndPips": 10,
+      "barsTracked": 34,
+      "barsToPeak": 27,
+      "endReason": "REVERSED",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261224-081959-000126",
+      "timestamp": 1798114800247,
+      "timestampIso": "2026-12-24T12:20:00.247Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06932,
+      "entryBarTime": 1798114500,
+      "pillars": {
+        "trendH1": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✕ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 24,
+      "rawMfePips": 24,
+      "maePips": 2.8,
+      "netEndPips": 11.8,
+      "barsTracked": 43,
+      "barsToPeak": 36,
+      "endReason": "REVERSED",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261224-074459-000115",
+      "timestamp": 1798112700107,
+      "timestampIso": "2026-12-24T11:45:00.107Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06914,
+      "entryBarTime": 1798112400,
+      "pillars": {
+        "trendH1": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✕ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 25,
+      "rawMfePips": 25.3,
+      "maePips": 3.6,
+      "netEndPips": 23.1,
+      "barsTracked": 41,
+      "barsToPeak": 41,
+      "endReason": "HIT_25P",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261224-042000-000058",
+      "timestamp": 1798100400342,
+      "timestampIso": "2026-12-24T08:20:00.342Z",
+      "action": "SELL",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06792,
+      "entryBarTime": 1798100100,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:LATERAL|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:~ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 6.7,
+      "rawMfePips": 6.7,
+      "maePips": 4.6,
+      "netEndPips": -3.8,
+      "barsTracked": 23,
+      "barsToPeak": 4,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261223-134459-000216",
+      "timestamp": 1798047900110,
+      "timestampIso": "2026-12-23T17:45:00.110Z",
+      "action": "BUY",
+      "neurons": [
+        "N-05"
+      ],
+      "primaryNeuron": "N-05",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06777,
+      "entryBarTime": 1798047600,
+      "pillars": {
+        "trendH1": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:LATERAL|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✕ DH1:? T15:✓ T5:~ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 1.1,
+      "rawMfePips": 1.1,
+      "maePips": 7.7,
+      "netEndPips": -3,
+      "barsTracked": 48,
+      "barsToPeak": 35,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261223-123500-000197",
+      "timestamp": 1798043700212,
+      "timestampIso": "2026-12-23T16:35:00.212Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "TOTAL",
+      "verdictLabel": "APROBACIÓN TOTAL MT5 (K1 + K2 + C7)",
+      "entryPrice": 1.06741,
+      "entryBarTime": 1798043400,
+      "pillars": {
+        "trendH1": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✕ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 4,
+      "rawMfePips": 4,
+      "maePips": 5.8,
+      "netEndPips": 3.9,
+      "barsTracked": 48,
+      "barsToPeak": 48,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "CORTA"
+    },
+    {
+      "tickKey": "TICK-20261223-110000-000169",
+      "timestamp": 1798038000584,
+      "timestampIso": "2026-12-23T15:00:00.584Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06641,
+      "entryBarTime": 1798037700,
+      "pillars": {
+        "trendH1": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:FAVOR|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✓ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 0,
+      "rawMfePips": 0,
+      "maePips": 11.1,
+      "netEndPips": -9.7,
+      "barsTracked": 18,
+      "barsToPeak": null,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261223-105000-000167",
+      "timestamp": 1798037400653,
+      "timestampIso": "2026-12-23T14:50:00.653Z",
+      "action": "SELL",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06667,
+      "entryBarTime": 1798037100,
+      "pillars": {
+        "trendH1": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:FAVOR|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✓ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 3.1,
+      "rawMfePips": 3.1,
+      "maePips": 11.1,
+      "netEndPips": -11,
+      "barsTracked": 35,
+      "barsToPeak": 2,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261223-083500-000129",
+      "timestamp": 1798029300193,
+      "timestampIso": "2026-12-23T12:35:00.193Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06745,
+      "entryBarTime": 1798029000,
+      "pillars": {
+        "trendH1": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:FAVOR|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✓ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 10.9,
+      "rawMfePips": 10.9,
+      "maePips": 6.7,
+      "netEndPips": 0.7,
+      "barsTracked": 47,
+      "barsToPeak": 29,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261223-083000-000127",
+      "timestamp": 1798029001202,
+      "timestampIso": "2026-12-23T12:30:01.202Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06727,
+      "entryBarTime": 1798028700,
+      "pillars": {
+        "trendH1": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:FAVOR|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✓ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 9.1,
+      "rawMfePips": 9.1,
+      "maePips": 8.5,
+      "netEndPips": -1.1,
+      "barsTracked": 48,
+      "barsToPeak": 30,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261223-081959-000125",
+      "timestamp": 1798028400039,
+      "timestampIso": "2026-12-23T12:20:00.039Z",
+      "action": "SELL",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06782,
+      "entryBarTime": 1798028100,
+      "pillars": {
+        "trendH1": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:FAVOR|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✓ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 14.6,
+      "rawMfePips": 14.6,
+      "maePips": 3,
+      "netEndPips": 8.3,
+      "barsTracked": 48,
+      "barsToPeak": 32,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261223-042000-000057",
+      "timestamp": 1798014000879,
+      "timestampIso": "2026-12-23T08:20:00.879Z",
+      "action": "SELL",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06718,
+      "entryBarTime": 1798013700,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:LATERAL|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:~ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 0.4,
+      "rawMfePips": 0.4,
+      "maePips": 11.6,
+      "netEndPips": -11.2,
+      "barsTracked": 6,
+      "barsToPeak": 1,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261222-110000-000178",
+      "timestamp": 1797951600257,
+      "timestampIso": "2026-12-22T15:00:00.257Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07086,
+      "entryBarTime": 1797951300,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 6.1,
+      "rawMfePips": 6.1,
+      "maePips": 5.8,
+      "netEndPips": -4.6,
+      "barsTracked": 8,
+      "barsToPeak": 3,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261222-103500-000172",
+      "timestamp": 1797950100470,
+      "timestampIso": "2026-12-22T14:35:00.470Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07093,
+      "entryBarTime": 1797949800,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 5.4,
+      "rawMfePips": 5.4,
+      "maePips": 6.5,
+      "netEndPips": -5.3,
+      "barsTracked": 13,
+      "barsToPeak": 8,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261222-061000-000097",
+      "timestamp": 1797934200211,
+      "timestampIso": "2026-12-22T10:10:00.211Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01",
+        "N-05"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07186,
+      "entryBarTime": 1797933900,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 0.6,
+      "rawMfePips": 0.6,
+      "maePips": 13.2,
+      "netEndPips": -12.4,
+      "barsTracked": 3,
+      "barsToPeak": 1,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261222-054500-000089",
+      "timestamp": 1797932700253,
+      "timestampIso": "2026-12-22T09:45:00.253Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07128,
+      "entryBarTime": 1797932400,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:LATERAL|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:~ TRG:✓",
+      "mfePips": 6.9,
+      "rawMfePips": 6.9,
+      "maePips": 7.4,
+      "netEndPips": -6.6,
+      "barsTracked": 8,
+      "barsToPeak": 5,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261222-045500-000075",
+      "timestamp": 1797929700245,
+      "timestampIso": "2026-12-22T08:55:00.245Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07101,
+      "entryBarTime": 1797929400,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 9.6,
+      "rawMfePips": 9.6,
+      "maePips": 4.7,
+      "netEndPips": -3.9,
+      "barsTracked": 18,
+      "barsToPeak": 15,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261221-151500-000030",
+      "timestamp": 1797880500284,
+      "timestampIso": "2026-12-21T19:15:00.284Z",
+      "action": "BUY",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07023,
+      "entryBarTime": 1797880200,
+      "pillars": {
+        "trendH1": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "trendM5": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirM15": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "dirM5": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:FAVOR|dirH1:SIN_DATO|trendM15:CONTRA|trendM5:LATERAL|dirM15:LATERAL|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✓ DH1:? T15:✕ T5:~ D15:~ D5:~ MIC:✓ TRG:✓",
+      "mfePips": 1.9,
+      "rawMfePips": 1.9,
+      "maePips": 8.4,
+      "netEndPips": 1.1,
+      "barsTracked": 48,
+      "barsToPeak": 39,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261221-151000-000029",
+      "timestamp": 1797880200280,
+      "timestampIso": "2026-12-21T19:10:00.280Z",
+      "action": "BUY",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07012,
+      "entryBarTime": 1797879900,
+      "pillars": {
+        "trendH1": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "trendM5": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "dirM5": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:FAVOR|dirH1:SIN_DATO|trendM15:CONTRA|trendM5:CONTRA|dirM15:LATERAL|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✓ DH1:? T15:✕ T5:✕ D15:~ D5:~ MIC:✓ TRG:✓",
+      "mfePips": 3,
+      "rawMfePips": 3,
+      "maePips": 7.3,
+      "netEndPips": 0.3,
+      "barsTracked": 48,
+      "barsToPeak": 40,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "CORTA"
+    },
+    {
+      "tickKey": "TICK-20261221-150000-000025",
+      "timestamp": 1797879600327,
+      "timestampIso": "2026-12-21T19:00:00.327Z",
+      "action": "SELL",
+      "neurons": [
+        "N-05"
+      ],
+      "primaryNeuron": "N-05",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.06986,
+      "entryBarTime": 1797879300,
+      "pillars": {
+        "trendH1": {
+          "stance": "CONTRA",
+          "raw": "ALCISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:LATERAL|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✕ DH1:? T15:✓ T5:✓ D15:~ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 4.7,
+      "rawMfePips": 4.7,
+      "maePips": 5.6,
+      "netEndPips": -1.2,
+      "barsTracked": 48,
+      "barsToPeak": 27,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "CORTA"
+    },
+    {
+      "tickKey": "TICK-20261221-094001-000021",
+      "timestamp": 1797860401281,
+      "timestampIso": "2026-12-21T13:40:01.281Z",
+      "action": "SELL",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "TOTAL",
+      "verdictLabel": "APROBACIÓN TOTAL MT5 (K1 + K2 + C7)",
+      "entryPrice": 1.06991,
+      "entryBarTime": 1797860100,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirM15": {
+          "stance": "CONTRA",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:~ D15:✕ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 0,
+      "rawMfePips": 0,
+      "maePips": 11.2,
+      "netEndPips": -10.7,
+      "barsTracked": 3,
+      "barsToPeak": null,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261221-093500-000020",
+      "timestamp": 1797860100295,
+      "timestampIso": "2026-12-21T13:35:00.295Z",
+      "action": "SELL",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.07019,
+      "entryBarTime": 1797859800,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirM15": {
+          "stance": "CONTRA",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:LATERAL|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:~ D15:✕ D5:~ MIC:✓ TRG:✓",
+      "mfePips": 4.3,
+      "rawMfePips": 4.3,
+      "maePips": 10.8,
+      "netEndPips": -8.1,
+      "barsTracked": 5,
+      "barsToPeak": 1,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261221-092500-000017",
+      "timestamp": 1797859500251,
+      "timestampIso": "2026-12-21T13:25:00.251Z",
+      "action": "SELL",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA POR K2 (GEOMETRÍA)",
+      "entryPrice": 1.0703,
+      "entryBarTime": 1797859200,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "CONTRA",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "CONTRA",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "CONTRA",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:CONTRA|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✕ D15:✕ D5:✕ MIC:✓ TRG:✓",
+      "mfePips": 5.4,
+      "rawMfePips": 5.4,
+      "maePips": 7.3,
+      "netEndPips": -6.8,
+      "barsTracked": 6,
+      "barsToPeak": 3,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261221-091459-000014",
+      "timestamp": 1797858900041,
+      "timestampIso": "2026-12-21T13:15:00.041Z",
+      "action": "SELL",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "APROBADA K1+K2 (PENDIENTE C7)",
+      "entryPrice": 1.07052,
+      "entryBarTime": 1797858600,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "CONTRA",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "CONTRA",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "CONTRA",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:CONTRA|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✕ D15:✕ D5:✕ MIC:✓ TRG:✓",
+      "mfePips": 7.6,
+      "rawMfePips": 7.6,
+      "maePips": 5.1,
+      "netEndPips": -4.6,
+      "barsTracked": 8,
+      "barsToPeak": 5,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261221-085500-000008",
+      "timestamp": 1797857700826,
+      "timestampIso": "2026-12-21T12:55:00.826Z",
+      "action": "SELL",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07035,
+      "entryBarTime": 1797857400,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirM15": {
+          "stance": "CONTRA",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "CONTRA",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:LATERAL|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:~ D15:✕ D5:✕ MIC:✓ TRG:✓",
+      "mfePips": 5.9,
+      "rawMfePips": 5.9,
+      "maePips": 7.6,
+      "netEndPips": -6.3,
+      "barsTracked": 12,
+      "barsToPeak": 9,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261221-085001-000007",
+      "timestamp": 1797857401526,
+      "timestampIso": "2026-12-21T12:50:01.526Z",
+      "action": "SELL",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "APROBADA K1+K2 (PENDIENTE C7)",
+      "entryPrice": 1.07053,
+      "entryBarTime": 1797857100,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "CONTRA",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "CONTRA",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "CONTRA",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:CONTRA|dirM15:CONTRA|dirM5:CONTRA|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✕ D15:✕ D5:✕ MIC:✓ TRG:✓",
+      "mfePips": 7.7,
+      "rawMfePips": 7.7,
+      "maePips": 5.8,
+      "netEndPips": -4.5,
+      "barsTracked": 13,
+      "barsToPeak": 10,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261221-072959-000040",
+      "timestamp": 1797852599458,
+      "timestampIso": "2026-12-21T11:29:59.458Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.07074,
+      "entryBarTime": 1797852300,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 8.6,
+      "rawMfePips": 8.6,
+      "maePips": 9.8,
+      "netEndPips": -1.6,
+      "barsTracked": 36,
+      "barsToPeak": 31,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261221-064001-000026",
+      "timestamp": 1797849601707,
+      "timestampIso": "2026-12-21T10:40:01.707Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.0704,
+      "entryBarTime": 1797849300,
+      "pillars": {
+        "trendH1": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:LATERAL|trigger:FAVOR",
+      "comboShort": "TH1:✕ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:~ TRG:✓",
+      "mfePips": 7.1,
+      "rawMfePips": 7.1,
+      "maePips": 6.4,
+      "netEndPips": -4.9,
+      "barsTracked": 36,
+      "barsToPeak": 29,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261221-060959-000018",
+      "timestamp": 1797847799650,
+      "timestampIso": "2026-12-21T10:09:59.650Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.06957,
+      "entryBarTime": 1797847500,
+      "pillars": {
+        "trendH1": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✕ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 15.4,
+      "rawMfePips": 15.4,
+      "maePips": 0,
+      "netEndPips": 3.4,
+      "barsTracked": 42,
+      "barsToPeak": 35,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261221-054959-000012",
+      "timestamp": 1797846599539,
+      "timestampIso": "2026-12-21T09:49:59.539Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.06944,
+      "entryBarTime": 1797846300,
+      "pillars": {
+        "trendH1": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:✕ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 16.7,
+      "rawMfePips": 16.7,
+      "maePips": 4.9,
+      "netEndPips": 4.7,
+      "barsTracked": 46,
+      "barsToPeak": 39,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261218-152459-000102",
+      "timestamp": 1797621899671,
+      "timestampIso": "2026-12-18T19:24:59.671Z",
+      "action": "SELL",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: K1_TO_K2_ADAPTER_VALIDATION_FAILED)",
+      "entryPrice": 1.06819,
+      "entryBarTime": 1797621600,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 18.5,
+      "rawMfePips": 18.5,
+      "maePips": 5.3,
+      "netEndPips": 8.4,
+      "barsTracked": 47,
+      "barsToPeak": 19,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261218-134459-000073",
+      "timestamp": 1797615899669,
+      "timestampIso": "2026-12-18T17:44:59.669Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: K1_TO_K2_ADAPTER_VALIDATION_FAILED)",
+      "entryPrice": 1.06856,
+      "entryBarTime": 1797615600,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 5.3,
+      "rawMfePips": 5.3,
+      "maePips": 5.9,
+      "netEndPips": -4.9,
+      "barsTracked": 34,
+      "barsToPeak": 4,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261218-125459-000059",
+      "timestamp": 1797612899856,
+      "timestampIso": "2026-12-18T16:54:59.856Z",
+      "action": "BUY",
+      "neurons": [
+        "N-05"
+      ],
+      "primaryNeuron": "N-05",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "TOTAL",
+      "verdictLabel": "APROBACIÓN TOTAL MT5 (K1 + K2 + C7)",
+      "entryPrice": 1.06908,
+      "entryBarTime": 1797612600,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "CONTRA",
+          "raw": "BEAR"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:CONTRA|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:✕ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 2.3,
+      "rawMfePips": 2.3,
+      "maePips": 12.7,
+      "netEndPips": -10.7,
+      "barsTracked": 8,
+      "barsToPeak": 1,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261218-122959-000052",
+      "timestamp": 1797611399791,
+      "timestampIso": "2026-12-18T16:29:59.791Z",
+      "action": "BUY",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.06857,
+      "entryBarTime": 1797611100,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 7.4,
+      "rawMfePips": 7.4,
+      "maePips": 3.6,
+      "netEndPips": -3,
+      "barsTracked": 11,
+      "barsToPeak": 6,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261218-122459-000051",
+      "timestamp": 1797611099789,
+      "timestampIso": "2026-12-18T16:24:59.789Z",
+      "action": "BUY",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.06831,
+      "entryBarTime": 1797610800,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 10,
+      "rawMfePips": 10,
+      "maePips": 1.5,
+      "netEndPips": -0.4,
+      "barsTracked": 12,
+      "barsToPeak": 7,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261218-110500-000029",
+      "timestamp": 1797606300420,
+      "timestampIso": "2026-12-18T15:05:00.420Z",
+      "action": "SELL",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.06722,
+      "entryBarTime": 1797606000,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 0.1,
+      "rawMfePips": 0.1,
+      "maePips": 12.8,
+      "netEndPips": -6.3,
+      "barsTracked": 4,
+      "barsToPeak": 1,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261218-103959-000021",
+      "timestamp": 1797604799736,
+      "timestampIso": "2026-12-18T14:39:59.736Z",
+      "action": "SELL",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.0682,
+      "entryBarTime": 1797604500,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:FAVOR|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:✓ D5:✓ MIC:✓ TRG:✓",
+      "mfePips": 10,
+      "rawMfePips": 10,
+      "maePips": 1.5,
+      "netEndPips": -0.1,
+      "barsTracked": 8,
+      "barsToPeak": 5,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261218-085500-000015",
+      "timestamp": 1797598500295,
+      "timestampIso": "2026-12-18T12:55:00.295Z",
+      "action": "SELL",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.07063,
+      "entryBarTime": 1797598200,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:? D5:? MIC:? TRG:✓",
+      "mfePips": 25,
+      "rawMfePips": 25.3,
+      "maePips": 5.1,
+      "netEndPips": 24.3,
+      "barsTracked": 21,
+      "barsToPeak": 21,
+      "endReason": "HIT_25P",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261218-083001-000008",
+      "timestamp": 1797597001964,
+      "timestampIso": "2026-12-18T12:30:01.964Z",
+      "action": "SELL",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "APROBADA K1+K2 (PENDIENTE C7)",
+      "entryPrice": 1.07064,
+      "entryBarTime": 1797596700,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:~ T5:✓ D15:? D5:? MIC:? TRG:✓",
+      "mfePips": 25,
+      "rawMfePips": 25.4,
+      "maePips": 5.5,
+      "netEndPips": 24.4,
+      "barsTracked": 26,
+      "barsToPeak": 26,
+      "endReason": "HIT_25P",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261217-135459-000013",
+      "timestamp": 1797530099554,
+      "timestampIso": "2026-12-17T17:54:59.554Z",
+      "action": "BUY",
+      "neurons": [
+        "N-05"
+      ],
+      "primaryNeuron": "N-05",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: K1_TO_K2_ADAPTER_VALIDATION_FAILED)",
+      "entryPrice": 1.07151,
+      "entryBarTime": 1797529800,
+      "pillars": {
+        "trendH1": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirM5": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:FAVOR|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:LATERAL|dirM5:LATERAL|dirMicro:SIN_DATO|trigger:FAVOR",
+      "comboShort": "TH1:✓ DH1:? T15:~ T5:✓ D15:~ D5:~ MIC:? TRG:✓",
+      "mfePips": 16.3,
+      "rawMfePips": 16.3,
+      "maePips": 3.9,
+      "netEndPips": 9.7,
+      "barsTracked": 48,
+      "barsToPeak": 36,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261217-052459-000097",
+      "timestamp": 1797499499951,
+      "timestampIso": "2026-12-17T09:24:59.951Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.07051,
+      "entryBarTime": 1797499200,
+      "pillars": {
+        "trendH1": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA"
+        },
+        "dirM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BULL"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:FAVOR|dirM15:LATERAL|dirM5:FAVOR|dirMicro:SIN_DATO|trigger:FAVOR",
+      "comboShort": "TH1:✕ DH1:? T15:~ T5:✓ D15:~ D5:✓ MIC:? TRG:✓",
+      "mfePips": 7.2,
+      "rawMfePips": 7.2,
+      "maePips": 7.6,
+      "netEndPips": -3.2,
+      "barsTracked": 19,
+      "barsToPeak": 16,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261217-031959-000062",
+      "timestamp": 1797492000063,
+      "timestampIso": "2026-12-17T07:20:00.063Z",
+      "action": "BUY",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.06789,
+      "entryBarTime": 1797491700,
+      "pillars": {
+        "trendH1": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "trendM5": {
+          "stance": "CONTRA",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirM5": {
+          "stance": "LATERAL",
+          "raw": "NEUTRAL"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "ALCISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:CONTRA|dirH1:SIN_DATO|trendM15:LATERAL|trendM5:CONTRA|dirM15:LATERAL|dirM5:LATERAL|dirMicro:SIN_DATO|trigger:FAVOR",
+      "comboShort": "TH1:✕ DH1:? T15:~ T5:✕ D15:~ D5:~ MIC:? TRG:✓",
+      "mfePips": 25,
+      "rawMfePips": 27.4,
+      "maePips": 6.1,
+      "netEndPips": 26.2,
+      "barsTracked": 25,
+      "barsToPeak": 25,
+      "endReason": "HIT_25P",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261216-123459-000091",
+      "timestamp": 1797438900044,
+      "timestampIso": "2026-12-16T16:35:00.044Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.06734,
+      "entryBarTime": 1797438600,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 10.8,
+      "rawMfePips": 10.8,
+      "maePips": 6.6,
+      "netEndPips": 5.2,
+      "barsTracked": 48,
+      "barsToPeak": 29,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261216-123001-000089",
+      "timestamp": 1797438601432,
+      "timestampIso": "2026-12-16T16:30:01.432Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.06737,
+      "entryBarTime": 1797438300,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 11.1,
+      "rawMfePips": 11.1,
+      "maePips": 6.3,
+      "netEndPips": 7.9,
+      "barsTracked": 48,
+      "barsToPeak": 30,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261216-122459-000088",
+      "timestamp": 1797438299951,
+      "timestampIso": "2026-12-16T16:24:59.951Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.06746,
+      "entryBarTime": 1797438000,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 12,
+      "rawMfePips": 12,
+      "maePips": 5.4,
+      "netEndPips": 8,
+      "barsTracked": 48,
+      "barsToPeak": 31,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261216-121959-000087",
+      "timestamp": 1797438000044,
+      "timestampIso": "2026-12-16T16:20:00.044Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01",
+        "N-03"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.06811,
+      "entryBarTime": 1797437700,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 18.5,
+      "rawMfePips": 18.5,
+      "maePips": 1.2,
+      "netEndPips": 14,
+      "barsTracked": 48,
+      "barsToPeak": 32,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261216-120500-000083",
+      "timestamp": 1797437100240,
+      "timestampIso": "2026-12-16T16:05:00.240Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.06848,
+      "entryBarTime": 1797436800,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 22.2,
+      "rawMfePips": 22.2,
+      "maePips": 6.9,
+      "netEndPips": 19.1,
+      "barsTracked": 48,
+      "barsToPeak": 35,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261216-115959-000080",
+      "timestamp": 1797436800006,
+      "timestampIso": "2026-12-16T16:00:00.006Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.06832,
+      "entryBarTime": 1797436500,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 20.6,
+      "rawMfePips": 20.6,
+      "maePips": 8.5,
+      "netEndPips": 18.5,
+      "barsTracked": 48,
+      "barsToPeak": 36,
+      "endReason": "TIMEOUT_48V",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261216-115459-000079",
+      "timestamp": 1797436500039,
+      "timestampIso": "2026-12-16T15:55:00.039Z",
+      "action": "SELL",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.06902,
+      "entryBarTime": 1797436200,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 25,
+      "rawMfePips": 25.2,
+      "maePips": 1.5,
+      "netEndPips": 24.2,
+      "barsTracked": 25,
+      "barsToPeak": 25,
+      "endReason": "HIT_25P",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261216-111959-000070",
+      "timestamp": 1797434400043,
+      "timestampIso": "2026-12-16T15:20:00.043Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.06928,
+      "entryBarTime": 1797434100,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 25,
+      "rawMfePips": 26.3,
+      "maePips": 3.9,
+      "netEndPips": 26.1,
+      "barsTracked": 31,
+      "barsToPeak": 31,
+      "endReason": "HIT_25P",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261216-111500-000068",
+      "timestamp": 1797434100354,
+      "timestampIso": "2026-12-16T15:15:00.354Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.06941,
+      "entryBarTime": 1797433800,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 25,
+      "rawMfePips": 27.6,
+      "maePips": 2.6,
+      "netEndPips": 27.4,
+      "barsTracked": 32,
+      "barsToPeak": 32,
+      "endReason": "HIT_25P",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261216-100959-000050",
+      "timestamp": 1797430200043,
+      "timestampIso": "2026-12-16T14:10:00.043Z",
+      "action": "SELL",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.07025,
+      "entryBarTime": 1797429900,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 5.6,
+      "rawMfePips": 5.6,
+      "maePips": 8.6,
+      "netEndPips": -7.3,
+      "barsTracked": 4,
+      "barsToPeak": 2,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261216-100500-000049",
+      "timestamp": 1797429900276,
+      "timestampIso": "2026-12-16T14:05:00.276Z",
+      "action": "SELL",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.07004,
+      "entryBarTime": 1797429600,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 3.5,
+      "rawMfePips": 3.5,
+      "maePips": 10.7,
+      "netEndPips": -9.4,
+      "barsTracked": 5,
+      "barsToPeak": 3,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261216-082959-000021",
+      "timestamp": 1797424199990,
+      "timestampIso": "2026-12-16T12:29:59.990Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "TOTAL",
+      "verdictLabel": "APROBACIÓN TOTAL MT5 (K1 + K2 + C7)",
+      "entryPrice": 1.06981,
+      "entryBarTime": 1797423900,
+      "pillars": {
+        "trendH1": {
+          "stance": "LATERAL",
+          "raw": "LATERAL"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "trendM5": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM15": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA"
+        },
+        "dirM5": {
+          "stance": "FAVOR",
+          "raw": "BEAR"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "FAVOR",
+          "raw": "BAJISTA (OK)"
+        }
+      },
+      "comboSignature": "trendH1:LATERAL|dirH1:SIN_DATO|trendM15:FAVOR|trendM5:FAVOR|dirM15:FAVOR|dirM5:FAVOR|dirMicro:SIN_DATO|trigger:FAVOR",
+      "comboShort": "TH1:~ DH1:? T15:✓ T5:✓ D15:✓ D5:✓ MIC:? TRG:✓",
+      "mfePips": 0.7,
+      "rawMfePips": 0.7,
+      "maePips": 10,
+      "netEndPips": -9.7,
+      "barsTracked": 3,
+      "barsToPeak": 1,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261216-082001-000019",
+      "timestamp": 1797423601241,
+      "timestampIso": "2026-12-16T12:20:01.241Z",
+      "action": "SELL",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.06951,
+      "entryBarTime": 1797423300,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 1.4,
+      "rawMfePips": 1.4,
+      "maePips": 10.1,
+      "netEndPips": -8.8,
+      "barsTracked": 4,
+      "barsToPeak": 1,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261215-140501-000047",
+      "timestamp": 1797357901359,
+      "timestampIso": "2026-12-15T18:05:01.359Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07737,
+      "entryBarTime": 1797357600,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 5,
+      "rawMfePips": 5,
+      "maePips": 6.1,
+      "netEndPips": -6.1,
+      "barsTracked": 10,
+      "barsToPeak": 4,
+      "endReason": "REVERSED",
+      "outcome": "PRODUCTIVA"
+    },
+    {
+      "tickKey": "TICK-20261215-140000-000044",
+      "timestamp": 1797357600489,
+      "timestampIso": "2026-12-15T18:00:00.489Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07762,
+      "entryBarTime": 1797357300,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 2.5,
+      "rawMfePips": 2.5,
+      "maePips": 10.3,
+      "netEndPips": -9.3,
+      "barsTracked": 14,
+      "barsToPeak": 5,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261215-135500-000043",
+      "timestamp": 1797357300564,
+      "timestampIso": "2026-12-15T17:55:00.564Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01",
+        "N-03"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07754,
+      "entryBarTime": 1797357000,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 3.3,
+      "rawMfePips": 3.3,
+      "maePips": 11.7,
+      "netEndPips": -11.2,
+      "barsTracked": 45,
+      "barsToPeak": 6,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261215-134500-000040",
+      "timestamp": 1797356700482,
+      "timestampIso": "2026-12-15T17:45:00.482Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07684,
+      "entryBarTime": 1797356400,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 10.3,
+      "rawMfePips": 10.3,
+      "maePips": 1.9,
+      "netEndPips": -0.8,
+      "barsTracked": 14,
+      "barsToPeak": 8,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261215-134000-000039",
+      "timestamp": 1797356400470,
+      "timestampIso": "2026-12-15T17:40:00.470Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07684,
+      "entryBarTime": 1797356100,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 10.3,
+      "rawMfePips": 10.3,
+      "maePips": 1.9,
+      "netEndPips": -0.8,
+      "barsTracked": 15,
+      "barsToPeak": 9,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261215-131502-000032",
+      "timestamp": 1797354902544,
+      "timestampIso": "2026-12-15T17:15:02.544Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07665,
+      "entryBarTime": 1797354600,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 12.2,
+      "rawMfePips": 12.2,
+      "maePips": 2.4,
+      "netEndPips": 1.1,
+      "barsTracked": 20,
+      "barsToPeak": 14,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261215-131000-000031",
+      "timestamp": 1797354600455,
+      "timestampIso": "2026-12-15T17:10:00.455Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07658,
+      "entryBarTime": 1797354300,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 12.9,
+      "rawMfePips": 12.9,
+      "maePips": 1.7,
+      "netEndPips": 1.8,
+      "barsTracked": 21,
+      "barsToPeak": 15,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261215-130500-000030",
+      "timestamp": 1797354300547,
+      "timestampIso": "2026-12-15T17:05:00.547Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07637,
+      "entryBarTime": 1797354000,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 15,
+      "rawMfePips": 15,
+      "maePips": 0.6,
+      "netEndPips": 3.9,
+      "barsTracked": 22,
+      "barsToPeak": 16,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261215-130000-000027",
+      "timestamp": 1797354000560,
+      "timestampIso": "2026-12-15T17:00:00.560Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07607,
+      "entryBarTime": 1797353700,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 18,
+      "rawMfePips": 18,
+      "maePips": 0.1,
+      "netEndPips": 6.9,
+      "barsTracked": 23,
+      "barsToPeak": 17,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261215-125500-000026",
+      "timestamp": 1797353700482,
+      "timestampIso": "2026-12-15T16:55:00.482Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "RECHAZADA",
+      "decisionLayer": "K2",
+      "verdictLabel": "RECHAZADA (K2: REJECTED_GEOMETRY)",
+      "entryPrice": 1.07612,
+      "entryBarTime": 1797353400,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 17.5,
+      "rawMfePips": 17.5,
+      "maePips": 1.5,
+      "netEndPips": 6.4,
+      "barsTracked": 24,
+      "barsToPeak": 18,
+      "endReason": "REVERSED",
+      "outcome": "BUENA"
+    },
+    {
+      "tickKey": "TICK-20261215-122000-000017",
+      "timestamp": 1797351600699,
+      "timestampIso": "2026-12-15T16:20:00.699Z",
+      "action": "BUY",
+      "neurons": [
+        "N-03"
+      ],
+      "primaryNeuron": "N-03",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.07527,
+      "entryBarTime": 1797351300,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 25,
+      "rawMfePips": 25.2,
+      "maePips": 3.8,
+      "netEndPips": 24.2,
+      "barsTracked": 24,
+      "barsToPeak": 24,
+      "endReason": "HIT_25P",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261215-115501-000009",
+      "timestamp": 1797350101848,
+      "timestampIso": "2026-12-15T15:55:01.848Z",
+      "action": "BUY",
+      "neurons": [
+        "N-01",
+        "N-03"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.07485,
+      "entryBarTime": 1797349800,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 25,
+      "rawMfePips": 27.2,
+      "maePips": 2.6,
+      "netEndPips": 26.9,
+      "barsTracked": 24,
+      "barsToPeak": 24,
+      "endReason": "HIT_25P",
+      "outcome": "EXITO_25P"
+    },
+    {
+      "tickKey": "TICK-20261214-093501-000025",
+      "timestamp": 1797255301480,
+      "timestampIso": "2026-12-14T13:35:01.480Z",
+      "action": "SELL",
+      "neurons": [
+        "N-01"
+      ],
+      "primaryNeuron": "N-01",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.07521,
+      "entryBarTime": 1797255000,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 1.9,
+      "rawMfePips": 1.9,
+      "maePips": 11,
+      "netEndPips": -9.7,
+      "barsTracked": 4,
+      "barsToPeak": 1,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    },
+    {
+      "tickKey": "TICK-20261214-030500-000047",
+      "timestamp": 1797231900692,
+      "timestampIso": "2026-12-14T07:05:00.692Z",
+      "action": "BUY",
+      "neurons": [
+        "N-02"
+      ],
+      "primaryNeuron": "N-02",
+      "finalStatus": "APROBADA",
+      "decisionLayer": "K1",
+      "verdictLabel": "APROBADA POR NEURONA (ENTRY_FOUND)",
+      "entryPrice": 1.07869,
+      "entryBarTime": 1797231600,
+      "pillars": {
+        "trendH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirH1": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trendM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM15": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirM5": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "dirMicro": {
+          "stance": "SIN_DATO",
+          "raw": "N/A"
+        },
+        "trigger": {
+          "stance": "SIN_DATO",
+          "raw": "N/A (sin conf)"
+        }
+      },
+      "comboSignature": "trendH1:SIN_DATO|dirH1:SIN_DATO|trendM15:SIN_DATO|trendM5:SIN_DATO|dirM15:SIN_DATO|dirM5:SIN_DATO|dirMicro:SIN_DATO|trigger:SIN_DATO",
+      "comboShort": "TH1:? DH1:? T15:? T5:? D15:? D5:? MIC:? TRG:?",
+      "mfePips": 0.8,
+      "rawMfePips": 0.8,
+      "maePips": 10.4,
+      "netEndPips": -7.4,
+      "barsTracked": 5,
+      "barsToPeak": 1,
+      "endReason": "REVERSED",
+      "outcome": "PERDEDORA"
+    }
+  ]
+}
