@@ -1,0 +1,2218 @@
+{
+  "currentThresholds": {
+    "signalConfidenceThreshold": 0.72,
+    "qualityScoreMin": 22,
+    "conflictPenaltyMultiplier": 0.85,
+    "mtfContraryPenalty": 0.85,
+    "maxVolatilityZ": 3
+  },
+  "wasAdapted": false,
+  "cycleId": "ADAP-CYCLE-1796639429950",
+  "lastUpdated": 1796639429959,
+  "history": [
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.15,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1792880140872
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.618,
+        "dataPoints": 220
+      },
+      "capturedAt": 1792887295879
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.15,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1792894861547
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.011,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1792992892995
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.211,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793010244869
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.033,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.618,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793014224658
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.183,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.488,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793021380983
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.161,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793046458920
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.161,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793050278139
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.217,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.618,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793067116961
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.006,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793089994190
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.161,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.52,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793097149211
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 16
+      },
+      "confidence": 0.161,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.52,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793104350107
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.161,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793111087202
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.161,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793117505545
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.3,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.488,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793124660559
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.161,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793225879797
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.211,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.618,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793237926034
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.161,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793263188582
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.133,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793266938399
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.039,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793657347810
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.039,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793663976322
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.039,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793671242141
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.039,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793678753905
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.089,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793851578949
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.006,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1793889534221
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.022,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794055569382
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.022,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794065470251
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.022,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794066970768
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.022,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794073961351
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.328,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794221827359
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.328,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794228982355
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 16
+      },
+      "confidence": 0.328,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794236182357
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.139,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794419320781
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794621867729
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794627666866
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794628835231
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794629502031
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794636657032
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794639052561
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794656594800
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794666206891
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794668964857
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794676119796
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794678946788
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794703525172
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794709109632
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794716264576
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 16
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794723464579
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 15
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794730664603
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794750754739
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1794757909808
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795058581556
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795065736563
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 16
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795072936641
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 15
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795080136655
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 15
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795087336674
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795118013836
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795125168816
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 16
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795132368832
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795165184519
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795172339521
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 16
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795179539539
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 15
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795186739605
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795206730166
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.072,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795213885203
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795555909443
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795563064428
+    },
+    {
+      "trigger": "REGIME_CHANGE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "signalConfidenceThreshold": 0.67,
+        "qualityScoreMin": 19,
+        "conflictPenaltyMultiplier": 0.9
+      },
+      "confidence": 0.506,
+      "applied": true,
+      "appliedCount": 3,
+      "detail": "Régimen cambió de NORMAL_VOL → LOW_VOL (conf: 0.51)",
+      "regimeInfo": {
+        "current": "LOW_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": true
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795597945066
+    },
+    {
+      "trigger": "REGIME_CHANGE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "signalConfidenceThreshold": 0.67,
+        "qualityScoreMin": 19,
+        "conflictPenaltyMultiplier": 0.9
+      },
+      "confidence": 0.506,
+      "applied": true,
+      "appliedCount": 3,
+      "detail": "Régimen cambió de NORMAL_VOL → LOW_VOL (conf: 0.51)",
+      "regimeInfo": {
+        "current": "LOW_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": true
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795605100085
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795888095580
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795895250350
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795959547525
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795982104917
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795989259929
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 16
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1795996459980
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 15
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796003659982
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796048395173
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796055550208
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 16
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796062750242
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796125901255
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.1,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796133231788
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.033,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796138810416
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.028,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796349572400
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796376550451
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796389349704
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0.128,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796396662154
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796397874528
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796418515156
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796425670125
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796442959120
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796445136965
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796447451220
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796450896381
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796453171998
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 18
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796460330792
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 16
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796467526001
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796485334775
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796508330675
+    },
+    {
+      "trigger": "LOW_APPROVAL_RATE",
+      "market": "EURUSD",
+      "recommendedChanges": {
+        "qualityScoreMin": 20
+      },
+      "confidence": 0,
+      "applied": true,
+      "appliedCount": 1,
+      "detail": "Approval rate bajo: 0.0% — reduciendo qualityScoreMin",
+      "regimeInfo": {
+        "current": "NORMAL_VOL",
+        "historical": "NORMAL_VOL",
+        "changed": false
+      },
+      "metrics": {
+        "approvalRate": 0,
+        "confidenceAvg": 0.65,
+        "dataPoints": 220
+      },
+      "capturedAt": 1796560938342
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": null,
+  "globalEnabled": true,
+  "markets": {
+    "XAUUSD": { "marketEnabled": true, "styleOverride": null, "lotMultiplier": 1.0, "reason": "DEFAULT" },
+    "EURUSD": { "marketEnabled": true, "styleOverride": null, "lotMultiplier": 1.0, "reason": "DEFAULT" },
+    "BTCUSD": { "marketEnabled": true, "styleOverride": null, "lotMultiplier": 1.0, "reason": "DEFAULT" },
+    "GBPUSD": { "marketEnabled": true, "styleOverride": null, "lotMultiplier": 1.0, "reason": "DEFAULT" },
+    "SP500":  { "marketEnabled": true, "styleOverride": null, "lotMultiplier": 1.0, "reason": "DEFAULT" }
+  }
+}

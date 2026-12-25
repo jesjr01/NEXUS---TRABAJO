@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": null,
+  "baseCorrelations": {
+    "EURUSD_GBPUSD": 0.85,
+    "GBPUSD_EURUSD": 0.85,
+    "BTCUSD_SP500": 0.60,
+    "SP500_BTCUSD": 0.60,
+    "XAUUSD_SP500": -0.40,
+    "SP500_XAUUSD": -0.40,
+    "XAUUSD_EURUSD": 0.30,
+    "EURUSD_XAUUSD": 0.30,
+    "XAUUSD_GBPUSD": 0.25,
+    "GBPUSD_XAUUSD": 0.25,
+    "BTCUSD_EURUSD": 0.15,
+    "EURUSD_BTCUSD": 0.15
+  },
+  "dynamicCorrelations": {}
+}

@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": null,
+  "markets": {
+    "XAUUSD": { "MAYOR": {}, "MENOR": {}, "OPERACION": {} },
+    "EURUSD": { "MAYOR": {}, "MENOR": {}, "OPERACION": {} },
+    "BTCUSD": { "MAYOR": {}, "MENOR": {}, "OPERACION": {} },
+    "GBPUSD": { "MAYOR": {}, "MENOR": {}, "OPERACION": {} },
+    "SP500":  { "MAYOR": {}, "MENOR": {}, "OPERACION": {} }
+  }
+}

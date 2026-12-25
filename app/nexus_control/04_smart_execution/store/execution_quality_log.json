@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "executions": [],
+  "maxEntries": 5000,
+  "summary": {
+    "totalExecutions": 0,
+    "blockedBySpread": 0,
+    "blockedBySlippage": 0,
+    "avgSpreadRatio": 0
+  }
+}
