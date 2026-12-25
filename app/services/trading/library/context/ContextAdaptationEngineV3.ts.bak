@@ -1,0 +1,459 @@
+export interface ContextAdaptationOutputV3 {
+  returns: number;
+  returns_final: number;
+  price_normalized: number;
+  volatility_z: number;
+  volatility_regime: 'HIGH_VOL' | 'NORMAL_VOL' | 'LOW_VOL';
+  timeframe_factor: number;
+  time_scale: number;
+  noise_factor: number;
+  noise_ratio: number;
+  data_quality: number;
+  market_regime: 'TRENDING' | 'MEAN_REVERTING' | 'RANDOM';
+  smoothed_price: number;
+  execution_adjusted_return: number;
+  adjusted_params: {
+    rsi_period: number;
+    ema_period: number;
+    kalman_Q: number;
+    kalman_R: number;
+  };
+  confidence_normalized: number;
+  atr_absolute: number;
+  atr_ratio: number;
+}
+
+export interface CAEExecutionOptions {
+  spread?: number;
+  slippage_k?: number;
+  current_confidence?: number;
+  confidence_history?: number[];
+  activeStyle?: string;
+  symbol?: string; // [M3] Identificador del símbolo para histéresis de régimen
+}
+
+export class ContextAdaptationEngineV3 {
+  
+  private static lastLoggedStyle: string = ''; // [STYLE AWARENESS] Para observabilidad sin spam
+  private static regimeHistory: Map<string, string[]> = new Map(); // [M3] Histéresis de régimen por símbolo:TF
+  private static readonly HURST_WINDOW = 150; // [M2] Ventana dedicada Hurst R/S (150 velas)
+  private static readonly HURST_CONFIRM = 3;  // [M3] Ciclos consecutivos para confirmar cambio de régimen
+
+  // --- HELPER METHODS (DETERMINISTIC & STATELESS) ---
+  
+  private static mean(arr: number[]): number {
+    if (!arr.length) return 0;
+    return arr.reduce((a, b) => a + b, 0) / arr.length;
+  }
+
+  private static std(arr: number[], mu?: number): number {
+    if (arr.length < 2) return 0;
+    const m = mu ?? this.mean(arr);
+    const varSum = arr.reduce((acc, val) => acc + Math.pow(val - m, 2), 0);
+    return Math.sqrt(varSum / arr.length);
+  }
+
+  private static median(arr: number[]): number {
+    if (!arr.length) return 0;
+    const sorted = [...arr].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    if (sorted.length % 2 === 0) {
+      return (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+    return sorted[mid];
+  }
+
+  private static mad(arr: number[], med?: number): number {
+    if (!arr.length) return 0;
+    const m = med ?? this.median(arr);
+    const absDeviations = arr.map(x => Math.abs(x - m));
+    return this.median(absDeviations);
+  }
+
+  private static clamp(value: number, min: number, max: number): number {
+    return Math.max(min, Math.min(max, value));
+  }
+
+  private static sigmoid(x: number): number {
+    return 1 / (1 + Math.exp(-x));
+  }
+
+  private static calculateHurst(data: number[]): number {
+    const N = data.length;
+    if (N < 2) return 0.5;
+    
+    const mean = this.mean(data);
+    let cumulativeDev: number[] = [];
+    let sum = 0;
+    
+    for (let i = 0; i < N; i++) {
+      sum += data[i] - mean;
+      cumulativeDev.push(sum);
+    }
+    
+    const R = Math.max(...cumulativeDev) - Math.min(...cumulativeDev);
+    const std = this.std(data, mean);
+    
+    if (R === 0 || std === 0) return 0.5;
+    
+    const rescaledRange = R / std;
+    if (rescaledRange <= 0) return 0.5;
+    
+    const H = Math.log(rescaledRange) / Math.log(N);
+    return this.clamp(H, 0, 1);
+  }
+
+  private static getTimeframeFactor(timeframe: string): number {
+    const tf = timeframe.toUpperCase();
+    switch (tf) {
+      case 'M1': return 1;
+      case 'M5': return 5;
+      case 'M15': return 15;
+      case 'M30': return 30;
+      case 'H1': return 60;
+      case 'H4': return 240;
+      case 'D1': return 1440;
+      default: return 60; // Default H1
+    }
+  }
+
+  // --- BLOQUE 11: CORRELATION CONTROL LAYER (CRÍTICO) ---
+  // Expuesto como método estático para que el Ensemble Engine pueda usarlo
+  public static adjustWeightsByCorrelation(weights: number[], signalsMatrix: number[][]): number[] {
+    const N = weights.length;
+    if (N === 0 || signalsMatrix.length !== N) return weights;
+
+    const adjustedWeights = [...weights];
+
+    for (let i = 0; i < N; i++) {
+      for (let j = i + 1; j < N; j++) {
+        const sigI = signalsMatrix[i];
+        const sigJ = signalsMatrix[j];
+        
+        if (sigI.length < 2 || sigJ.length < 2) continue;
+
+        const muI = this.mean(sigI);
+        const muJ = this.mean(sigJ);
+        const stdI = this.std(sigI, muI);
+        const stdJ = this.std(sigJ, muJ);
+
+        if (stdI === 0 || stdJ === 0) continue;
+
+        let cov = 0;
+        const len = Math.min(sigI.length, sigJ.length);
+        for (let k = 0; k < len; k++) {
+          cov += (sigI[k] - muI) * (sigJ[k] - muJ);
+        }
+        cov /= len;
+
+        const corr = cov / (stdI * stdJ);
+
+        if (Math.abs(corr) > 0.8) {
+          // Penalizar ambos pesos por redundancia
+          adjustedWeights[i] = adjustedWeights[i] * (1 - Math.abs(corr));
+          adjustedWeights[j] = adjustedWeights[j] * (1 - Math.abs(corr));
+        }
+      }
+    }
+
+    return adjustedWeights;
+  }
+
+  // --- MAIN PROCESS ENGINE ---
+
+  public static process(data: any[], timeframe: string, options?: CAEExecutionOptions): ContextAdaptationOutputV3 | null {
+    const N = data.length;
+    const windowSize = 50; 
+    
+    if (N < windowSize + 1) {
+      return null; 
+    }
+
+    // ------------------------------------------------------------
+    // BLOQUE 0: VALIDACIÓN Y CALIDAD DE DATOS (DATA QUALITY LAYER)
+    // ------------------------------------------------------------
+    let badDataCount = 0;
+    const cleanData: any[] = [];
+    let lastValidClose = data[0]?.close || 0;
+
+    for (let i = N - windowSize - 1; i < N; i++) {
+      const d = data[i];
+      let c = d?.close;
+
+      // TOLERANCIA CERO ABSOLUTA: Aborto si cualquier eje del OHLCV está roto.
+      if (
+        c === null || c === undefined || isNaN(c) ||
+        d?.open === null || d?.open === undefined || isNaN(d?.open) ||
+        d?.high === null || d?.high === undefined || isNaN(d?.high) ||
+        d?.low === null || d?.low === undefined || isNaN(d?.low) ||
+        d?.volume === null || d?.volume === undefined || isNaN(d?.volume)
+      ) {
+        console.error(`[CAPA 1: ABORTO ESTRICTO OHLCV] Vela índice ${i} con estructura rota entregada por MT5. Ciclo descartado por Tolerancia Cero ABSOLUTA.`);
+        return null;
+      } else {
+        // Detectar outlier extremo (gap irreal > 10% en una vela, winsorization previa)
+        // El mercado es como es. Ya no parchearemos a la fuerza los outliers extremos, pero los marcamos en calidad.
+        if (lastValidClose > 0 && Math.abs((c - lastValidClose) / lastValidClose) > 0.1) {
+          badDataCount++;
+          // NO inyectamos precio falso. c se mantiene tal cual llegó del broker.
+        }
+        lastValidClose = c;
+      }
+
+      cleanData.push({ ...d, close: c, high: d.high, low: d.low });
+    }
+
+    const Data_Q = this.clamp(1 - (badDataCount / windowSize), 0, 1);
+
+    // Extraer datos limpios
+    const windowCloses = cleanData.slice(1).map(d => d.close);
+    const P_t = windowCloses[windowCloses.length - 1];
+    const P_t_1 = windowCloses[windowCloses.length - 2];
+
+    // ------------------------------------------------------------
+    // BLOQUE 1: NORMALIZACIÓN BASE (RETORNOS)
+    // ------------------------------------------------------------
+    const windowReturns: number[] = [];
+    for (let i = 1; i < cleanData.length; i++) {
+      windowReturns.push(Math.log(cleanData[i].close / cleanData[i - 1].close));
+    }
+
+    const r_t = windowReturns[windowReturns.length - 1];
+    const mu_r = this.mean(windowReturns);
+    const sigma_r = Math.max(this.std(windowReturns, mu_r), 1e-8);
+    let Z_r = (r_t - mu_r) / sigma_r;
+
+    // ------------------------------------------------------------
+    // BLOQUE 14: OUTLIERS (WINDSORIZATION)
+    // ------------------------------------------------------------
+    if (Math.abs(Z_r) > 3) {
+      Z_r = Math.sign(Z_r) * 3;
+    }
+
+    // ------------------------------------------------------------
+    // BLOQUE 2: NORMALIZACIÓN ROBUSTA (MAD)
+    // ------------------------------------------------------------
+    const med_r = this.median(windowReturns);
+    const mad_r = Math.max(this.mad(windowReturns, med_r), 1e-8);
+    const Z_robust = (r_t - med_r) / mad_r;
+
+    let Z_final = Z_r;
+    if (Math.abs(Z_r) > 3) {
+      Z_final = Z_robust;
+    }
+
+    // ------------------------------------------------------------
+    // BLOQUE 3: NORMALIZACIÓN DE ESCALA
+    // ------------------------------------------------------------
+    const mu_P = this.mean(windowCloses);
+    const sigma_P = Math.max(this.std(windowCloses, mu_P), 1e-8);
+    const P_norm = (P_t - mu_P) / sigma_P;
+
+    // ------------------------------------------------------------
+    // BLOQUE 4: TEMPORALIDAD, ESCALADO Y CONCIENCIA DE ESTILO
+    // ------------------------------------------------------------
+    const TF_factor = this.getTimeframeFactor(timeframe);
+    const Time_scale = Math.sqrt(TF_factor);
+    let Noise_factor = 1 / Time_scale;
+
+    // [STYLE AWARENESS] Ajuste de sensibilidad paramétrica
+    const style = options?.activeStyle || 'SCALPING';
+    // [M6] Advertencia explícita cuando activeStyle no viene en options (fallback silencioso peligroso)
+    if (!options?.activeStyle) {
+      console.warn(`[C1: ADVERTENCIA] activeStyle no recibido en options — usando SCALPING por defecto. Símbolo: ${options?.symbol ?? 'UNKNOWN'}`);
+    }
+    if (style === 'SCALPING') {
+      Noise_factor = Math.max(0.65, Noise_factor * 0.5);
+    } else if (style === 'SWING' || style === 'POSITION') {
+      Noise_factor = Math.min(5.0, Noise_factor * 2.0);
+    }
+
+    // [OBSERVABILIDAD] Loguear solo cuando cambia el estilo para evitar spam
+    if (ContextAdaptationEngineV3.lastLoggedStyle !== style) {
+      ContextAdaptationEngineV3.lastLoggedStyle = style;
+      if (style === 'SCALPING') {
+        console.log(`[C1: CAE] 🧠 Estilo SCALPING: Sensibilizando detección de ruido (Suelo: 0.65)`);
+      } else if (style === 'SWING' || style === 'POSITION') {
+        console.log(`[C1: CAE] 🛡️ Estilo ${style}: Suavizando ruido (Techo: 5.0)`);
+      } else {
+        console.log(`[C1: CAE] ⚖️ Estilo INTRADAY: Ruido estándar activo`);
+      }
+    }
+
+    // ------------------------------------------------------------
+    // BLOQUE 5: AJUSTE DINÁMICO DE PARÁMETROS
+    // ------------------------------------------------------------
+    const rsi_period = Math.round(this.clamp(14 * Time_scale, 7, 50));
+    const ema_period = Math.round(this.clamp(20 * Time_scale, 5, 200));
+    const kalman_Q = 0.0001 * Noise_factor;
+    const kalman_R = 0.01 / Noise_factor;
+
+    // ------------------------------------------------------------
+    // BLOQUE 6: VOLATILIDAD NORMALIZADA
+    // ------------------------------------------------------------
+    const TR_array: number[] = [];
+    for (let i = 1; i < cleanData.length; i++) {
+      const H = cleanData[i].high;
+      const L = cleanData[i].low;
+      const C_prev = cleanData[i - 1].close;
+      const TR = Math.max(H - L, Math.abs(H - C_prev), Math.abs(L - C_prev));
+      TR_array.push(TR);
+    }
+    
+    const ATR_t = this.mean(TR_array.slice(-14));
+    const Vol_norm = ATR_t / P_t;
+
+    const Vol_norm_history: number[] = [];
+    for (let i = 15; i < cleanData.length; i++) {
+      const past_TR = TR_array.slice(i - 14, i);
+      const past_ATR = this.mean(past_TR);
+      Vol_norm_history.push(past_ATR / cleanData[i].close);
+    }
+    
+    const mu_vol = this.mean(Vol_norm_history);
+    const sigma_vol = Math.max(this.std(Vol_norm_history, mu_vol), 1e-8);
+    const Z_vol = (Vol_norm - mu_vol) / sigma_vol;
+
+    // ------------------------------------------------------------
+    // BLOQUE 7: RÉGIMEN DE VOLATILIDAD
+    // ------------------------------------------------------------
+    let VOL_REGIME: 'HIGH_VOL' | 'NORMAL_VOL' | 'LOW_VOL' = 'NORMAL_VOL';
+    if (Z_vol > 1) {
+      VOL_REGIME = 'HIGH_VOL';
+    } else if (Z_vol < -1) {
+      VOL_REGIME = 'LOW_VOL';
+    }
+
+    // ------------------------------------------------------------
+    // BLOQUE 8: RÉGIMEN DE MERCADO (HURST CON STYLE AWARENESS)
+    // ------------------------------------------------------------
+
+    // [M2] Ventana dedicada de 150 velas para Hurst R/S — reduce varianza estadística de ±0.15 a ±0.05
+    let hurstReturns: number[];
+    if (N >= ContextAdaptationEngineV3.HURST_WINDOW + 1) {
+      // Buffer suficiente — usar ventana completa de 150 velas
+      const hurstSlice = data.slice(N - ContextAdaptationEngineV3.HURST_WINDOW - 1, N);
+      hurstReturns = [];
+      for (let i = 1; i < hurstSlice.length; i++) {
+        const hc  = hurstSlice[i]?.close;
+        const hcp = hurstSlice[i - 1]?.close;
+        // TOLERANCIA CERO ABSOLUTA: Vela nula en ventana Hurst = aborto inmediato del ciclo.
+        if (hc === null || hc === undefined || isNaN(hc) || hcp === null || hcp === undefined || isNaN(hcp) || hcp <= 0) {
+          console.error(`[CAPA 1: ABORTO ESTRICTO HURST] Vela índice ${i} con close nulo o inválido en ventana histórica Hurst. Ciclo descartado por Tolerancia Cero ABSOLUTA.`);
+          return null;
+        }
+        hurstReturns.push(Math.log(hc / hcp));
+      }
+    } else {
+      // Buffer insuficiente (arranque del sistema) — fallback conservador
+      hurstReturns = windowReturns;
+      console.warn(`[C1: HURST] Buffer insuficiente (${N}/${ContextAdaptationEngineV3.HURST_WINDOW + 1} velas). Hurst calculado con baja confianza estadística.`);
+    }
+
+    const H = this.calculateHurst(hurstReturns);
+    let HURST_REGIME: 'TRENDING' | 'MEAN_REVERTING' | 'RANDOM' = 'RANDOM';
+
+    let trendThreshold = 0.55;
+    let revertThreshold = 0.45;
+
+    if (style === 'SCALPING') {
+      trendThreshold = 0.53; // Más sensible a micro-tendencias
+      revertThreshold = 0.47;
+    } else if (style === 'SWING' || style === 'POSITION') {
+      trendThreshold = 0.58; // Exige mayor persistencia macro
+      revertThreshold = 0.42;
+    }
+
+    if (H > trendThreshold) {
+      HURST_REGIME = 'TRENDING';
+    } else if (H < revertThreshold) {
+      HURST_REGIME = 'MEAN_REVERTING';
+    }
+
+    // [M3] HISTÉRESIS: Confirmar cambio de régimen durante N ciclos consecutivos antes de declararlo
+    // Clave: símbolo:timeframe para aislar historial por mercado y marco temporal
+    const regimeKey = `${options?.symbol ?? '__global__'}:${timeframe}`;
+    const rHistory = ContextAdaptationEngineV3.regimeHistory.get(regimeKey) ?? [];
+    rHistory.push(HURST_REGIME);
+    if (rHistory.length > ContextAdaptationEngineV3.HURST_CONFIRM) {
+      rHistory.shift(); // Mantener solo los últimos N registros
+    }
+    ContextAdaptationEngineV3.regimeHistory.set(regimeKey, rHistory);
+
+    if (rHistory.length === ContextAdaptationEngineV3.HURST_CONFIRM) {
+      // Historial completo — verificar consenso de N ciclos consecutivos
+      const allSame = rHistory.every(r => r === rHistory[0]);
+      if (allSame) {
+        // Consenso total — régimen confirmado
+        HURST_REGIME = rHistory[0] as 'TRENDING' | 'MEAN_REVERTING' | 'RANDOM';
+      } else {
+        // Sin consenso — mantener régimen penúltimo (postura conservadora)
+        HURST_REGIME = rHistory[rHistory.length - 2] as 'TRENDING' | 'MEAN_REVERTING' | 'RANDOM';
+      }
+    } else {
+      // Primeros ciclos del arranque: historial insuficiente → régimen conservador
+      HURST_REGIME = 'RANDOM';
+    }
+
+    // ------------------------------------------------------------
+    // BLOQUE 10: CONTROL DE RUIDO
+    // ------------------------------------------------------------
+    const avg_ATR = this.mean(TR_array);
+    const Noise_ratio = ATR_t / Math.max(avg_ATR, 1e-8);
+
+    // ------------------------------------------------------------
+    // BLOQUE 9: FILTRO DE MICROESTRUCTURA (EMA DINÁMICA CORREGIDA)
+    // ------------------------------------------------------------
+    const base_period = 10;
+    const N_smooth = base_period * (1 + Noise_ratio);
+    const alpha = 2 / (N_smooth + 1);
+    const P_smooth = alpha * P_t + (1 - alpha) * P_t_1;
+
+    // ------------------------------------------------------------
+    // BLOQUE 12: EXECUTION REALITY LAYER
+    // ------------------------------------------------------------
+    const Spread = options?.spread ?? 0.0001; // Default 1 pip
+    const k_slip = options?.slippage_k ?? 0.1;
+    const Slippage = k_slip * ATR_t;
+    const Adjusted_Return = r_t - (Spread + Slippage);
+
+    // ------------------------------------------------------------
+    // BLOQUE 13: CONFIDENCE NORMALIZATION
+    // ------------------------------------------------------------
+    const Conf = options?.current_confidence ?? 50;
+    const conf_history = options?.confidence_history ?? [50];
+    const mu_conf = this.mean(conf_history);
+    const sigma_conf = Math.max(this.std(conf_history, mu_conf), 1e-8);
+    
+    const Conf_norm = (Conf - mu_conf) / sigma_conf;
+    const FinalConf = this.sigmoid(Conf_norm);
+
+    // ------------------------------------------------------------
+    // OUTPUT FINAL
+    // ------------------------------------------------------------
+    return {
+      returns: r_t,
+      returns_final: Z_final,
+      price_normalized: P_norm,
+      volatility_z: Z_vol,
+      volatility_regime: VOL_REGIME,
+      timeframe_factor: TF_factor,
+      time_scale: Time_scale,
+      noise_factor: Noise_factor,
+      noise_ratio: Noise_ratio,
+      data_quality: Data_Q,
+      market_regime: HURST_REGIME,
+      smoothed_price: P_smooth,
+      execution_adjusted_return: Adjusted_Return,
+      adjusted_params: {
+        rsi_period,
+        ema_period,
+        kalman_Q,
+        kalman_R
+      },
+      confidence_normalized: FinalConf,
+      atr_absolute: ATR_t,
+      atr_ratio: mu_vol > 0 ? (Vol_norm / mu_vol) : 0
+    };
+  }
+}
