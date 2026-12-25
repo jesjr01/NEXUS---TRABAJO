@@ -607,7 +607,12 @@ El desarrollo futuro debe respetar estas condiciones:
 
 ## 12. Propuesta de organización lógica
 
-La organización conceptual puede dividirse en especialistas internos de análisis, todos bajo un mismo narrador principal. Esta división no obliga a crear ahora nuevos servicios ni archivos; sirve para definir las responsabilidades que deberá cubrir la implementación.
+La arquitectura se divide en dos agentes independientes y secuenciales. **Primero se construye el Secretario Global de Evidencia; después, el Narrador Global Principal.** No deben convertirse en un único agente monolítico ni mezclar sus responsabilidades.
+
+- **Secretario Global de Evidencia:** recopila, consulta, relaciona, normaliza y verifica los datos existentes de Caja Negra. Prepara expedientes completos y trazables. No diagnostica rendimiento, no decide qué combinación es mejor ni recomienda cambios.
+- **Narrador Global Principal:** recibe los expedientes preparados, formula respuestas, contrasta eventos, encuentra problemas recurrentes, evalúa combinaciones y genera propuestas respaldadas. No recorre directamente cada repositorio o fuente externa ni implementa mejoras.
+
+Cada agente tendrá contrato, pruebas, persistencia y responsabilidad propios. El Secretario podrá evolucionar sus adaptadores sin alterar el razonamiento del Narrador; el Narrador podrá mejorar sus análisis sin modificar la captura y preparación de datos.
 
 | Área de análisis | Trabajo principal |
 |---|---|
@@ -624,6 +629,74 @@ La organización debe formar una cadena lógica: **unificación de evidencia →
 
 La integración debe mantener un índice o modelo común de referencias a eventos, snapshots, componentes, velas, decisiones y resultados. No reemplaza los registros originales ni crea una segunda fuente de verdad: relaciona los datos distribuidos y permite volver a la traza original. La integración inicial puede revisar el conjunto completo para conocer cobertura y relaciones; después, las respuestas deben ser dirigidas y reutilizar resultados existentes, no repetir todo el procesamiento en cada consulta.
 
+### 12.1 Ubicación y estructura del sistema
+
+El nuevo sistema se organizará de forma independiente dentro de:
+
+`app/services/trading/library/narradores_globales/CEREBRO_DE_NARRADORES/`
+
+La carpeta existente `narradores_globales/lateralidad/` permanece separada, intacta y con su responsabilidad especializada. El nuevo cerebro podrá consumir sus resultados, pero no absorberá ni reemplazará ese sistema.
+
+```text
+narradores_globales/
+├── lateralidad/                         # Sistema lateral existente e independiente
+├── contratos/                           # Contratos globales ya existentes
+└── CEREBRO_DE_NARRADORES/
+    ├── README.md                        # Arquitectura y mapa general
+    ├── secretario_global/               # Reunir y preparar evidencia
+    ├── narrador_global_principal/       # Analizar, responder y proponer
+    ├── contratos/                       # Contratos entre agentes
+    ├── conectores/
+    │   ├── caja_negra/                   # Fuentes internas existentes
+    │   └── externas/                     # Fuentes externas futuras y aisladas
+    ├── persistencia/                     # Expedientes e índices propios
+    └── pruebas/                          # Pruebas unitarias e integración
+```
+
+Esta estructura fija responsabilidades y ubicación; no afirma que la lógica de ejecución ya esté implementada. Los primeros archivos documentarán el alcance de cada carpeta. Los contratos concretos se cerrarán antes de escribir lógica de producción.
+
+### 12.2 Responsabilidad del Secretario Global de Evidencia
+
+El Secretario debe:
+
+1. Consultar las fuentes existentes de Caja Negra: trazas, snapshots, narradores, analizadores, estadísticas, eventos neuronales y resultados ex post.
+2. Relacionar registros por identidad de evento, `snapshotId`, `tickKey`, temporalidad, vela, neurona, decisión y resultado, respetando la identidad original.
+3. Conservar referencias a archivos y registros originales; no crear una segunda fuente de verdad.
+4. Detectar duplicados, huecos, datos ausentes, contradicciones, campos perdidos y diferencias entre datos vivos y replay.
+5. Preparar expedientes a demanda por evento, neurona, período, régimen, combinación o pregunta.
+6. Entregar datos estructurados, cronología, procedencia, tamaño de muestra, límites y referencias a la evidencia completa.
+7. Permitir profundizar en la fuente original cuando un resumen no sea suficiente.
+
+El Secretario no inventa campos ausentes, no convierte inferencias en hechos, no modifica trazas originales y no asume la evaluación analítica del Narrador Principal.
+
+### 12.3 Responsabilidad del Narrador Global Principal
+
+El Narrador debe recibir evidencia preparada y utilizarla para:
+
+1. Responder preguntas de ingeniería y comportamiento de NEXUS directamente.
+2. Explicar origen, detección, demora, evolución, duración, calidad y desenlace de eventos.
+3. Evaluar calidad por neurona y especialidad sin comparar fenómenos incompatibles.
+4. Descubrir problemas, localizarlos y cuantificar recurrencia e impacto.
+5. Encontrar combinaciones y secuencias útiles por tipo de evento y contexto, incluyendo contraejemplos.
+6. Comparar alternativas y proponer investigaciones o cambios candidatos con métricas esperadas y pruebas de validación.
+7. Declarar qué no puede concluirse por falta de datos o muestra.
+
+El Narrador no debe recorrer directamente todas las fuentes como mecanismo de ingestión, conectarse directamente a proveedores externos, modificar la evidencia ni implementar propuestas. Si necesita más datos, solicita al Secretario un expediente ampliado.
+
+### 12.4 Fuentes externas futuras e independientes
+
+La investigación de datos externos se mantendrá separada del núcleo de ambos agentes. En el futuro podrán incorporarse conectores independientes para calendario macroeconómico, noticias, datos de sesión u otras fuentes que justifique una pregunta concreta.
+
+Cada conector tendrá contrato, validación temporal, procedencia y pruebas propias. Entregará sus datos al Secretario mediante el contrato común de evidencia. El Secretario decidirá cómo incorporarlos al expediente y el Narrador los consumirá como contexto opcional, distinguiendo dato interno y externo, hora de publicación, hora del evento y disponibilidad real en el momento analizado.
+
+La ausencia de una fuente externa nunca debe bloquear el análisis interno. Añadir o modificar conectores no debe obligar a cambiar el núcleo analítico del Narrador ni los componentes operativos de NEXUS.
+
+### 12.5 Aislamiento y protección de NEXUS
+
+Ambos agentes son subsistemas observacionales de Caja Negra, no etapas del pipeline C0→C8. No pueden introducir dependencias, esperas o llamadas en la ruta operativa ni modificar snapshots, motores, clusters, orquestadores, neuronas, C6, riesgo o ejecución.
+
+La comunicación entre Secretario y Narrador se realizará mediante contratos explícitos y datos preparados. Cada agente tendrá pruebas propias y pruebas de integración. Una falla del Secretario, del Narrador o de una fuente externa no puede impedir que NEXUS opere ni alterar una decisión de trading.
+
 ## 13. Secuencia de desarrollo propuesta
 
 La construcción debe realizarse en orden y con validación de datos antes de modificar cualquier productor.
@@ -637,37 +710,46 @@ La construcción debe realizarse en orden y con validación de datos antes de mo
 
 **Resultado esperado:** contrato de entrada verificable y mapa de procedencia. Sin cambios a la lógica de los productores.
 
-### Fase 1 — Unificación y mapa de evidencia
+### Fase 1 — Construcción del Secretario Global de Evidencia
 
-- Relacionar las fuentes existentes mediante identidad de evento, snapshot, tick, vela, temporalidad, neurona, decisión y resultado.
-- Conservar las referencias a los registros originales y la procedencia de cada campo.
-- Identificar duplicados, huecos, campos que se pierden, diferencias entre vivo y replay y períodos sin seguimiento suficiente.
-- Reutilizar los análisis que ya producen TrendDirectionNarrator, TrendDirectionIntelligence, ForensicNarrator, K1OutcomeAnalyzer, NGeo05Narrator, NarradorLateralReader y PeriodPartitioner.
-- Construir el mapa inicial de cobertura sin volver a implementar sus cálculos.
+- Implementar primero los lectores y adaptadores de las fuentes internas existentes de Caja Negra.
+- Relacionar registros mediante identidad de evento, snapshot, tick, vela, temporalidad, neurona, decisión y resultado.
+- Conservar referencias a los registros originales y la procedencia de cada campo.
+- Identificar duplicados, huecos, campos perdidos, diferencias entre vivo y replay y períodos sin seguimiento suficiente.
+- Reutilizar los resultados de TrendDirectionNarrator, TrendDirectionIntelligence, ForensicNarrator, K1OutcomeAnalyzer, NGeo05Narrator, NarradorLateralReader y PeriodPartitioner, sin duplicar sus cálculos.
+- Preparar expedientes completos y ampliables por evento, neurona, período, régimen, combinación o pregunta.
 
-**Resultado esperado:** una base de consulta integrada, trazable y sin duplicación de fuentes de verdad.
+**Resultado esperado:** Secretario funcional que entrega evidencia integrada, verificable y trazable hasta su fuente original.
 
-### Fase 2 — Respuestas diagnósticas por evento y neurona
+### Fase 2 — Validación del Secretario y cierre de contratos
 
-- Reconstruir origen, primera evidencia observable, primera detección y fuente exacta del evento.
-- Medir latencia de detección, demora de confirmación, duración, validez y oportunidad útil.
-- Clasificar eventos válidos, tardíos, tempranos no confirmados, falsos, invalidados, duplicados, en curso o no evaluables.
-- Relacionar la decisión original con el recorrido posterior, los muros y el resultado de K1/K2/C7, sin confundir aprobación con ejecución.
-- Responder preguntas concretas sobre por qué ocurrió un fallo, dónde ocurrió y qué componente intervino.
+- Comprobar que puede reconstruir expedientes completos desde las trazas originales.
+- Verificar identidad, cronología, procedencia, ausencia de duplicación y tratamiento de datos faltantes.
+- Probar consultas por evento, neurona, período y combinación, y permitir ampliaciones cuando el expediente inicial no sea suficiente.
+- Confirmar que la ausencia de una fuente se declara sin inventar resultados ni bloquear las demás fuentes.
 
-**Resultado esperado:** ficha forense completa por evento y diagnóstico comparable por neurona, especialidad y contexto.
+**Resultado esperado:** contratos del Secretario estabilizados y expedientes reproducibles con cobertura documentada.
 
-### Fase 3 — Comparación de combinaciones y evaluación por especialidad
+### Fase 3 — Construcción del Narrador Global Principal
 
-- Comparar combinaciones de pilares y secuencias de detección según tipo de evento, régimen, temporalidad, sesión, lado y muro.
-- Medir el aporte incremental de cada componente, detectar redundancias y localizar contradicciones recurrentes.
-- Comparar primero cada neurona contra su propio historial y después contra especialidades realmente comparables.
-- Incorporar, cuando corresponda y de forma separada, la Etapa B descrita en README NEURONAS CON RUPTURA, conservando intacta la Etapa A.
-- Separar la muestra utilizada para descubrir combinaciones de los períodos posteriores usados para validarlas.
+- Implementar el agente analítico separado, consumidor de los expedientes y contratos publicados por el Secretario.
+- Responder preguntas dirigidas por evento, neurona, problema, período o combinación.
+- Reconstruir origen, demora, ciclo de vida y calidad de detecciones utilizando los expedientes.
+- Descubrir problemas, comparar combinaciones y proponer mejoras con evidencia, límites y contraejemplos.
+- Solicitar ampliaciones al Secretario cuando falten datos; no crear lectores paralelos ni conexiones directas a las fuentes.
 
-**Resultado esperado:** combinaciones candidatas y perfiles de calidad por especialidad, con límites y evidencia suficiente para decidir qué merece una prueba independiente.
+**Resultado esperado:** Narrador capaz de producir diagnósticos y propuestas sustentadas, sin asumir la recopilación del Secretario.
 
-### Fase 4 — Priorización de problemas y propuestas de mejora
+### Fase 4 — Fuentes externas independientes (futuro)
+
+- Incorporar conectores externos solo cuando una pregunta de investigación justifique esos datos.
+- Mantener cada conector fuera del código central del Secretario y del Narrador.
+- Entregar datos al Secretario mediante contratos con procedencia y referencias temporales explícitas.
+- Comprobar que el análisis interno sigue funcionando cuando una fuente externa no está disponible.
+
+**Resultado esperado:** ampliación futura sin acoplar el Narrador a proveedores ni comprometer las fuentes internas. No es requisito de la primera versión.
+
+### Fase 5 — Priorización de problemas y propuestas de mejora
 
 - Ordenar problemas por recurrencia, impacto observado, cantidad de eventos afectados y confianza de la evidencia.
 - Diferenciar problemas de detección, retraso, duplicación, pérdida de eventos, mala integración, datos insuficientes y limitaciones propias de una especialidad.
@@ -714,7 +796,7 @@ Esta propuesta establece la necesidad, las responsabilidades, las fuentes, los l
 - Retirar N-GEO-05.
 - Reemplazar los narradores especializados existentes.
 
-El siguiente paso técnico deberá ser revisar y cerrar el contrato de datos que alimentará al narrador principal. Después se podrá especificar su salida y su persistencia antes de implementar.
+El siguiente paso técnico será cerrar primero el contrato de entrada y salida del Secretario Global, construirlo y validar sus expedientes. Solo después se cerrará el contrato del Narrador Global Principal y se implementará su capacidad de diagnóstico. Los conectores externos quedan como ampliaciones futuras e independientes.
 
 ---
 
