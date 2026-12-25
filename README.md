@@ -55,7 +55,8 @@ Componentes: Watchdog, AgenteObservador (Caja Negra), AuditLauncher, GuardianDeF
 
 
 
-D:\DESCARGAS\METATRDER 5\PRUEVA REPARADA 2\ULTIMA ACTUALIZACION - copia\MT5 CASI INTEGRADO\PRUEBA\app\services\trading\library
+D:\DESCARGAS\METATRDER 5\PRUEVA REPARADA 2\ULTIMA ACTUALIZACION 
+- copia\MT5 CASI INTEGRADO\PRUEBA\app\services\trading\library
 
 ├── architecture/
 │   └── TradingPipeline.ts
