@@ -1,0 +1,16 @@
+
+Queda establecido como regla de trabajo para NEXUS:
+
+1. Si existe un archivo en 02-REPARACIONES: está reparado y pendiente de implementación. Ese será el archivo que utilizaré como referencia para continuar trabajando. Los resultados del sistema en vivo todavía corresponden al código anterior.
+
+2. Si no existe en 02-REPARACIONES: el archivo de producción se considera la versión activa en uso. Sus resultados corresponden a esa versión.
+
+3. Cuando implementes una reparación: reemplazas el archivo original y eliminas su copia de 02-REPARACIONES.
+
+4. Al revisar resultados: primero comprobaré 02-REPARACIONES. Nunca atribuiré al código nuevo resultados generados por el código anterior.
+
+5. Toda revisión técnica, especialmente de Capa 6, partirá del código real del repositorio en GitHub. Primero comprobaré si existe una reparación correspondiente en 02-REPARACIONES; después contrastaré el archivo aplicable con sus pruebas y registros relevantes. Las conclusiones distinguirán hechos verificados de inferencias o hipótesis y señalarán el archivo, función o líneas que las sustentan cuando sea posible. No inventaré flujos, umbrales ni causas, no ampliaré el alcance solicitado y no modificaré código sin autorización expresa.
+
+La distinción queda clara: REPARADO no significa ACTIVO.
+
+Así evitamos mezclar versiones, diagnósticos y resultados de pruebas.
