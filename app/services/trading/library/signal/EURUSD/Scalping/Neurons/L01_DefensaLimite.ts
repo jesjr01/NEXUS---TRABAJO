@@ -47,7 +47,7 @@
  *   - reached_target_wall_ahead es alias histórico de wall_zone_cleared: requiere
  *     superar far_edge + buffer; tocar near_edge no lo activa.
  *   - retest_observed no significa fallo; consultar retest_confirmed y latest_attempt_state.
- *   - Revisar DEFAULT_CONFIG, T01..T17 y L01_DefensaLimite_PLAN_MEJORAS_ETAPA2.md
+ *   - Revisar DEFAULT_CONFIG, T01..T19 y L01_DefensaLimite_PLAN_MEJORAS_ETAPA2.md
  *     antes de cambiar fórmulas, umbrales o semántica de estados.
  */
 // ═══════════════════════════════════════════════════════════════════════════════
