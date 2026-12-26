@@ -51,7 +51,7 @@
  *     antes de cambiar fórmulas, umbrales o semántica de estados.
  */
 // ═══════════════════════════════════════════════════════════════════════════════
-// TIPOS Y CONTRATO DE SALIDA (FIJADO v3)
+// CONTRATOS DE SALIDA — FASE A ORIGINAL + ETAPA 2 (ANEXO v4)
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export type L01Verdict =
@@ -98,6 +98,12 @@ export type L01RegimenEstado =
   | 'REGIMEN_TENDENCIAL'
   | 'SIN_EPISODIO';
 
+/**
+ * Razones diagnósticas de la evaluación canónica.
+ * Los literales STRONG_HTF_WALL_AHEAD, WALL_HAS_REJECTION_HISTORY y
+ * LATERAL_OPPOSITE_BORDER_CAP se conservan por compatibilidad de tipos antiguos;
+ * la evaluación canónica actual no los emite como vetos automáticos.
+ */
 export type L01BreakoutBlocker =
   | 'STRONG_HTF_WALL_AHEAD'
   | 'WALL_HAS_REJECTION_HISTORY'
