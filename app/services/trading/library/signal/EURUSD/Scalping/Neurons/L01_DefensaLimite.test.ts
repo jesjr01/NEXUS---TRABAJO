@@ -170,6 +170,8 @@ const CEILING_EM_REJ = {
   zone_boundaries: { low: 1.07425, high: 1.07465 },
 };
 
+const STD_COSTS = { spread_pips: 0.8, commission_round_trip_pips: 0.5, slippage_round_trip_pips: 0.2 }; // 1.5p
+
 beforeEach(() => {
   resetL01DefensaLimiteMemory();
 });
@@ -423,7 +425,6 @@ test('L01-18 Fase B causal estricta desde t+1 (no contamina con vela de entrada)
 // PRUEBAS ANEXO v4 — T01..T12 (RUTAS A/B, MURO AGRUPADO MTF Y VERIFICACIÓN)
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const STD_COSTS = { spread_pips: 0.8, commission_round_trip_pips: 0.5, slippage_round_trip_pips: 0.2 }; // 1.5p
 
 test('T01 impulse_side opuesto en rebote temprano BUY -> NO_EVALUABLE_IMPULSO_EN_TRANSICION (no veta ENTRY_FOUND)', () => {
   const res = evaluateL01DefensaLimite(
