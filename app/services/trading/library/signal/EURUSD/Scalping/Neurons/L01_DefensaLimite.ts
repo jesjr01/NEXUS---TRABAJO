@@ -1,0 +1,1782 @@
+/**
+ * L01_DefensaLimite.ts — CAPA 6 — FAMILIA LATERAL — NEXUS EUR/USD (M5 en marco H1 lateral)
+ *
+ * Primera neurona especializada de la familia LATERAL (`FAMILIAS_NEURONAS_CAPA6.LATERAL`).
+ * NO está conectada automáticamente al pipeline; archivo autónomo listo para integración.
+ *
+ * Especialidad única:
+ *   Detectar la defensa real del límite del canal H1 lateral (piso o techo) con
+ *   evidencia de rechazo (`EventMemory` o recuperación estricta de la zona límite
+ *   hacia el interior) + confirmación temprana (`Trigger` + `MicroDirection` +
+ *   microestructura limpia), emitiendo `BUY` desde piso o `SELL` desde techo
+ *   hacia el interior del canal.
+ *
+ * Principios cerrados (ver `L01_DefensaLimite_DISENO.md` v3):
+ *   - Solo cierres M5 (`current_price` con `candle_closed !== false`).
+ *   - NO veta por `M15_TREND` ni `M5_DIR` (40 velas) en contra en Fase A:
+ *     esos contextos se reportan en `entry.context` y en `wall_breakout_metadata`.
+ *   - Emite `wall_breakout_metadata` para ayudar a K2 y al futuro sistema de
+ *     ruptura por neurona a distinguir si el impulso posee o no capacidad para
+ *     romper el muro delante (`wall_ahead`).
+ *   - Incluye `evaluateL01PostEntryPhaseB` causal (medición estricta desde `t + 1`).
+ *   - Síncrona, sin I/O, sin modificar otros módulos.
+ */
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// TIPOS Y CONTRATO DE SALIDA (FIJADO v3)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+export type L01Verdict =
+  | 'DEFENSA_PISO_CONFIRMADA'
+  | 'DEFENSA_TECHO_CONFIRMADA'
+  | 'EN_VIGILANCIA_LIMITE'
+  | 'LIMITE_ROTO'
+  | 'SIN_RESOLUCION'
+  | 'SIN_EVENTO_LIMITE';
+
+export type L01WaitingFor =
+  | 'LIMIT_REJECTION'
+  | 'ZONE_RECLAIM_INWARD'
+  | 'TRIGGER_CONFIRMATION'
+  | 'MICRO_DIRECTION_INWARD'
+  | 'MICROSTRUCTURE_CLEAN';
+
+export type L01NotApplicableReason =
+  | 'LATERAL_REGIME_NOT_ACTIVE'
+  | 'CHANNEL_TOO_COMPRESSED'
+  | 'AMBIGUOUS_CHANNEL_CENTER'
+  | 'CHANNEL_BROKEN_OUTSIDE'
+  | 'NOT_AT_CHANNEL_LIMIT'
+  | 'CHASE_TOO_LATE'
+  | 'NO_SPACE_FOR_SCALP'
+  | 'NO_RESOLUTION_IN_WINDOW'
+  | 'LIMIT_REJECTED_BREAKOUT'
+  | 'EVENT_ALREADY_HANDLED'
+  | 'HOSTILE_ENVIRONMENT'
+  | 'MISSING_CRITICAL_METADATA';
+
+export type L01WallContext = 'H1' | 'M15' | 'M5';
+
+export type L01LimitingWallRole =
+  | 'INTERNAL_M5'
+  | 'INTERNAL_M15'
+  | 'INTERNAL_H1'
+  | 'MIDPOINT'
+  | 'OPPOSITE_LIMIT';
+
+export type L01RegimenEstado =
+  | 'LATERALIDAD_PROTEGIDA'
+  | 'TRANSICION_EN_DISPUTA'
+  | 'REGIMEN_TENDENCIAL'
+  | 'SIN_EPISODIO';
+
+export type L01BreakoutBlocker =
+  | 'STRONG_HTF_WALL_AHEAD'
+  | 'WALL_HAS_REJECTION_HISTORY'
+  | 'M5_DIR_NOT_ALIGNED_FOR_BREAKOUT'
+  | 'LOW_ENTRY_FORCE'
+  | 'LOW_EFFICIENCY_RATIO'
+  | 'LOW_CONTINUATION_CAPACITY'
+  | 'IMPULSE_EXHAUSTION_DETECTED'
+  | 'HIGH_FAKEOUT_OR_TRAP_RISK'
+  | 'LATERAL_OPPOSITE_BORDER_CAP';
+
+export interface L01WallBreakoutMetadata {
+  /** L01 entra por rechazo en espacio libre interior, no apostando por ruptura de frontera. */
+  requires_wall_break_for_entry: false;
+  defended_wall: {
+    side: 'FLOOR' | 'CEILING';
+    wall_type: 'SUPPORT' | 'RESISTANCE';
+    timeframe: 'H1';
+    level_ref: string | null;
+    zone_low: number;
+    zone_high: number;
+    invalidation_price: number;
+    breakout_pressure_against: boolean;
+  };
+  wall_ahead: {
+    exists: boolean;
+    role: L01LimitingWallRole;
+    timeframe: L01WallContext;
+    wall_type: 'SUPPORT' | 'RESISTANCE' | 'MIDPOINT';
+    level_ref: string | null;
+    price: number;
+    zone_low: number;
+    zone_high: number;
+    strength: number | null;
+    touches: number | null;
+    rejections: number | null;
+    observed_rejection: boolean | null;
+    status: string | null;
+    distance_pips: number;
+    distance_atr: number;
+  };
+  breakout_capability_assessment: {
+    evaluates_wall_ahead: boolean;
+    has_breakout_capability: boolean;
+    capability_verdict:
+      | 'NO_POSEE_CAPACIDAD'
+      | 'CAPACIDAD_CONDICIONAL'
+      | 'CAPACIDAD_FAVORABLE'
+      | 'NO_APLICA_ESPACIO_ABIERTO';
+    capability_blockers: L01BreakoutBlocker[];
+    k2_tp_guidance:
+      | 'CAP_TP_BEFORE_WALL_AHEAD'
+      | 'ALLOW_TEST_UP_TO_MIDPOINT'
+      | 'BREAKOUT_EXTENSION_PLAUSIBLE';
+    evidence_snapshot: {
+      entry_force_score: number | null;
+      trigger_efficiency_ratio: number | null;
+      continuation_capacity: number | null;
+      remaining_potential_pips: number | null;
+      projected_run_pips: number | null;
+      micro_force_score: number | null;
+      micro_directional_score: number | null;
+      micro_efficiency_ratio: number | null;
+      m5_dir: 'BULL' | 'BEAR' | 'NEUTRAL' | 'N/A';
+      m5_dir_er: number | null;
+      m5_dir_adx: number | null;
+      h1_dir: 'BULL' | 'BEAR' | 'NEUTRAL' | 'N/A';
+      fakeout_probability: number;
+      liquidity_trap_risk: number;
+      atr_pips: number;
+    };
+  };
+}
+
+export interface L01Check {
+  id: string;
+  passed: boolean | null;
+  value: unknown;
+  threshold: unknown;
+  source: string;
+}
+
+export interface NeuronaL01DefensaLimiteOutput {
+  neuron_id: 'L01_defensa_limite';
+  familia: 'LATERAL';
+  status: 'ENTRY_FOUND' | 'SEEKING_ENTRY' | 'NOT_APPLICABLE';
+  verdict: L01Verdict;
+  entry: null | {
+    direction: 'BUY' | 'SELL';
+    motivo: 'H1_LIMIT_DEFENSE_INWARD';
+    why: string;
+    reference_price: number;
+    touch_cycle_id: string;
+    channel_context: {
+      episodio_id: string | null;
+      estado_regimen: L01RegimenEstado;
+      limit_side: 'FLOOR' | 'CEILING';
+      limit_zone: [number, number];
+      midpoint: number;
+      pct_canal: number;
+      dist_limit_pips: number;
+      dist_midpoint_pips: number;
+      next_internal_wall_ref: string | null;
+      next_internal_wall_dist_pips: number | null;
+    };
+    rejection_evidence: {
+      source:
+        | 'EVENT_MEMORY_REJECTION'
+        | 'ZONE_RECLAIM_INWARD'
+        | 'EVENT_MEMORY_AND_ZONE_RECLAIM';
+      event_memory_id: string | null;
+      event_memory_bars_ago: number | null;
+      candles_watched: number;
+    };
+    context: {
+      h1_trend: string;
+      h1_direction: string | null;
+      m15_trend_relation: 'FAVOR' | 'CONTRA' | 'LATERAL';
+      m5_dir_relation: 'FAVOR' | 'CONTRA' | 'NEUTRAL';
+      m5_dir_er: number | null;
+      micro_state: 'CLEAR' | 'FORMING' | 'NEUTRAL';
+      trigger_fakeout_prob: number;
+    };
+    k2_references: {
+      invalidation_price: number;
+      target_reference_price: number;
+      free_space_pips: number;
+      free_inward_space_pips: number;
+      limiting_wall_context: L01WallContext | null;
+      limiting_wall_role: L01LimitingWallRole;
+    };
+    wall_breakout_metadata: L01WallBreakoutMetadata;
+  };
+  waiting_for: L01WaitingFor[];
+  seeking_direction: 'BUY' | 'SELL' | null;
+  not_applicable_reason: L01NotApplicableReason | null;
+  checks: L01Check[];
+  warnings: string[];
+}
+
+export interface L01PostEntryPhaseBInput {
+  touch_cycle_id: string;
+  direction: 'BUY' | 'SELL';
+  reference_price: number;
+  entry_snapshot_id: string;
+  invalidation_price: number;
+  target_reference_price: number;
+  midpoint: number;
+  /** Cierres M5 ESTRICTAMENTE posteriores a la vela de entrada (empiezan en t + 1). */
+  subsequent_closes: number[];
+  /** Estado actual del régimen lateral H1, si está disponible. */
+  macro_regime_state?: L01RegimenEstado;
+  /** Si Dirección M5 llegó a alinearse en velas posteriores. */
+  m5_dir_aligned_later?: boolean;
+  pip_size?: number;
+}
+
+export interface L01PostEntryPhaseBReport {
+  touch_cycle_id: string;
+  direction: 'BUY' | 'SELL';
+  reference_price: number;
+  entry_snapshot_id: string;
+  bars_observed_after_entry: number;
+  mfe_6_pips: number | null;
+  mae_6_pips: number | null;
+  mfe_12_pips: number | null;
+  mae_12_pips: number | null;
+  reached_target_wall_ahead: boolean;
+  reached_midpoint: boolean;
+  m5_dir_aligned_later: boolean;
+  local_rebound_invalidated: boolean;
+  macro_channel_broken: boolean;
+  resolution: 'EN_CURSO' | 'OBJETIVO_ALCANZADO' | 'RECHAZO_INVALIDADO' | 'SALIDA_MACRO_CANAL';
+}
+
+export interface L01DefensaLimiteInput {
+  trend_state: unknown;
+  structure_state: unknown;
+  trigger_state: unknown;
+  risk_state: unknown;
+  direction_state: unknown;
+  event_memory?: unknown;
+  /** Contexto opcional de `NarradorGlobalLateralOutput` / futuro `MapaEspacialLateral`. */
+  lateral_context?: unknown;
+  /** Indicador explícito si el caller conoce `candle_closed` de M5. */
+  candle_closed?: boolean;
+  pip_size?: number;
+}
+
+export interface L01DefensaLimiteConfig {
+  minChannelWidthPips: number;
+  limitBandPct: number;
+  maxLimitDistancePips: number;
+  zoneTouchMemoryBars: number;
+  maxLimitWatchCandles: number;
+  maxEventMemoryBarsAgo: number;
+  limitMatchTolerancePips: number;
+  rearmSeparationPips: number;
+  maxChaseMidpointFraction: number;
+  minInwardSpacePips: number;
+  minTimingScore: number;
+  maxFakeoutProbability: number;
+  maxMicrostructureRisk: number;
+  breakBufferAtr: number;
+  fallbackZoneHalfWidthPips: number;
+  insideWallTolerancePips: number;
+  pipSize: number;
+}
+
+export const DEFAULT_CONFIG: Readonly<L01DefensaLimiteConfig> = Object.freeze({
+  minChannelWidthPips: 12.0,
+  limitBandPct: 20,
+  maxLimitDistancePips: 18.0,
+  zoneTouchMemoryBars: 3,
+  maxLimitWatchCandles: 6,
+  maxEventMemoryBarsAgo: 3,
+  limitMatchTolerancePips: 5.0,
+  rearmSeparationPips: 4.0,
+  maxChaseMidpointFraction: 0.45,
+  minInwardSpacePips: 5.0,
+  minTimingScore: 0.45,
+  maxFakeoutProbability: 0.35,
+  maxMicrostructureRisk: 0.60,
+  breakBufferAtr: 0.25,
+  fallbackZoneHalfWidthPips: 3.0,
+  insideWallTolerancePips: 0.5,
+  pipSize: 0.0001,
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// MEMORIA DE CICLO EN RAM DEL MÓDULO (CON RESET EXPLÍCITO)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+interface L01TouchWatchState {
+  touchCycleId: string;
+  episodioId: string | null;
+  limitSide: 'FLOOR' | 'CEILING';
+  firstTouchSnapshotId: string;
+  lastSnapshotId: string;
+  candlesWatched: number;
+  lastZoneTouchCandle: number | null;
+  touchedZoneAtLeastOnce: boolean;
+  extremeTestClose: number;
+  lastClose: number | null;
+  lastOutput: NeuronaL01DefensaLimiteOutput | null;
+}
+
+interface L01ClosedCycle {
+  touchCycleId: string;
+  limitSide: 'FLOOR' | 'CEILING';
+  episodioId: string | null;
+  linkedEventMemoryId: string | null;
+  awaitingRearmSeparation: boolean;
+}
+
+interface L01ModuleState {
+  watch: L01TouchWatchState | null;
+  closed: L01ClosedCycle | null;
+  lastGlobalSnapshotId: string | null;
+  lastGlobalClose: number | null;
+}
+
+const moduleState: L01ModuleState = {
+  watch: null,
+  closed: null,
+  lastGlobalSnapshotId: null,
+  lastGlobalClose: null,
+};
+
+export function resetL01DefensaLimiteMemory(): void {
+  moduleState.watch = null;
+  moduleState.closed = null;
+  moduleState.lastGlobalSnapshotId = null;
+  moduleState.lastGlobalClose = null;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// UTILIDADES SEGURAS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+type Rec = Record<string, unknown>;
+
+function asRec(v: unknown): Rec | null {
+  return typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Rec) : null;
+}
+
+function asNum(v: unknown): number | null {
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
+}
+
+function asBool(v: unknown): boolean | null {
+  return typeof v === 'boolean' ? v : null;
+}
+
+function asStr(v: unknown): string | null {
+  return typeof v === 'string' && v.trim().length > 0 ? v.trim() : null;
+}
+
+function roundPips(v: number): number {
+  return Number(v.toFixed(2));
+}
+
+function makeOutput(params: {
+  status: NeuronaL01DefensaLimiteOutput['status'];
+  verdict: L01Verdict;
+  entry?: NeuronaL01DefensaLimiteOutput['entry'];
+  waitingFor?: L01WaitingFor[];
+  seekingDirection?: 'BUY' | 'SELL' | null;
+  reason?: L01NotApplicableReason | null;
+  checks: L01Check[];
+  warnings?: string[];
+}): NeuronaL01DefensaLimiteOutput {
+  return {
+    neuron_id: 'L01_defensa_limite',
+    familia: 'LATERAL',
+    status: params.status,
+    verdict: params.verdict,
+    entry: params.entry ?? null,
+    waiting_for: params.waitingFor ?? [],
+    seeking_direction: params.seekingDirection ?? null,
+    not_applicable_reason: params.reason ?? null,
+    checks: params.checks,
+    warnings: params.warnings ?? [],
+  };
+}
+
+interface ResolvedChannel {
+  episodioId: string | null;
+  estadoRegimen: L01RegimenEstado;
+  techoPrecio: number;
+  techoZona: [number, number];
+  techoLevelRef: string | null;
+  pisoPrecio: number;
+  pisoZona: [number, number];
+  pisoLevelRef: string | null;
+  midpoint: number;
+  anchoPips: number;
+  muroInternoSuperior: ObstacleCandidate | null;
+  muroInternoInferior: ObstacleCandidate | null;
+}
+
+interface ObstacleCandidate {
+  role: L01LimitingWallRole;
+  timeframe: L01WallContext;
+  wallType: 'SUPPORT' | 'RESISTANCE' | 'MIDPOINT';
+  levelRef: string | null;
+  price: number;
+  zoneLow: number;
+  zoneHigh: number;
+  strength: number | null;
+  touches: number | null;
+  rejections: number | null;
+  observedRejection: boolean | null;
+  status: string | null;
+  edge: number;
+  distPips: number;
+}
+
+function zonesOverlap(a: [number, number], b: [number, number]): boolean {
+  return Math.max(a[0], b[0]) <= Math.min(a[1], b[1]);
+}
+
+function resolveZoneFromLevels(
+  targetPrice: number,
+  levelRef: string | null,
+  levels: unknown,
+  halfFallbackPrice: number,
+): { zona: [number, number]; resolvedRef: string | null } {
+  const arr = Array.isArray(levels) ? levels : [];
+  let matched: Rec | null = null;
+  if (levelRef) {
+    for (const item of arr) {
+      const r = asRec(item);
+      if (r && asStr(r.level_ref) === levelRef) {
+        matched = r;
+        break;
+      }
+    }
+  }
+  if (!matched) {
+    let bestDist = Number.POSITIVE_INFINITY;
+    for (const item of arr) {
+      const r = asRec(item);
+      const p = r ? asNum(r.price) : null;
+      if (r && p !== null) {
+        const d = Math.abs(p - targetPrice);
+        if (d < bestDist && d <= halfFallbackPrice * 4) {
+          bestDist = d;
+          matched = r;
+        }
+      }
+    }
+  }
+  if (matched) {
+    const zl = asNum(matched.zone_low);
+    const zh = asNum(matched.zone_high);
+    if (zl !== null && zh !== null) {
+      return {
+        zona: [Math.min(zl, zh), Math.max(zl, zh)],
+        resolvedRef: asStr(matched.level_ref) ?? levelRef,
+      };
+    }
+  }
+  return {
+    zona: [targetPrice - halfFallbackPrice, targetPrice + halfFallbackPrice],
+    resolvedRef: levelRef,
+  };
+}
+
+function parseRegimen(raw: unknown): L01RegimenEstado {
+  const s = asStr(raw);
+  if (
+    s === 'LATERALIDAD_PROTEGIDA' ||
+    s === 'TRANSICION_EN_DISPUTA' ||
+    s === 'REGIMEN_TENDENCIAL' ||
+    s === 'SIN_EPISODIO'
+  ) {
+    return s;
+  }
+  return 'SIN_EPISODIO';
+}
+
+function parseZonaTuple(v: unknown): [number, number] | null {
+  if (!Array.isArray(v) || v.length < 2) return null;
+  const a = asNum(v[0]);
+  const b = asNum(v[1]);
+  if (a === null || b === null) return null;
+  return [Math.min(a, b), Math.max(a, b)];
+}
+
+function resolveChannel(
+  lateralCtx: Rec | null,
+  macroStruct: Rec | null,
+  cfg: L01DefensaLimiteConfig,
+  pip: number,
+): ResolvedChannel | null {
+  const halfFallback = cfg.fallbackZoneHalfWidthPips * pip;
+
+  // Prioridad 1: `lateral_context` (NarradorGlobalLateralOutput / futuro MapaEspacialLateral)
+  if (lateralCtx) {
+    const canal = asRec(lateralCtx.canal_h1) ?? asRec(lateralCtx.canal);
+    const tp = canal ? asNum(canal.techo_precio) : null;
+    const pp = canal ? asNum(canal.piso_precio) : null;
+    const tz = canal ? parseZonaTuple(canal.techo_zona) : null;
+    const pz = canal ? parseZonaTuple(canal.piso_zona) : null;
+    if (canal && tp !== null && pp !== null && tz && pz && tp > pp) {
+      const mid = asNum(canal.midpoint) ?? (tp + pp) / 2;
+      const ancho = asNum(canal.ancho_pips) ?? (tp - pp) / pip;
+      const estadoReg = parseRegimen(lateralCtx.estado_regimen);
+      const parseAuxWall = (rawWall: unknown, wallType: 'SUPPORT' | 'RESISTANCE'): ObstacleCandidate | null => {
+        const w = asRec(rawWall);
+        const wp = w ? asNum(w.price) : null;
+        const wz = w ? parseZonaTuple(w.zona) : null;
+        if (!w || wp === null || !wz) return null;
+        return {
+          role: 'INTERNAL_H1',
+          timeframe: 'H1',
+          wallType,
+          levelRef: asStr(w.level_ref),
+          price: wp,
+          zoneLow: wz[0],
+          zoneHigh: wz[1],
+          strength: asNum(w.strength),
+          touches: asNum(w.touches),
+          rejections: asNum(w.rejections),
+          observedRejection: asBool(w.observed_rejection),
+          status: asStr(w.estado) ?? asStr(w.status),
+          edge: wallType === 'RESISTANCE' ? wz[0] : wz[1],
+          distPips: 0,
+        };
+      };
+      return {
+        episodioId: asStr(lateralCtx.episodio_id),
+        estadoRegimen: estadoReg,
+        techoPrecio: tp,
+        techoZona: tz,
+        techoLevelRef: asStr(canal.techo_level_ref),
+        pisoPrecio: pp,
+        pisoZona: pz,
+        pisoLevelRef: asStr(canal.piso_level_ref),
+        midpoint: mid,
+        anchoPips: roundPips(ancho),
+        muroInternoSuperior: parseAuxWall(lateralCtx.muro_interno_superior ?? canal.muro_interno_superior, 'RESISTANCE'),
+        muroInternoInferior: parseAuxWall(lateralCtx.muro_interno_inferior ?? canal.muro_interno_inferior, 'SUPPORT'),
+      };
+    }
+  }
+
+  // Prioridad 2: Respaldo explícito desde `structure_state.macro.macro_range_zones[0]`
+  const ranges = macroStruct && Array.isArray(macroStruct.macro_range_zones) ? macroStruct.macro_range_zones : [];
+  if (ranges.length === 0) return null;
+  const r0 = asRec(ranges[0]);
+  if (!r0) return null;
+  const upper = asNum(r0.upper_bound);
+  const lower = asNum(r0.lower_bound);
+  if (upper === null || lower === null || upper <= lower) return null;
+
+  const techo = resolveZoneFromLevels(upper, asStr(r0.upper_level_ref), macroStruct?.macro_resistance_levels, halfFallback);
+  const piso = resolveZoneFromLevels(lower, asStr(r0.lower_level_ref), macroStruct?.macro_support_levels, halfFallback);
+  const mid = asNum(r0.midpoint) ?? (upper + lower) / 2;
+  const ancho = asNum(r0.width_pips) ?? (upper - lower) / pip;
+
+  return {
+    episodioId: asStr(r0.range_ref),
+    estadoRegimen: lateralCtx ? parseRegimen(lateralCtx.estado_regimen) : 'LATERALIDAD_PROTEGIDA',
+    techoPrecio: upper,
+    techoZona: techo.zona,
+    techoLevelRef: techo.resolvedRef,
+    pisoPrecio: lower,
+    pisoZona: piso.zona,
+    pisoLevelRef: piso.resolvedRef,
+    midpoint: mid,
+    anchoPips: roundPips(ancho),
+    muroInternoSuperior: null,
+    muroInternoInferior: null,
+  };
+}
+
+function normalizeTriggerSide(raw: string | null): 'BULL' | 'BEAR' | 'NEUTRAL' | null {
+  if (!raw) return null;
+  const u = raw.toUpperCase();
+  if (u === 'ALCISTA' || u === 'BULL' || u === 'BULLISH' || u === 'BUY') return 'BULL';
+  if (u === 'BAJISTA' || u === 'BEAR' || u === 'BEARISH' || u === 'SELL') return 'BEAR';
+  if (u === 'NEUTRAL' || u === 'LATERAL') return 'NEUTRAL';
+  return null;
+}
+
+function normalizeSimpleDir(raw: unknown): 'BULL' | 'BEAR' | 'NEUTRAL' | 'N/A' {
+  const s = asStr(raw);
+  if (!s) return 'N/A';
+  const u = s.toUpperCase();
+  if (u === 'BULL' || u === 'ALCISTA' || u === 'BULLISH' || u === 'BUY') return 'BULL';
+  if (u === 'BEAR' || u === 'BAJISTA' || u === 'BEARISH' || u === 'SELL') return 'BEAR';
+  if (u === 'NEUTRAL' || u === 'LATERAL') return 'NEUTRAL';
+  return 'N/A';
+}
+
+function findMatchingRejectionEvent(
+  eventMemory: unknown,
+  side: 'FLOOR' | 'CEILING',
+  defendedZone: [number, number],
+  cfg: L01DefensaLimiteConfig,
+  pip: number,
+): { eventId: string; barsAgo: number } | null {
+  const emRec = asRec(eventMemory);
+  const events = emRec && Array.isArray(emRec.events) ? emRec.events : [];
+  const wantedType = side === 'FLOOR' ? 'REJECTION_SUPPORT' : 'REJECTION_RESISTANCE';
+
+  let best: { eventId: string; barsAgo: number } | null = null;
+  for (const item of events) {
+    const ev = asRec(item);
+    if (!ev) continue;
+    const type = asStr(ev.event_type)?.toUpperCase();
+    if (type !== wantedType) continue;
+    const status = asStr(ev.status)?.toUpperCase() ?? 'ACTIVE';
+    if (status === 'INVALIDATED' || status === 'EXPIRED') continue;
+    const barsAgo = asNum(ev.bars_ago);
+    if (barsAgo === null || barsAgo < 0 || barsAgo > cfg.maxEventMemoryBarsAgo) continue;
+    const eventId = asStr(ev.event_id);
+    if (!eventId) continue;
+
+    const pxLv = asNum(ev.price_level);
+    const zb = asRec(ev.zone_boundaries);
+    const evLow = (zb ? asNum(zb.low) : null) ?? pxLv;
+    const evHigh = (zb ? asNum(zb.high) : null) ?? pxLv;
+    if (evLow === null || evHigh === null) continue;
+    const evZone: [number, number] = [Math.min(evLow, evHigh), Math.max(evLow, evHigh)];
+
+    const overlaps = zonesOverlap(evZone, defendedZone);
+    const gapPips = overlaps
+      ? 0
+      : Math.min(Math.abs(evZone[1] - defendedZone[0]), Math.abs(evZone[0] - defendedZone[1])) / pip;
+    if (gapPips <= cfg.limitMatchTolerancePips) {
+      if (!best || barsAgo < best.barsAgo) {
+        best = { eventId, barsAgo };
+      }
+    }
+  }
+  return best;
+}
+
+function collectInwardObstacles(params: {
+  direction: 'BUY' | 'SELL';
+  refPrice: number;
+  canal: ResolvedChannel;
+  opStruct: Rec | null;
+  tacStruct: Rec | null;
+  macroStruct: Rec | null;
+  cfg: L01DefensaLimiteConfig;
+  pip: number;
+}): ObstacleCandidate {
+  const { direction, refPrice, canal, opStruct, tacStruct, macroStruct, cfg, pip } = params;
+  const isBuy = direction === 'BUY';
+  const defendedZone = isBuy ? canal.pisoZona : canal.techoZona;
+  const tolPrice = cfg.insideWallTolerancePips * pip;
+  const candidates: ObstacleCandidate[] = [];
+
+  const pushLevel = (
+    raw: unknown,
+    role: L01LimitingWallRole,
+    timeframe: L01WallContext,
+    wallType: 'SUPPORT' | 'RESISTANCE',
+  ) => {
+    const r = asRec(raw);
+    if (!r) return;
+    const status = asStr(r.status);
+    if (status && status.toUpperCase() === 'BROKEN') return;
+    const price = asNum(r.price);
+    const zl = asNum(r.zone_low) ?? price;
+    const zh = asNum(r.zone_high) ?? price;
+    if (zl === null || zh === null || price === null) return;
+    const zone: [number, number] = [Math.min(zl, zh), Math.max(zl, zh)];
+    // Excluir la propia zona límite defendida
+    if (zonesOverlap(zone, defendedZone)) return;
+
+    const edge = isBuy ? zone[0] : zone[1];
+    const ahead = isBuy ? edge > refPrice - tolPrice : edge < refPrice + tolPrice;
+    if (!ahead) return;
+    const distPips = Math.max(0, (isBuy ? edge - refPrice : refPrice - edge) / pip);
+    candidates.push({
+      role,
+      timeframe,
+      wallType,
+      levelRef: asStr(r.source_level_ref) ?? asStr(r.level_ref) ?? asStr(r.obstacle_ref),
+      price,
+      zoneLow: zone[0],
+      zoneHigh: zone[1],
+      strength: asNum(r.strength),
+      touches: asNum(r.touches),
+      rejections: asNum(r.rejections),
+      observedRejection: asBool(r.observed_rejection),
+      status,
+      edge,
+      distPips,
+    });
+  };
+
+  const wantType: 'SUPPORT' | 'RESISTANCE' = isBuy ? 'RESISTANCE' : 'SUPPORT';
+  if (opStruct) {
+    const listKey = isBuy ? 'operational_obstacles_above' : 'operational_obstacles_below';
+    const nearestKey = isBuy ? 'operational_nearest_structural_resistance' : 'operational_nearest_structural_support';
+    const arr = Array.isArray(opStruct[listKey]) ? (opStruct[listKey] as unknown[]) : [];
+    for (const item of arr) pushLevel(item, 'INTERNAL_M5', 'M5', wantType);
+    pushLevel(opStruct[nearestKey], 'INTERNAL_M5', 'M5', wantType);
+  }
+  if (tacStruct) {
+    const listKey = isBuy ? 'tactical_obstacles_above' : 'tactical_obstacles_below';
+    const nearestKey = isBuy ? 'tactical_nearest_structural_resistance' : 'tactical_nearest_structural_support';
+    const arr = Array.isArray(tacStruct[listKey]) ? (tacStruct[listKey] as unknown[]) : [];
+    for (const item of arr) pushLevel(item, 'INTERNAL_M15', 'M15', wantType);
+    pushLevel(tacStruct[nearestKey], 'INTERNAL_M15', 'M15', wantType);
+  }
+  if (macroStruct) {
+    const listKey = isBuy ? 'macro_obstacles_above' : 'macro_obstacles_below';
+    const lvKey = isBuy ? 'macro_resistance_levels' : 'macro_support_levels';
+    const arr = Array.isArray(macroStruct[listKey]) ? (macroStruct[listKey] as unknown[]) : [];
+    for (const item of arr) pushLevel(item, 'INTERNAL_H1', 'H1', wantType);
+    const lvs = Array.isArray(macroStruct[lvKey]) ? (macroStruct[lvKey] as unknown[]) : [];
+    for (const item of lvs) pushLevel(item, 'INTERNAL_H1', 'H1', wantType);
+  }
+
+  const auxH1 = isBuy ? canal.muroInternoSuperior : canal.muroInternoInferior;
+  if (auxH1) {
+    pushLevel(
+      {
+        level_ref: auxH1.levelRef,
+        price: auxH1.price,
+        zone_low: auxH1.zoneLow,
+        zone_high: auxH1.zoneHigh,
+        strength: auxH1.strength,
+        touches: auxH1.touches,
+        rejections: auxH1.rejections,
+        observed_rejection: auxH1.observedRejection,
+        status: auxH1.status,
+      },
+      'INTERNAL_H1',
+      'H1',
+      wantType,
+    );
+  }
+
+  // Referencia estructural: Midpoint del canal H1
+  const midAhead = isBuy ? canal.midpoint > refPrice : canal.midpoint < refPrice;
+  if (midAhead) {
+    candidates.push({
+      role: 'MIDPOINT',
+      timeframe: 'H1',
+      wallType: 'MIDPOINT',
+      levelRef: 'H1_CHANNEL_MIDPOINT',
+      price: canal.midpoint,
+      zoneLow: canal.midpoint,
+      zoneHigh: canal.midpoint,
+      strength: null,
+      touches: null,
+      rejections: null,
+      observedRejection: null,
+      status: 'REFERENCE',
+      edge: canal.midpoint,
+      distPips: Math.max(0, (isBuy ? canal.midpoint - refPrice : refPrice - canal.midpoint) / pip),
+    });
+  }
+
+  // Límite opuesto del canal H1 (respaldo final garantizado)
+  const oppZone = isBuy ? canal.techoZona : canal.pisoZona;
+  const oppEdge = isBuy ? oppZone[0] : oppZone[1];
+  candidates.push({
+    role: 'OPPOSITE_LIMIT',
+    timeframe: 'H1',
+    wallType: wantType,
+    levelRef: isBuy ? canal.techoLevelRef : canal.pisoLevelRef,
+    price: isBuy ? canal.techoPrecio : canal.pisoPrecio,
+    zoneLow: oppZone[0],
+    zoneHigh: oppZone[1],
+    strength: null,
+    touches: null,
+    rejections: null,
+    observedRejection: null,
+    status: 'ACTIVE',
+    edge: oppEdge,
+    distPips: Math.max(0, (isBuy ? oppEdge - refPrice : refPrice - oppEdge) / pip),
+  });
+
+  const tfRank: Record<L01WallContext, number> = { H1: 3, M15: 2, M5: 1 };
+  candidates.sort((a, b) => {
+    const dd = a.distPips - b.distPips;
+    if (Math.abs(dd) > 0.01) return dd;
+    const tr = tfRank[b.timeframe] - tfRank[a.timeframe];
+    if (tr !== 0) return tr;
+    return (b.strength ?? 0) - (a.strength ?? 0);
+  });
+
+  return candidates[0];
+}
+
+function buildBreakoutMetadata(params: {
+  side: 'FLOOR' | 'CEILING';
+  canal: ResolvedChannel;
+  invalidationPrice: number;
+  breakoutPressureAgainst: boolean;
+  wallAhead: ObstacleCandidate;
+  atrPips: number;
+  entryForceScore: number | null;
+  triggerEr: number | null;
+  continuationCapacity: number | null;
+  remainingPotentialPips: number | null;
+  projectedRunPips: number | null;
+  microForceScore: number | null;
+  microDirectionalScore: number | null;
+  microEr: number | null;
+  impulseExhausted: boolean;
+  m5Dir: 'BULL' | 'BEAR' | 'NEUTRAL' | 'N/A';
+  m5DirRelation: 'FAVOR' | 'CONTRA' | 'NEUTRAL';
+  m5DirEr: number | null;
+  m5DirAdx: number | null;
+  h1Dir: 'BULL' | 'BEAR' | 'NEUTRAL' | 'N/A';
+  fakeoutProb: number;
+  liquidityTrapRisk: number;
+}): L01WallBreakoutMetadata {
+  const {
+    side,
+    canal,
+    invalidationPrice,
+    breakoutPressureAgainst,
+    wallAhead,
+    atrPips,
+    entryForceScore,
+    triggerEr,
+    continuationCapacity,
+    remainingPotentialPips,
+    projectedRunPips,
+    microForceScore,
+    microDirectionalScore,
+    microEr,
+    impulseExhausted,
+    m5Dir,
+    m5DirRelation,
+    m5DirEr,
+    m5DirAdx,
+    h1Dir,
+    fakeoutProb,
+    liquidityTrapRisk,
+  } = params;
+
+  const distAtr = atrPips > 0 ? roundPips(wallAhead.distPips / atrPips) : 0;
+  const defendedZone = side === 'FLOOR' ? canal.pisoZona : canal.techoZona;
+
+  const evaluatesWallAhead = wallAhead.role !== 'MIDPOINT';
+  const blockers: L01BreakoutBlocker[] = [];
+  let verdict: L01WallBreakoutMetadata['breakout_capability_assessment']['capability_verdict'];
+  let hasBreakoutCapability = false;
+  let k2Guidance: L01WallBreakoutMetadata['breakout_capability_assessment']['k2_tp_guidance'];
+
+  if (!evaluatesWallAhead) {
+    verdict = 'NO_APLICA_ESPACIO_ABIERTO';
+    hasBreakoutCapability = false;
+    k2Guidance = 'ALLOW_TEST_UP_TO_MIDPOINT';
+  } else {
+    if (wallAhead.timeframe === 'H1' || (wallAhead.strength !== null && wallAhead.strength >= 0.65)) {
+      blockers.push('STRONG_HTF_WALL_AHEAD');
+    }
+    if (wallAhead.observedRejection === true || (wallAhead.rejections ?? 0) >= 2) {
+      blockers.push('WALL_HAS_REJECTION_HISTORY');
+    }
+    if (m5DirRelation !== 'FAVOR' || (m5DirEr !== null && m5DirEr < 0.25)) {
+      blockers.push('M5_DIR_NOT_ALIGNED_FOR_BREAKOUT');
+    }
+    if (entryForceScore === null || entryForceScore < 0.45) {
+      blockers.push('LOW_ENTRY_FORCE');
+    }
+    if (triggerEr === null || triggerEr < 0.30) {
+      blockers.push('LOW_EFFICIENCY_RATIO');
+    }
+    if (continuationCapacity === null || continuationCapacity < 0.55) {
+      blockers.push('LOW_CONTINUATION_CAPACITY');
+    }
+    if (impulseExhausted) {
+      blockers.push('IMPULSE_EXHAUSTION_DETECTED');
+    }
+    if (fakeoutProb > 0.25 || liquidityTrapRisk >= 0.45) {
+      blockers.push('HIGH_FAKEOUT_OR_TRAP_RISK');
+    }
+    if (wallAhead.role === 'OPPOSITE_LIMIT') {
+      blockers.push('LATERAL_OPPOSITE_BORDER_CAP');
+    }
+
+    const hasHardBlocker =
+      blockers.includes('STRONG_HTF_WALL_AHEAD') ||
+      blockers.includes('WALL_HAS_REJECTION_HISTORY') ||
+      blockers.includes('LATERAL_OPPOSITE_BORDER_CAP') ||
+      blockers.includes('IMPULSE_EXHAUSTION_DETECTED');
+
+    if (blockers.length === 0) {
+      verdict = 'CAPACIDAD_FAVORABLE';
+      hasBreakoutCapability = true;
+      k2Guidance = 'BREAKOUT_EXTENSION_PLAUSIBLE';
+    } else if (
+      !hasHardBlocker &&
+      entryForceScore !== null &&
+      entryForceScore >= 0.35 &&
+      continuationCapacity !== null &&
+      continuationCapacity >= 0.45
+    ) {
+      verdict = 'CAPACIDAD_CONDICIONAL';
+      hasBreakoutCapability = false;
+      k2Guidance = 'CAP_TP_BEFORE_WALL_AHEAD';
+    } else {
+      verdict = 'NO_POSEE_CAPACIDAD';
+      hasBreakoutCapability = false;
+      k2Guidance = 'CAP_TP_BEFORE_WALL_AHEAD';
+    }
+  }
+
+  return {
+    requires_wall_break_for_entry: false,
+    defended_wall: {
+      side,
+      wall_type: side === 'FLOOR' ? 'SUPPORT' : 'RESISTANCE',
+      timeframe: 'H1',
+      level_ref: side === 'FLOOR' ? canal.pisoLevelRef : canal.techoLevelRef,
+      zone_low: defendedZone[0],
+      zone_high: defendedZone[1],
+      invalidation_price: invalidationPrice,
+      breakout_pressure_against: breakoutPressureAgainst,
+    },
+    wall_ahead: {
+      exists: evaluatesWallAhead,
+      role: wallAhead.role,
+      timeframe: wallAhead.timeframe,
+      wall_type: wallAhead.wallType,
+      level_ref: wallAhead.levelRef,
+      price: wallAhead.price,
+      zone_low: wallAhead.zoneLow,
+      zone_high: wallAhead.zoneHigh,
+      strength: wallAhead.strength,
+      touches: wallAhead.touches,
+      rejections: wallAhead.rejections,
+      observed_rejection: wallAhead.observedRejection,
+      status: wallAhead.status,
+      distance_pips: roundPips(wallAhead.distPips),
+      distance_atr: distAtr,
+    },
+    breakout_capability_assessment: {
+      evaluates_wall_ahead: evaluatesWallAhead,
+      has_breakout_capability: hasBreakoutCapability,
+      capability_verdict: verdict,
+      capability_blockers: blockers,
+      k2_tp_guidance: k2Guidance,
+      evidence_snapshot: {
+        entry_force_score: entryForceScore,
+        trigger_efficiency_ratio: triggerEr,
+        continuation_capacity: continuationCapacity,
+        remaining_potential_pips: remainingPotentialPips,
+        projected_run_pips: projectedRunPips,
+        micro_force_score: microForceScore,
+        micro_directional_score: microDirectionalScore,
+        micro_efficiency_ratio: microEr,
+        m5_dir: m5Dir,
+        m5_dir_er: m5DirEr,
+        m5_dir_adx: m5DirAdx,
+        h1_dir: h1Dir,
+        fakeout_probability: fakeoutProb,
+        liquidity_trap_risk: liquidityTrapRisk,
+        atr_pips: roundPips(atrPips),
+      },
+    },
+  };
+}
+
+function isHostileRisk(riskState: Rec): boolean {
+  const env = asStr(riskState.environment_state)?.toLowerCase();
+  const rs = asStr(riskState.risk_state)?.toUpperCase();
+  if (env === 'hostile') return true;
+  if (rs === 'TOXIC_VOLATILITY' || rs === 'SYSTEMIC_RISK_ELEVATED' || rs === 'HIGH_DRAWDOWN_RISK') return true;
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// FUNCIÓN PRINCIPAL — FASE A (DETECCIÓN Y APROBACIÓN ORIGINAL)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+export function evaluateL01DefensaLimite(
+  input: L01DefensaLimiteInput,
+  configOverrides: Partial<L01DefensaLimiteConfig> = {},
+): NeuronaL01DefensaLimiteOutput {
+  const cfg: L01DefensaLimiteConfig = { ...DEFAULT_CONFIG, ...configOverrides };
+  const pip = input.pip_size && input.pip_size > 0 ? input.pip_size : cfg.pipSize;
+  const checks: L01Check[] = [];
+  const warnings: string[] = [];
+
+  // ── 1. DATA_INTEGRITY (validación estricta — sin valores faltantes permisivos)
+  const tr = asRec(input.trend_state);
+  const m5T = tr ? asRec(tr.operational_m5) : null;
+  const m15T = tr ? asRec(tr.tactical_m15) : null;
+  const h1T = tr ? asRec(tr.macro_h1) : null;
+  const st = asRec(input.structure_state);
+  const macroStruct = st ? asRec(st.macro) : null;
+  const tacStruct = st ? asRec(st.tactical) : null;
+  const opStruct = st ? asRec(st.operational) : null;
+  const tg = asRec(input.trigger_state);
+  const imp = tg ? asRec(tg.impulse) : null;
+  const td = imp ? asRec(imp.trigger_data) : null;
+  const ep = tg ? asRec(tg.entryPrecision) : null;
+  const ms = tg ? asRec(tg.microstructure) : null;
+  const ds = asRec(input.direction_state);
+  const dMicro = ds ? asRec(ds.micro) : null;
+  const dOp = ds ? asRec(ds.operational) : null;
+  const dMac = ds ? asRec(ds.macro) : null;
+  const risk = asRec(input.risk_state);
+  const lateralCtx = asRec(input.lateral_context);
+
+  const snapshotId = asStr(m5T?.snapshot_id) ?? asStr(tr?.snapshotId);
+  const currentPrice = m5T ? asNum(m5T.current_price) : null;
+  const currentAtr = m5T ? asNum(m5T.current_atr) : null;
+  const candleClosed = input.candle_closed !== false;
+
+  const exhaustionDetected = imp ? asBool(imp.exhaustion_detected) : null;
+  const isTriggerConfirmed = td ? asBool(td.is_trigger_confirmed) : null;
+  const trigMicroDirNorm = normalizeTriggerSide(td ? asStr(td.micro_direction) : null);
+  const timingScore = ep ? asNum(ep.execution_timing_score) : null;
+  const fakeoutProb = ms ? asNum(ms.fakeout_probability) : null;
+  const trapRisk = ms ? asNum(ms.liquidity_trap_risk) : null;
+  const manipRisk = ms ? asNum(ms.manipulation_risk) : null;
+  const microDirRaw = dMicro ? asStr(dMicro.micro_direction) : null;
+  const microDirNorm = normalizeTriggerSide(microDirRaw);
+  const microStateRaw = dMicro ? asStr(dMicro.micro_directional_state)?.toUpperCase() : null;
+  const microState: 'CLEAR' | 'FORMING' | 'NEUTRAL' | null =
+    microStateRaw === 'CLEAR' || microStateRaw === 'FORMING' || microStateRaw === 'NEUTRAL'
+      ? microStateRaw
+      : null;
+
+  const canal = resolveChannel(lateralCtx, macroStruct, cfg, pip);
+
+  const integrityOk =
+    Boolean(snapshotId) &&
+    candleClosed &&
+    currentPrice !== null && currentPrice > 0 &&
+    currentAtr !== null && currentAtr > 0 &&
+    canal !== null &&
+    risk !== null &&
+    exhaustionDetected !== null &&
+    isTriggerConfirmed !== null &&
+    trigMicroDirNorm !== null &&
+    timingScore !== null &&
+    fakeoutProb !== null &&
+    trapRisk !== null &&
+    manipRisk !== null &&
+    microDirNorm !== null &&
+    microState !== null;
+
+  checks.push({
+    id: 'DATA_INTEGRITY',
+    passed: integrityOk,
+    value: {
+      snapshotId,
+      candleClosed,
+      hasPrice: currentPrice !== null,
+      hasAtr: currentAtr !== null,
+      hasChannel: canal !== null,
+      hasRisk: risk !== null,
+      hasTrigger: isTriggerConfirmed !== null && exhaustionDetected !== null && trigMicroDirNorm !== null,
+      hasTiming: timingScore !== null,
+      hasMicrostructure: fakeoutProb !== null && trapRisk !== null && manipRisk !== null,
+      hasMicro: microDirNorm !== null && microState !== null,
+    },
+    threshold: 'ALL_REQUIRED_CLOSED_FIELDS_PRESENT',
+    source: 'capa5 + lateral_context',
+  });
+
+  if (!integrityOk || !snapshotId || currentPrice === null || currentAtr === null || !canal || !risk) {
+    return makeOutput({
+      status: 'NOT_APPLICABLE',
+      verdict: 'SIN_EVENTO_LIMITE',
+      reason: 'MISSING_CRITICAL_METADATA',
+      checks,
+      warnings,
+    });
+  }
+
+  // Idempotencia por mismo snapshotId en vigilancia activa
+  const prevGlobalClose = moduleState.lastGlobalClose;
+  if (moduleState.watch && moduleState.watch.lastSnapshotId === snapshotId && moduleState.watch.lastOutput) {
+    return moduleState.watch.lastOutput;
+  }
+
+  const updateGlobal = () => {
+    moduleState.lastGlobalSnapshotId = snapshotId;
+    moduleState.lastGlobalClose = currentPrice;
+  };
+
+  // ── 2. RISK_ENVIRONMENT
+  const hostile = isHostileRisk(risk);
+  checks.push({
+    id: 'RISK_ENVIRONMENT',
+    passed: !hostile,
+    value: { environment: asStr(risk.environment_state), risk_state: asStr(risk.risk_state) },
+    threshold: 'NOT_HOSTILE_OR_TOXIC',
+    source: 'risk_state',
+  });
+  if (hostile) {
+    moduleState.watch = null;
+    moduleState.closed = null;
+    updateGlobal();
+    return makeOutput({
+      status: 'NOT_APPLICABLE',
+      verdict: 'SIN_EVENTO_LIMITE',
+      reason: 'HOSTILE_ENVIRONMENT',
+      checks,
+      warnings,
+    });
+  }
+
+  // ── 3. LATERAL_REGIME_ACTIVE & CANAL VÁLIDO
+  const compressed = canal.anchoPips < cfg.minChannelWidthPips || canal.pisoZona[1] >= canal.techoZona[0];
+  if (compressed) {
+    moduleState.watch = null;
+    updateGlobal();
+    checks.push({
+      id: 'LATERAL_REGIME_ACTIVE',
+      passed: false,
+      value: { anchoPips: canal.anchoPips, pisoHigh: canal.pisoZona[1], techoLow: canal.techoZona[0] },
+      threshold: `ancho >= ${cfg.minChannelWidthPips}p & piso_zona[1] < techo_zona[0]`,
+      source: 'lateral_context/macro_range_zones',
+    });
+    return makeOutput({
+      status: 'NOT_APPLICABLE',
+      verdict: 'SIN_EVENTO_LIMITE',
+      reason: 'CHANNEL_TOO_COMPRESSED',
+      checks,
+      warnings,
+    });
+  }
+
+  const regimeActive = canal.estadoRegimen !== 'REGIMEN_TENDENCIAL';
+  if (!regimeActive) {
+    moduleState.watch = null;
+    updateGlobal();
+    checks.push({
+      id: 'LATERAL_REGIME_ACTIVE',
+      passed: false,
+      value: canal.estadoRegimen,
+      threshold: '!= REGIMEN_TENDENCIAL',
+      source: 'lateral_context.estado_regimen',
+    });
+    return makeOutput({
+      status: 'NOT_APPLICABLE',
+      verdict: 'SIN_EVENTO_LIMITE',
+      reason: 'LATERAL_REGIME_NOT_ACTIVE',
+      checks,
+      warnings,
+    });
+  }
+
+  const breakMargin = cfg.breakBufferAtr * currentAtr;
+  const fueraPiso = currentPrice < canal.pisoZona[0] - breakMargin;
+  const fueraTecho = currentPrice > canal.techoZona[1] + breakMargin;
+  if (fueraPiso || fueraTecho) {
+    moduleState.watch = null;
+    moduleState.closed = null;
+    updateGlobal();
+    checks.push({
+      id: 'LATERAL_REGIME_ACTIVE',
+      passed: false,
+      value: { currentPrice, fueraPiso, fueraTecho, breakMargin },
+      threshold: 'INSIDE_CHANNEL_OUTER_BUFFER',
+      source: 'trend_state.operational_m5.current_price vs canal_h1',
+    });
+    return makeOutput({
+      status: 'NOT_APPLICABLE',
+      verdict: 'LIMITE_ROTO',
+      reason: 'CHANNEL_BROKEN_OUTSIDE',
+      checks,
+      warnings,
+    });
+  }
+  checks.push({
+    id: 'LATERAL_REGIME_ACTIVE',
+    passed: true,
+    value: { estadoRegimen: canal.estadoRegimen, anchoPips: canal.anchoPips },
+    threshold: 'ACTIVE_AND_CONTAINED',
+    source: 'lateral_context + macro_range_zones',
+  });
+
+  // ── 4. LIMIT_ZONE_PROXIMITY_AND_SIDE (desempate inequívoco)
+  const span = Math.max(pip, canal.techoPrecio - canal.pisoPrecio);
+  const pctCanal = Number((((currentPrice - canal.pisoPrecio) / span) * 100).toFixed(2));
+  const distPisoPips = currentPrice <= canal.pisoZona[1] ? 0 : (currentPrice - canal.pisoZona[1]) / pip;
+  const distTechoPips = currentPrice >= canal.techoZona[0] ? 0 : (canal.techoZona[0] - currentPrice) / pip;
+  const distMidpointPips = Math.abs(currentPrice - canal.midpoint) / pip;
+
+  const inFloorZone = currentPrice >= canal.pisoZona[0] - breakMargin && currentPrice <= canal.pisoZona[1];
+  const inCeilingZone = currentPrice >= canal.techoZona[0] && currentPrice <= canal.techoZona[1] + breakMargin;
+  const inFloorProx = inFloorZone || (pctCanal <= cfg.limitBandPct && distPisoPips <= cfg.maxLimitDistancePips);
+  const inCeilingProx = inCeilingZone || (pctCanal >= 100 - cfg.limitBandPct && distTechoPips <= cfg.maxLimitDistancePips);
+
+  // Verificar rearme si había un ciclo cerrado esperando separación
+  if (moduleState.closed && moduleState.closed.awaitingRearmSeparation) {
+    const sepOk =
+      moduleState.closed.episodioId !== canal.episodioId ||
+      (moduleState.closed.limitSide === 'FLOOR'
+        ? distPisoPips >= cfg.rearmSeparationPips || pctCanal > 50
+        : distTechoPips >= cfg.rearmSeparationPips || pctCanal < 50);
+    if (sepOk) {
+      moduleState.closed = { ...moduleState.closed, awaitingRearmSeparation: false };
+    }
+  }
+
+  let candidateSide: 'FLOOR' | 'CEILING' | null = null;
+  if (moduleState.watch && moduleState.watch.episodioId === canal.episodioId) {
+    candidateSide = moduleState.watch.limitSide;
+  } else if (pctCanal < 50) {
+    candidateSide = inFloorProx ? 'FLOOR' : null;
+  } else if (pctCanal > 50) {
+    candidateSide = inCeilingProx ? 'CEILING' : null;
+  } else {
+    if (inFloorProx && !inCeilingProx) candidateSide = 'FLOOR';
+    else if (inCeilingProx && !inFloorProx) candidateSide = 'CEILING';
+    else if (inFloorProx && inCeilingProx) {
+      if (distPisoPips < distTechoPips) candidateSide = 'FLOOR';
+      else if (distTechoPips < distPisoPips) candidateSide = 'CEILING';
+      else {
+        updateGlobal();
+        checks.push({
+          id: 'LIMIT_ZONE_PROXIMITY_AND_SIDE',
+          passed: false,
+          value: { pctCanal, distPisoPips: roundPips(distPisoPips), distTechoPips: roundPips(distTechoPips) },
+          threshold: 'STRICT_SIDE_SELECTION',
+          source: 'canal_h1',
+        });
+        return makeOutput({
+          status: 'NOT_APPLICABLE',
+          verdict: 'SIN_EVENTO_LIMITE',
+          reason: 'AMBIGUOUS_CHANNEL_CENTER',
+          checks,
+          warnings,
+        });
+      }
+    }
+  }
+
+  if (!candidateSide) {
+    moduleState.watch = null;
+    updateGlobal();
+    checks.push({
+      id: 'LIMIT_ZONE_PROXIMITY_AND_SIDE',
+      passed: false,
+      value: { pctCanal, distPisoPips: roundPips(distPisoPips), distTechoPips: roundPips(distTechoPips) },
+      threshold: `pct <= ${cfg.limitBandPct}% or >= ${100 - cfg.limitBandPct}% & dist <= ${cfg.maxLimitDistancePips}p`,
+      source: 'canal_h1',
+    });
+    return makeOutput({
+      status: 'NOT_APPLICABLE',
+      verdict: 'SIN_EVENTO_LIMITE',
+      reason: 'NOT_AT_CHANNEL_LIMIT',
+      checks,
+      warnings,
+    });
+  }
+
+  const direction: 'BUY' | 'SELL' = candidateSide === 'FLOOR' ? 'BUY' : 'SELL';
+  const defendedZone = candidateSide === 'FLOOR' ? canal.pisoZona : canal.techoZona;
+  const distLimitPips = candidateSide === 'FLOOR' ? distPisoPips : distTechoPips;
+  const inZoneNow = candidateSide === 'FLOOR' ? inFloorZone : inCeilingZone;
+
+  // Bloqueo anti-duplicación si mismo ciclo/borde aún no se separó >= rearmSeparationPips
+  if (
+    !moduleState.watch &&
+    moduleState.closed &&
+    moduleState.closed.awaitingRearmSeparation &&
+    moduleState.closed.episodioId === canal.episodioId &&
+    moduleState.closed.limitSide === candidateSide
+  ) {
+    updateGlobal();
+    checks.push({
+      id: 'ANTI_DUPLICATION',
+      passed: false,
+      value: { closedCycleId: moduleState.closed.touchCycleId, distLimitPips: roundPips(distLimitPips) },
+      threshold: `rearmSeparationPips >= ${cfg.rearmSeparationPips}`,
+      source: 'L01_module_state',
+    });
+    return makeOutput({
+      status: 'NOT_APPLICABLE',
+      verdict: 'SIN_EVENTO_LIMITE',
+      reason: 'EVENT_ALREADY_HANDLED',
+      checks,
+      warnings,
+    });
+  }
+
+  // Crear o avanzar el ciclo de vigilancia explícito
+  let watch = moduleState.watch;
+  const prevCloseForCompare = watch ? watch.lastClose : prevGlobalClose;
+  if (!watch || watch.episodioId !== canal.episodioId || watch.limitSide !== candidateSide) {
+    watch = {
+      touchCycleId: `${canal.episodioId ?? 'NO_EP'}|${candidateSide}|${snapshotId}`,
+      episodioId: canal.episodioId,
+      limitSide: candidateSide,
+      firstTouchSnapshotId: snapshotId,
+      lastSnapshotId: snapshotId,
+      candlesWatched: 1,
+      lastZoneTouchCandle: inZoneNow ? 1 : null,
+      touchedZoneAtLeastOnce: inZoneNow,
+      extremeTestClose: currentPrice,
+      lastClose: currentPrice,
+      lastOutput: null,
+    };
+  } else {
+    watch.candlesWatched += 1;
+    watch.lastSnapshotId = snapshotId;
+    if (inZoneNow) {
+      watch.touchedZoneAtLeastOnce = true;
+      watch.lastZoneTouchCandle = watch.candlesWatched;
+    }
+    watch.extremeTestClose =
+      candidateSide === 'FLOOR'
+        ? Math.min(watch.extremeTestClose, currentPrice)
+        : Math.max(watch.extremeTestClose, currentPrice);
+    watch.lastClose = currentPrice;
+  }
+  moduleState.watch = watch;
+
+  const closeCycle = (reason: L01NotApplicableReason, verdict: L01Verdict, linkedEvId: string | null = null) => {
+    moduleState.closed = {
+      touchCycleId: watch!.touchCycleId,
+      limitSide: candidateSide!,
+      episodioId: canal.episodioId,
+      linkedEventMemoryId: linkedEvId,
+      awaitingRearmSeparation: true,
+    };
+    moduleState.watch = null;
+    updateGlobal();
+    return makeOutput({
+      status: 'NOT_APPLICABLE',
+      verdict,
+      reason,
+      checks,
+      warnings,
+    });
+  };
+
+  checks.push({
+    id: 'LIMIT_ZONE_PROXIMITY_AND_SIDE',
+    passed: true,
+    value: {
+      limitSide: candidateSide,
+      direction,
+      pctCanal,
+      distLimitPips: roundPips(distLimitPips),
+      candlesWatched: watch.candlesWatched,
+      touchCycleId: watch.touchCycleId,
+    },
+    threshold: `pct<=${cfg.limitBandPct}%/>=${100 - cfg.limitBandPct}% & dist<=${cfg.maxLimitDistancePips}p`,
+    source: 'canal_h1',
+  });
+
+  // Expiración de ventana máxima de vigilancia (vela > maxLimitWatchCandles)
+  if (watch.candlesWatched > cfg.maxLimitWatchCandles) {
+    checks.push({
+      id: 'WATCH_WINDOW',
+      passed: false,
+      value: watch.candlesWatched,
+      threshold: `<= ${cfg.maxLimitWatchCandles}`,
+      source: 'L01_module_state',
+    });
+    return closeCycle('NO_RESOLUTION_IN_WINDOW', 'SIN_RESOLUCION');
+  }
+
+  // ── 5. NO_CHASE_INTO_MIDPOINT
+  const chaseDenom =
+    candidateSide === 'FLOOR'
+      ? Math.max(pip, canal.midpoint - canal.pisoZona[1])
+      : Math.max(pip, canal.techoZona[0] - canal.midpoint);
+  const chaseFrac =
+    candidateSide === 'FLOOR'
+      ? currentPrice <= canal.pisoZona[1]
+        ? 0
+        : (currentPrice - canal.pisoZona[1]) / chaseDenom
+      : currentPrice >= canal.techoZona[0]
+        ? 0
+        : (canal.techoZona[0] - currentPrice) / chaseDenom;
+  const crossedMidpoint = candidateSide === 'FLOOR' ? currentPrice >= canal.midpoint : currentPrice <= canal.midpoint;
+  const chaseTooLate = crossedMidpoint || chaseFrac > cfg.maxChaseMidpointFraction;
+
+  checks.push({
+    id: 'NO_CHASE_INTO_MIDPOINT',
+    passed: !chaseTooLate,
+    value: { chaseFrac: roundPips(chaseFrac), crossedMidpoint },
+    threshold: `<= ${cfg.maxChaseMidpointFraction}`,
+    source: 'canal_h1.midpoint',
+  });
+  if (chaseTooLate) {
+    return closeCycle('CHASE_TOO_LATE', 'SIN_RESOLUCION');
+  }
+
+  // ── 6. LIMIT_REJECTION_EVIDENCE (Descarte de ruptura + Evidencia A / Evidencia B endurecida)
+  const macroBp = macroStruct ? asRec(macroStruct.macro_breakout_pressure) : null;
+  const opBp = opStruct ? asRec(opStruct.breakout_pressure) : null;
+  const breakoutAgainst =
+    candidateSide === 'FLOOR'
+      ? macroBp?.bearish_bos === true || (opBp?.bearish_bos === true && currentPrice <= canal.pisoZona[1])
+      : macroBp?.bullish_bos === true || (opBp?.bullish_bos === true && currentPrice >= canal.techoZona[0]);
+
+  if (breakoutAgainst) {
+    checks.push({
+      id: 'BREAKOUT_PRESSURE_AGAINST',
+      passed: false,
+      value: { macroBp, opBp, currentPrice },
+      threshold: 'NO_BOS_AGAINST_DEFENDED_LIMIT',
+      source: 'structure_state.macro/operational.breakout_pressure',
+    });
+    return closeCycle('LIMIT_REJECTED_BREAKOUT', 'LIMITE_ROTO');
+  }
+
+  const emMatch = findMatchingRejectionEvent(input.event_memory, candidateSide, defendedZone, cfg, pip);
+  if (emMatch && moduleState.closed?.linkedEventMemoryId === emMatch.eventId) {
+    updateGlobal();
+    checks.push({
+      id: 'ANTI_DUPLICATION',
+      passed: false,
+      value: { eventMemoryId: emMatch.eventId },
+      threshold: 'NEW_EVENT_MEMORY_ID',
+      source: 'event_memory',
+    });
+    return makeOutput({
+      status: 'NOT_APPLICABLE',
+      verdict: 'SIN_EVENTO_LIMITE',
+      reason: 'EVENT_ALREADY_HANDLED',
+      checks,
+      warnings,
+    });
+  }
+
+  const touchFresh =
+    watch.touchedZoneAtLeastOnce &&
+    watch.lastZoneTouchCandle !== null &&
+    watch.candlesWatched - watch.lastZoneTouchCandle <= cfg.zoneTouchMemoryBars;
+  const reclaimedInnerBorder =
+    candidateSide === 'FLOOR' ? currentPrice > canal.pisoZona[1] : currentPrice < canal.techoZona[0];
+  const closeMovedInward =
+    prevCloseForCompare !== null &&
+    (candidateSide === 'FLOOR' ? currentPrice > prevCloseForCompare : currentPrice < prevCloseForCompare);
+  const hasZoneReclaim = touchFresh && reclaimedInnerBorder && closeMovedInward;
+
+  const hasDefenseEvidence = Boolean(emMatch) || hasZoneReclaim;
+  const evidenceSource:
+    | 'EVENT_MEMORY_REJECTION'
+    | 'ZONE_RECLAIM_INWARD'
+    | 'EVENT_MEMORY_AND_ZONE_RECLAIM'
+    | null =
+    emMatch && hasZoneReclaim
+      ? 'EVENT_MEMORY_AND_ZONE_RECLAIM'
+      : emMatch
+        ? 'EVENT_MEMORY_REJECTION'
+        : hasZoneReclaim
+          ? 'ZONE_RECLAIM_INWARD'
+          : null;
+
+  checks.push({
+    id: 'LIMIT_REJECTION_EVIDENCE',
+    passed: hasDefenseEvidence,
+    value: {
+      evidenceSource,
+      eventMemory: emMatch,
+      touchFresh,
+      reclaimedInnerBorder,
+      closeMovedInward,
+      prevCloseForCompare,
+    },
+    threshold: 'EVENT_MEMORY_REJECTION || (touchFresh && reclaimedInnerBorder && closeMovedInward)',
+    source: 'event_memory + operational_m5.current_price',
+  });
+
+  if (!hasDefenseEvidence) {
+    const waiting: L01WaitingFor[] = watch.touchedZoneAtLeastOnce && !reclaimedInnerBorder
+      ? ['ZONE_RECLAIM_INWARD']
+      : ['LIMIT_REJECTION'];
+    updateGlobal();
+    const out = makeOutput({
+      status: 'SEEKING_ENTRY',
+      verdict: 'EN_VIGILANCIA_LIMITE',
+      waitingFor: waiting,
+      seekingDirection: direction,
+      checks,
+      warnings,
+    });
+    watch.lastOutput = out;
+    return out;
+  }
+
+  // ── 7. INWARD_SPACE_AND_REFERENCES_CHECK
+  const wallAhead = collectInwardObstacles({
+    direction,
+    refPrice: currentPrice,
+    canal,
+    opStruct,
+    tacStruct,
+    macroStruct,
+    cfg,
+    pip,
+  });
+  const freeSpacePips = roundPips(wallAhead.distPips);
+  const spaceOk = freeSpacePips >= cfg.minInwardSpacePips;
+  const invalidationPrice =
+    candidateSide === 'FLOOR'
+      ? Math.min(canal.pisoZona[0], watch.extremeTestClose)
+      : Math.max(canal.techoZona[1], watch.extremeTestClose);
+
+  checks.push({
+    id: 'INWARD_SPACE_CHECK',
+    passed: spaceOk,
+    value: {
+      freeSpacePips,
+      wallAheadRole: wallAhead.role,
+      wallAheadRef: wallAhead.levelRef,
+      wallAheadTimeframe: wallAhead.timeframe,
+      targetReferencePrice: wallAhead.edge,
+    },
+    threshold: `>= ${cfg.minInwardSpacePips}p`,
+    source: 'structure_state + canal_h1',
+  });
+  if (!spaceOk) {
+    return closeCycle('NO_SPACE_FOR_SCALP', 'SIN_EVENTO_LIMITE', emMatch?.eventId ?? null);
+  }
+
+  // ── 8. INWARD_TRIGGER_AND_MICRO (autoridad explícita)
+  const expectedTrigDir = direction === 'BUY' ? 'BULL' : 'BEAR';
+  const trigAligned =
+    isTriggerConfirmed === true &&
+    trigMicroDirNorm === expectedTrigDir &&
+    exhaustionDetected === false &&
+    timingScore! >= cfg.minTimingScore;
+
+  const microAligned =
+    microDirNorm === expectedTrigDir &&
+    (microState === 'CLEAR' || (microState === 'FORMING' && Boolean(emMatch)));
+
+  const microClean =
+    fakeoutProb! <= cfg.maxFakeoutProbability &&
+    trapRisk! < cfg.maxMicrostructureRisk &&
+    manipRisk! < cfg.maxMicrostructureRisk;
+
+  checks.push({
+    id: 'INWARD_TRIGGER_AND_MICRO',
+    passed: trigAligned && microAligned && microClean,
+    value: {
+      isTriggerConfirmed,
+      trigMicroDirNorm,
+      exhaustionDetected,
+      timingScore,
+      microDirNorm,
+      microState,
+      fakeoutProb,
+      trapRisk,
+      manipRisk,
+    },
+    threshold: `trig=${expectedTrigDir}&conf&!exh&timing>=${cfg.minTimingScore} | micro=${expectedTrigDir}&CLEAR(or FORMING+EM) | fake<=${cfg.maxFakeoutProbability}`,
+    source: 'trigger_state + direction_state.micro',
+  });
+
+  if (!trigAligned || !microAligned || !microClean) {
+    const waiting: L01WaitingFor[] = [];
+    if (!trigAligned) waiting.push('TRIGGER_CONFIRMATION');
+    if (!microAligned) waiting.push('MICRO_DIRECTION_INWARD');
+    if (!microClean) waiting.push('MICROSTRUCTURE_CLEAN');
+    updateGlobal();
+    const out = makeOutput({
+      status: 'SEEKING_ENTRY',
+      verdict: 'EN_VIGILANCIA_LIMITE',
+      waitingFor: waiting,
+      seekingDirection: direction,
+      checks,
+      warnings,
+    });
+    watch.lastOutput = out;
+    return out;
+  }
+
+  // ── 9. Contexto informativo (M15_TREND y M5_DIR NO vetan Fase A)
+  const h1TrendStr = asStr(h1T?.macro_trend_direction) ?? 'N/A';
+  const m15TrendStr = asStr(m15T?.trend_direction) ?? 'LATERAL';
+  const m15TrendRelation: 'FAVOR' | 'CONTRA' | 'LATERAL' =
+    m15TrendStr === 'ALCISTA'
+      ? direction === 'BUY'
+        ? 'FAVOR'
+        : 'CONTRA'
+      : m15TrendStr === 'BAJISTA'
+        ? direction === 'SELL'
+          ? 'FAVOR'
+          : 'CONTRA'
+        : 'LATERAL';
+
+  const m5Dir = normalizeSimpleDir(dOp?.direction);
+  const m5DirRelation: 'FAVOR' | 'CONTRA' | 'NEUTRAL' =
+    m5Dir === 'BULL'
+      ? direction === 'BUY'
+        ? 'FAVOR'
+        : 'CONTRA'
+      : m5Dir === 'BEAR'
+        ? direction === 'SELL'
+          ? 'FAVOR'
+          : 'CONTRA'
+        : 'NEUTRAL';
+
+  const m5DirPers = dOp ? asRec(dOp.directional_persistence) : null;
+  const m5DirStr = dOp ? asRec(dOp.directional_strength) : null;
+  const m5DirEr = m5DirPers ? asNum(m5DirPers.efficiency_ratio) : null;
+  const m5DirAdx = m5DirStr ? asNum(m5DirStr.adx) : null;
+  const h1Dir = normalizeSimpleDir(dMac?.direction);
+
+  if (m15TrendRelation === 'CONTRA') warnings.push('M15_TREND_AGAINST_INFO_ONLY');
+  if (m5DirRelation === 'CONTRA') warnings.push('M5_DIR_NOT_TURNED_YET_INFO_ONLY');
+
+  const breakoutMeta = buildBreakoutMetadata({
+    side: candidateSide,
+    canal,
+    invalidationPrice,
+    breakoutPressureAgainst: false,
+    wallAhead,
+    atrPips: currentAtr / pip,
+    entryForceScore: imp ? asNum(imp.entry_force_score) : null,
+    triggerEr: imp ? asNum(imp.efficiency_ratio) : null,
+    continuationCapacity: imp ? asNum(imp.continuation_capacity) : null,
+    remainingPotentialPips: imp ? asNum(imp.remaining_potential_pips) : null,
+    projectedRunPips: imp ? asNum(imp.projected_run_pips) : null,
+    microForceScore: td ? asNum(td.micro_force_score) : null,
+    microDirectionalScore: dMicro ? asNum(dMicro.micro_directional_score) : null,
+    microEr: dMicro ? asNum(dMicro.micro_efficiency_ratio) : null,
+    impulseExhausted: exhaustionDetected!,
+    m5Dir,
+    m5DirRelation,
+    m5DirEr,
+    m5DirAdx,
+    h1Dir,
+    fakeoutProb: fakeoutProb!,
+    liquidityTrapRisk: trapRisk!,
+  });
+
+  const touchCycleId = watch.touchCycleId;
+  const candlesWatched = watch.candlesWatched;
+
+  // Cerrar ciclo tras emitir ENTRY_FOUND (anti-duplicación hasta separación >= rearmSeparationPips)
+  moduleState.closed = {
+    touchCycleId,
+    limitSide: candidateSide,
+    episodioId: canal.episodioId,
+    linkedEventMemoryId: emMatch?.eventId ?? null,
+    awaitingRearmSeparation: true,
+  };
+  moduleState.watch = null;
+  updateGlobal();
+
+  const verdict: L01Verdict =
+    candidateSide === 'FLOOR' ? 'DEFENSA_PISO_CONFIRMADA' : 'DEFENSA_TECHO_CONFIRMADA';
+
+  return makeOutput({
+    status: 'ENTRY_FOUND',
+    verdict,
+    entry: {
+      direction,
+      motivo: 'H1_LIMIT_DEFENSE_INWARD',
+      why: `Defensa de ${candidateSide === 'FLOOR' ? 'piso' : 'techo'} H1 (${evidenceSource}) con gatillo y micro hacia el interior; espacio libre=${freeSpacePips}p hasta ${wallAhead.role}.`,
+      reference_price: currentPrice,
+      touch_cycle_id: touchCycleId,
+      channel_context: {
+        episodio_id: canal.episodioId,
+        estado_regimen: canal.estadoRegimen,
+        limit_side: candidateSide,
+        limit_zone: defendedZone,
+        midpoint: canal.midpoint,
+        pct_canal: pctCanal,
+        dist_limit_pips: roundPips(distLimitPips),
+        dist_midpoint_pips: roundPips(distMidpointPips),
+        next_internal_wall_ref: wallAhead.role !== 'MIDPOINT' ? wallAhead.levelRef : null,
+        next_internal_wall_dist_pips: wallAhead.role !== 'MIDPOINT' ? freeSpacePips : null,
+      },
+      rejection_evidence: {
+        source: evidenceSource!,
+        event_memory_id: emMatch?.eventId ?? null,
+        event_memory_bars_ago: emMatch?.barsAgo ?? null,
+        candles_watched: candlesWatched,
+      },
+      context: {
+        h1_trend: h1TrendStr,
+        h1_direction: h1Dir !== 'N/A' ? h1Dir : null,
+        m15_trend_relation: m15TrendRelation,
+        m5_dir_relation: m5DirRelation,
+        m5_dir_er: m5DirEr,
+        micro_state: microState!,
+        trigger_fakeout_prob: fakeoutProb!,
+      },
+      k2_references: {
+        invalidation_price: invalidationPrice,
+        target_reference_price: wallAhead.edge,
+        free_space_pips: freeSpacePips,
+        free_inward_space_pips: freeSpacePips,
+        limiting_wall_context: wallAhead.timeframe,
+        limiting_wall_role: wallAhead.role,
+      },
+      wall_breakout_metadata: breakoutMeta,
+    },
+    checks,
+    warnings,
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// FASE B — EVALUACIÓN POSTERIOR CAUSAL (EMPIEZA ESTRICTAMENTE EN t + 1)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+export function evaluateL01PostEntryPhaseB(input: L01PostEntryPhaseBInput): L01PostEntryPhaseBReport {
+  const pip = input.pip_size && input.pip_size > 0 ? input.pip_size : 0.0001;
+  const isBuy = input.direction === 'BUY';
+  const closes = input.subsequent_closes.filter((c) => typeof c === 'number' && Number.isFinite(c));
+
+  const calcHorizon = (horizon: number): { mfe: number | null; mae: number | null } => {
+    if (closes.length === 0) return { mfe: null, mae: null };
+    const slice = closes.slice(0, horizon);
+    let maxFav = 0;
+    let maxAdv = 0;
+    for (const p of slice) {
+      const fav = ((isBuy ? p - input.reference_price : input.reference_price - p) / pip);
+      const adv = ((isBuy ? input.reference_price - p : p - input.reference_price) / pip);
+      if (fav > maxFav) maxFav = fav;
+      if (adv > maxAdv) maxAdv = adv;
+    }
+    return { mfe: roundPips(maxFav), mae: roundPips(maxAdv) };
+  };
+
+  const h6 = calcHorizon(6);
+  const h12 = calcHorizon(12);
+
+  let reachedTarget = false;
+  let reachedMidpoint = false;
+  let localInvalidated = false;
+
+  for (const p of closes) {
+    if (isBuy) {
+      if (p < input.invalidation_price) localInvalidated = true;
+      if (p >= input.target_reference_price) reachedTarget = true;
+      if (p >= input.midpoint) reachedMidpoint = true;
+    } else {
+      if (p > input.invalidation_price) localInvalidated = true;
+      if (p <= input.target_reference_price) reachedTarget = true;
+      if (p <= input.midpoint) reachedMidpoint = true;
+    }
+  }
+
+  const macroBroken = input.macro_regime_state === 'REGIMEN_TENDENCIAL';
+  let resolution: L01PostEntryPhaseBReport['resolution'] = 'EN_CURSO';
+  if (macroBroken) resolution = 'SALIDA_MACRO_CANAL';
+  else if (localInvalidated) resolution = 'RECHAZO_INVALIDADO';
+  else if (reachedTarget) resolution = 'OBJETIVO_ALCANZADO';
+
+  return {
+    touch_cycle_id: input.touch_cycle_id,
+    direction: input.direction,
+    reference_price: input.reference_price,
+    entry_snapshot_id: input.entry_snapshot_id,
+    bars_observed_after_entry: closes.length,
+    mfe_6_pips: h6.mfe,
+    mae_6_pips: h6.mae,
+    mfe_12_pips: h12.mfe,
+    mae_12_pips: h12.mae,
+    reached_target_wall_ahead: reachedTarget,
+    reached_midpoint: reachedMidpoint,
+    m5_dir_aligned_later: Boolean(input.m5_dir_aligned_later),
+    local_rebound_invalidated: localInvalidated,
+    macro_channel_broken: macroBroken,
+    resolution,
+  };
+}
