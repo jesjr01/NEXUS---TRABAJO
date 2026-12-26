@@ -1,27 +1,55 @@
 /**
- * L01_DefensaLimite.ts — CAPA 6 — FAMILIA LATERAL — NEXUS EUR/USD (M5 en marco H1 lateral)
+ * L01_DefensaLimite.ts — CAPA 6 — FAMILIA LATERAL — NEXUS EUR/USD (M5 dentro de canal H1 lateral)
  *
- * Primera neurona especializada de la familia LATERAL (`FAMILIAS_NEURONAS_CAPA6.LATERAL`).
- * NO está conectada automáticamente al pipeline; archivo autónomo listo para integración.
+ * FASE A — EVENTO ORIGINAL
+ *   Detecta la defensa del piso/techo H1 y aprueba BUY/SELL hacia el interior.
+ *   La evaluación posterior de ruptura NO veta ni reescribe ENTRY_FOUND.
  *
- * Especialidad única:
- *   Detectar la defensa real del límite del canal H1 lateral (piso o techo) con
- *   evidencia de rechazo (`EventMemory` o recuperación estricta de la zona límite
- *   hacia el interior) + confirmación temprana (`Trigger` + `MicroDirection` +
- *   microestructura limpia), emitiendo `BUY` desde piso o `SELL` desde techo
- *   hacia el interior del canal.
+ * ETAPA 2 — EVALUACIÓN DEL MISMO EVENTO
+ *   buildGroupedWallGeometry() agrupa el primer obstáculo como zona completa,
+ *   conservando confluencias y referencias M5/M15/H1.
+ *   evaluateL01ExpansionBreakout() calcula dos rutas independientes:
+ *     A) espacio neto hasta near_edge; no exige ruptura;
+ *     B) expansión neta después de far_edge + buffer.
+ *   Solo utiliza remaining_potential_pips si impulse_side coincide con L01.direction.
+ *   projected_run_pips contiene el tramo ya consumido y NUNCA es potencial futuro.
  *
- * Principios cerrados (ver `L01_DefensaLimite_DISENO.md` v3):
- *   - Solo cierres M5 (`current_price` con `candle_closed !== false`).
- *   - NO veta por `M15_TREND` ni `M5_DIR` (40 velas) en contra en Fase A:
- *     esos contextos se reportan en `entry.context` y en `wall_breakout_metadata`.
- *   - Emite `wall_breakout_metadata` para ayudar a K2 y al futuro sistema de
- *     ruptura por neurona a distinguir si el impulso posee o no capacidad para
- *     romper el muro delante (`wall_ahead`).
- *   - Incluye `evaluateL01PostEntryPhaseB` causal (medición estricta desde `t + 1`).
- *   - Síncrona, sin I/O, sin modificar otros módulos.
+ * AUTORIDAD ÚNICA
+ *   expansion_breakout_evaluation es la única autoridad de capacidad, razones y guía K2.
+ *   wall_breakout_metadata se conserva como contrato heredado/compatibilidad y debe
+ *   copiar la evaluación canónica; no puede contener reglas ni vetos independientes.
+ *
+ * FASE B — VERIFICACIÓN POSTERIOR
+ *   - Solo cierres M5 posteriores a entry_snapshot_id (t+1 en adelante).
+ *   - wall_geometry es obligatorio: near_edge, far_edge y break_buffer_pips.
+ *   - Tocar near_edge significa PRUEBA_DE_ZONA, nunca objetivo ni ruptura.
+ *   - La zona se supera con cierre más allá de far_edge + buffer.
+ *   - La aceptación requiere cierres consecutivos más allá del buffer.
+ *   - Retest: regreso al buffer sin reentrar en la zona; no equivale a fallo.
+ *   - Fallo tras ruptura: cierre que reingresa en la zona ya superada.
+ *   - Se permiten intentos posteriores y se conservan los contadores históricos.
+ *   - CONTINUIDAD_POSTERIOR requiere aceptación previa y >5 pips netos posteriores,
+ *     con costes completos disponibles.
+ *
+ * LÍMITES Y DATOS
+ *   - remaining_potential_pips es una estimación cinemática, NO una probabilidad.
+ *   - OrderFlow/tick-volume de broker es auxiliar; no confirma ruptura por sí solo.
+ *   - Costes ausentes no equivalen a cero: el neto queda NO EVALUABLE.
+ *   - Fuerza/rechazos/temporalidad del muro son contexto, no veto automático por H1.
+ *   - Motores y clusters siguen puros; no se añade memoria dentro de ellos.
+ *   - El responsable externo debe conservar touch_cycle_id, snapshot_id, muro y cierres
+ *     posteriores para alimentar Fase B. Las funciones de esta neurona son síncronas.
+ *   - Este archivo sigue autónomo: no implica integración automática en Capa 6.
+ *
+ * NOTAS DE MANTENIMIENTO PARA FUTURAS IA
+ *   - No mezclar la defensa original con la predicción de ruptura.
+ *   - NO_EVALUABLE/CAPACIDAD_INSUFICIENTE de ruptura no rechaza ENTRY_FOUND.
+ *   - reached_target_wall_ahead es alias histórico de wall_zone_cleared: requiere
+ *     superar far_edge + buffer; tocar near_edge no lo activa.
+ *   - retest_observed no significa fallo; consultar retest_confirmed y latest_attempt_state.
+ *   - Revisar DEFAULT_CONFIG, T01..T17 y L01_DefensaLimite_PLAN_MEJORAS_ETAPA2.md
+ *     antes de cambiar fórmulas, umbrales o semántica de estados.
  */
-
 // ═══════════════════════════════════════════════════════════════════════════════
 // TIPOS Y CONTRATO DE SALIDA (FIJADO v3)
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -79,8 +107,23 @@ export type L01BreakoutBlocker =
   | 'LOW_CONTINUATION_CAPACITY'
   | 'IMPULSE_EXHAUSTION_DETECTED'
   | 'HIGH_FAKEOUT_OR_TRAP_RISK'
-  | 'LATERAL_OPPOSITE_BORDER_CAP';
+  | 'LATERAL_OPPOSITE_BORDER_CAP'
+  | 'IMPULSE_DIRECTION_NOT_ALIGNED'
+  | 'IMPULSE_DIRECTION_NOT_AVAILABLE'
+  | 'EXECUTION_COSTS_INCOMPLETE'
+  | 'REMAINING_POTENTIAL_UNAVAILABLE'
+  | 'POST_WALL_EXPANSION_INSUFFICIENT'
+  | 'POST_WALL_EXPANSION_BELOW_MINIMUM'
+  | 'M5_DIRECTION_PERSISTENCE_UNAVAILABLE'
+  | 'ENTRY_FORCE_UNAVAILABLE'
+  | 'TRIGGER_EFFICIENCY_UNAVAILABLE'
+  | 'CONTINUATION_CAPACITY_UNAVAILABLE'
+  | 'NO_STRUCTURAL_WALL_AHEAD';
 
+/**
+ * @deprecated Compatibilidad solamente. Capacidad, bloqueadores y guía K2 se copian
+ * de expansion_breakout_evaluation. No añadir aquí una segunda lógica de decisión.
+ */
 export interface L01WallBreakoutMetadata {
   /** L01 entra por rechazo en espacio libre interior, no apostando por ruptura de frontera. */
   requires_wall_break_for_entry: false;
@@ -110,6 +153,12 @@ export interface L01WallBreakoutMetadata {
     status: string | null;
     distance_pips: number;
     distance_atr: number;
+    near_edge: number;
+    far_edge: number;
+    zone_width_pips: number;
+    dist_to_far_pips: number;
+    confluent_timeframes: L01WallContext[];
+    source_refs: string[];
   };
   breakout_capability_assessment: {
     evaluates_wall_ahead: boolean;
@@ -118,6 +167,7 @@ export interface L01WallBreakoutMetadata {
       | 'NO_POSEE_CAPACIDAD'
       | 'CAPACIDAD_CONDICIONAL'
       | 'CAPACIDAD_FAVORABLE'
+      | 'NO_EVALUABLE'
       | 'NO_APLICA_ESPACIO_ABIERTO';
     capability_blockers: L01BreakoutBlocker[];
     k2_tp_guidance:
@@ -140,6 +190,8 @@ export interface L01WallBreakoutMetadata {
       fakeout_probability: number;
       liquidity_trap_risk: number;
       atr_pips: number;
+      impulse_side: 'BULL' | 'BEAR' | 'NEUTRAL' | 'N/A';
+      impulse_direction_validity: L01ImpulseDirectionValidity;
     };
   };
 }
@@ -157,13 +209,27 @@ export type L01BreakoutCapacityState =
   | 'CAPACIDAD_FAVORABLE';
 
 export type L01BreakoutMonitoringState =
+  | 'NO_EVALUABLE_SIN_GEOMETRIA'
   | 'APROXIMACION'
   | 'PRUEBA_DE_ZONA'
   | 'INTENTO_DE_RUPTURA'
   | 'INTENTO_RECHAZADO'
   | 'ZONA_SUPERADA'
+  | 'RETEST_PENDIENTE'
+  | 'RETEST_CONFIRMADO'
   | 'RUPTURA_ACEPTADA'
   | 'RUPTURA_FALLIDA'
+  | 'CONTINUIDAD_POSTERIOR';
+
+export type L01BreakoutAttemptState =
+  | 'SIN_INTENTO'
+  | 'INTENTO_EN_ZONA'
+  | 'ZONA_SUPERADA'
+  | 'RETEST_PENDIENTE'
+  | 'RETEST_CONFIRMADO'
+  | 'ACEPTADA'
+  | 'RECHAZADA_ANTES_DE_SUPERAR'
+  | 'FALLIDA_DESPUES_DE_SUPERAR'
   | 'CONTINUIDAD_POSTERIOR';
 
 export interface L01GroupedWallGeometry {
@@ -219,6 +285,8 @@ export interface L01ExpansionBreakoutEvaluation {
     exceeds_5p_post_wall: boolean | null;
   };
   breakout_capability: L01BreakoutCapacityState;
+  /** Motivos diagnósticos de la misma evaluación que produce breakout_capability. */
+  capability_reasons: L01BreakoutBlocker[];
   k2_tp_guidance:
     | 'CAP_TP_BEFORE_WALL_AHEAD'
     | 'ALLOW_TEST_UP_TO_MIDPOINT'
@@ -234,6 +302,12 @@ export interface L01ExpansionBreakoutEvaluation {
     max_post_wall_pips: number;
     failed_after_clear: boolean;
     rejected_without_clear: boolean;
+    attempt_count: number;
+    rejected_attempt_count: number;
+    failed_after_clear_count: number;
+    latest_attempt_state: L01BreakoutAttemptState;
+    retest_confirmed: boolean;
+    current_acceptance_streak: number;
   };
 }
 
@@ -310,6 +384,7 @@ export interface L01PostEntryPhaseBInput {
   reference_price: number;
   entry_snapshot_id: string;
   invalidation_price: number;
+  /** Referencia de TP pre-muro para compatibilidad/K2. Nunca se usa para declarar ruptura. */
   target_reference_price: number;
   midpoint: number;
   /** Cierres M5 ESTRICTAMENTE posteriores a la vela de entrada (empiezan en t + 1). */
@@ -318,8 +393,11 @@ export interface L01PostEntryPhaseBInput {
   macro_regime_state?: L01RegimenEstado;
   /** Si Dirección M5 llegó a alinearse en velas posteriores. */
   m5_dir_aligned_later?: boolean;
-  /** Geometría agrupada del primer muro (Anexo v4) para distinguir PRUEBA, INTENTO_RECHAZADO, ZONA_SUPERADA, RUPTURA_ACEPTADA, RUPTURA_FALLIDA y CONTINUIDAD_POSTERIOR. */
-  wall_geometry?: Pick<L01GroupedWallGeometry, 'near_edge' | 'far_edge' | 'break_buffer_pips'> | null;
+  /**
+   * Geometría agrupada OBLIGATORIA. BUY: near_edge <= far_edge.
+   * SELL: near_edge >= far_edge. Ausencia/invalidez => NO_EVALUABLE_SIN_GEOMETRIA.
+   */
+  wall_geometry: Pick<L01GroupedWallGeometry, 'near_edge' | 'far_edge' | 'break_buffer_pips'>;
   /** Costo total de ejecución en pips (si está completo) para evaluar > 5p netos post-muro. */
   total_cost_pips?: number | null;
   /** Cierres consecutivos más allá de far_edge para aceptar ruptura sin exigir retest (defecto: 2). */
@@ -341,7 +419,9 @@ export interface L01PostEntryPhaseBReport {
   mae_6_pips: number | null;
   mfe_12_pips: number | null;
   mae_12_pips: number | null;
-  /** Compatibilidad v3: llegada al borde cercano (`target_reference_price`). */
+  /** La zona completa fue superada: cierre más allá de far_edge + buffer. */
+  wall_zone_cleared: boolean;
+  /** @deprecated Alias de wall_zone_cleared; tocar near_edge no lo activa. */
   reached_target_wall_ahead: boolean;
   reached_midpoint: boolean;
   m5_dir_aligned_later: boolean;
@@ -351,7 +431,13 @@ export interface L01PostEntryPhaseBReport {
   post_wall_cost_basis: 'NET_WITH_COSTS' | 'GROSS_NO_COSTS';
   breakout_monitoring_state: L01BreakoutMonitoringState;
   continuation_assessment: L01ExpansionBreakoutEvaluation['continuation_assessment'];
-  resolution: 'EN_CURSO' | 'OBJETIVO_ALCANZADO' | 'RECHAZO_INVALIDADO' | 'SALIDA_MACRO_CANAL';
+  resolution:
+    | 'EN_CURSO'
+    | 'MURO_SUPERADO'
+    | 'RUPTURA_FALLIDA'
+    | 'RECHAZO_INVALIDADO'
+    | 'SALIDA_MACRO_CANAL'
+    | 'NO_EVALUABLE_GEOMETRIA';
 }
 
 export interface L01DefensaLimiteInput {
@@ -1117,23 +1203,10 @@ export function evaluateL01ExpansionBreakout(params: {
   liquidityTrapRisk: number;
 }): L01ExpansionBreakoutEvaluation {
   const {
-    touchCycleId,
-    snapshotId,
-    direction,
-    impulseSideRaw,
-    remainingPotentialPipsRaw,
-    wallGeometry,
-    executionCosts,
-    minInwardSpacePips,
-    postWallMinExpansionPips,
-    entryForceScore,
-    triggerEr,
-    continuationCapacity,
-    impulseExhausted,
-    m5DirRelation,
-    m5DirEr,
-    fakeoutProb,
-    liquidityTrapRisk,
+    touchCycleId, snapshotId, direction, impulseSideRaw, remainingPotentialPipsRaw,
+    wallGeometry, executionCosts, minInwardSpacePips, postWallMinExpansionPips,
+    entryForceScore, triggerEr, continuationCapacity, impulseExhausted,
+    m5DirRelation, m5DirEr, fakeoutProb, liquidityTrapRisk,
   } = params;
 
   const expectedSide = direction === 'BUY' ? 'BULL' : 'BEAR';
@@ -1153,12 +1226,12 @@ export function evaluateL01ExpansionBreakout(params: {
     slip !== null && slip >= 0;
   const totalCost = costsComplete ? roundPips(spread! + comm! + slip!) : null;
 
-  // Ruta A — pre-muro (no exige ruptura)
+  // Ruta A: espacio geométrico antes del borde cercano. No condiciona la aprobación L01.
   const grossPreWall = wallGeometry.dist_to_near_pips;
   const netPreWall = totalCost !== null ? roundPips(grossPreWall - totalCost) : null;
   const viableWithoutBreakout = netPreWall !== null ? netPreWall >= minInwardSpacePips : null;
 
-  // Ruta B — post-muro (usa EXCLUSIVAMENTE remaining_potential_pips, jamás projected_run_pips)
+  // Ruta B: expansión futura direccional. Nunca usar projected_run_pips porque incluye la pierna consumida.
   const alignedRem =
     impulseValidity === 'ALINEADO' && remainingPotentialPipsRaw !== null
       ? roundPips(Math.max(0, remainingPotentialPipsRaw))
@@ -1174,28 +1247,47 @@ export function evaluateL01ExpansionBreakout(params: {
   const exceeds5p =
     netPostWall !== null ? netPostWall > postWallMinExpansionPips : null;
 
+  const reasons: L01BreakoutBlocker[] = [];
+  if (impulseValidity === 'NO_EVALUABLE_IMPULSO_EN_TRANSICION') reasons.push('IMPULSE_DIRECTION_NOT_ALIGNED');
+  else if (impulseValidity === 'NO_DIRECTIONAL_IMPULSE' || impulseValidity === 'NO_EVALUABLE_DATO_AUSENTE') {
+    reasons.push('IMPULSE_DIRECTION_NOT_AVAILABLE');
+  }
+  if (!costsComplete) reasons.push('EXECUTION_COSTS_INCOMPLETE');
+  if (remainingPotentialPipsRaw === null) reasons.push('REMAINING_POTENTIAL_UNAVAILABLE');
+  if (impulseExhausted) reasons.push('IMPULSE_EXHAUSTION_DETECTED');
+  if (m5DirRelation !== 'FAVOR') reasons.push('M5_DIR_NOT_ALIGNED_FOR_BREAKOUT');
+  if (m5DirEr === null) reasons.push('M5_DIRECTION_PERSISTENCE_UNAVAILABLE');
+  else if (m5DirEr < 0.25) reasons.push('LOW_EFFICIENCY_RATIO');
+  if (entryForceScore === null) reasons.push('ENTRY_FORCE_UNAVAILABLE');
+  else if (entryForceScore < 0.45) reasons.push('LOW_ENTRY_FORCE');
+  if (triggerEr === null) reasons.push('TRIGGER_EFFICIENCY_UNAVAILABLE');
+  else if (triggerEr < 0.30) reasons.push('LOW_EFFICIENCY_RATIO');
+  if (continuationCapacity === null) reasons.push('CONTINUATION_CAPACITY_UNAVAILABLE');
+  else if (continuationCapacity < 0.55) reasons.push('LOW_CONTINUATION_CAPACITY');
+  if (fakeoutProb > 0.25 || liquidityTrapRisk >= 0.45) reasons.push('HIGH_FAKEOUT_OR_TRAP_RISK');
+
   let capability: L01BreakoutCapacityState;
   let k2Guidance: L01ExpansionBreakoutEvaluation['k2_tp_guidance'];
 
   if (wallGeometry.role === 'MIDPOINT') {
-    capability = impulseValidity === 'ALINEADO' && netPostWall !== null
-      ? (netPostWall > postWallMinExpansionPips ? 'CAPACIDAD_FAVORABLE' : 'CAPACIDAD_CONDICIONADA')
-      : 'NO_EVALUABLE';
+    capability = 'NO_EVALUABLE';
+    reasons.push('NO_STRUCTURAL_WALL_AHEAD');
     k2Guidance = 'ALLOW_TEST_UP_TO_MIDPOINT';
   } else if (impulseValidity !== 'ALINEADO' || alignedRem === null || totalCost === null || netPostWall === null) {
     capability = 'NO_EVALUABLE';
     k2Guidance = 'CAP_TP_BEFORE_WALL_AHEAD';
-  } else if (alignedRem <= wallGeometry.required_break_distance_pips) {
+  } else if (alignedRem <= wallGeometry.required_break_distance_pips || netPostWall <= 0) {
     capability = 'CAPACIDAD_INSUFICIENTE';
+    reasons.push('POST_WALL_EXPANSION_INSUFFICIENT');
     k2Guidance = 'CAP_TP_BEFORE_WALL_AHEAD';
   } else {
     const cleanSupport =
       !impulseExhausted &&
       m5DirRelation === 'FAVOR' &&
-      (m5DirEr === null || m5DirEr >= 0.25) &&
-      (entryForceScore === null || entryForceScore >= 0.45) &&
-      (triggerEr === null || triggerEr >= 0.30) &&
-      (continuationCapacity === null || continuationCapacity >= 0.55) &&
+      m5DirEr !== null && m5DirEr >= 0.25 &&
+      entryForceScore !== null && entryForceScore >= 0.45 &&
+      triggerEr !== null && triggerEr >= 0.30 &&
+      continuationCapacity !== null && continuationCapacity >= 0.55 &&
       fakeoutProb <= 0.25 &&
       liquidityTrapRisk < 0.45;
 
@@ -1204,6 +1296,7 @@ export function evaluateL01ExpansionBreakout(params: {
       k2Guidance = 'BREAKOUT_EXTENSION_PLAUSIBLE';
     } else {
       capability = 'CAPACIDAD_CONDICIONADA';
+      if (netPostWall <= postWallMinExpansionPips) reasons.push('POST_WALL_EXPANSION_BELOW_MINIMUM');
       k2Guidance = 'CAP_TP_BEFORE_WALL_AHEAD';
     }
   }
@@ -1234,6 +1327,7 @@ export function evaluateL01ExpansionBreakout(params: {
       exceeds_5p_post_wall: exceeds5p,
     },
     breakout_capability: capability,
+    capability_reasons: [...new Set(reasons)],
     k2_tp_guidance: k2Guidance,
     orderflow_quality_note: 'BROKER_TICK_VOLUME_AUXILIARY_ONLY',
     breakout_monitoring_state: 'APROXIMACION',
@@ -1246,6 +1340,12 @@ export function evaluateL01ExpansionBreakout(params: {
       max_post_wall_pips: 0,
       failed_after_clear: false,
       rejected_without_clear: false,
+      attempt_count: 0,
+      rejected_attempt_count: 0,
+      failed_after_clear_count: 0,
+      latest_attempt_state: 'SIN_INTENTO',
+      retest_confirmed: false,
+      current_acceptance_streak: 0,
     },
   };
 }
@@ -1256,6 +1356,8 @@ function buildBreakoutMetadata(params: {
   invalidationPrice: number;
   breakoutPressureAgainst: boolean;
   wallAhead: ObstacleCandidate;
+  wallGeometry: L01GroupedWallGeometry;
+  expansionEvaluation: L01ExpansionBreakoutEvaluation;
   atrPips: number;
   entryForceScore: number | null;
   triggerEr: number | null;
@@ -1265,9 +1367,8 @@ function buildBreakoutMetadata(params: {
   microForceScore: number | null;
   microDirectionalScore: number | null;
   microEr: number | null;
-  impulseExhausted: boolean;
+  impulseSideRaw: unknown;
   m5Dir: 'BULL' | 'BEAR' | 'NEUTRAL' | 'N/A';
-  m5DirRelation: 'FAVOR' | 'CONTRA' | 'NEUTRAL';
   m5DirEr: number | null;
   m5DirAdx: number | null;
   h1Dir: 'BULL' | 'BEAR' | 'NEUTRAL' | 'N/A';
@@ -1275,98 +1376,29 @@ function buildBreakoutMetadata(params: {
   liquidityTrapRisk: number;
 }): L01WallBreakoutMetadata {
   const {
-    side,
-    canal,
-    invalidationPrice,
-    breakoutPressureAgainst,
-    wallAhead,
-    atrPips,
-    entryForceScore,
-    triggerEr,
-    continuationCapacity,
-    remainingPotentialPips,
-    projectedRunPips,
-    microForceScore,
-    microDirectionalScore,
-    microEr,
-    impulseExhausted,
-    m5Dir,
-    m5DirRelation,
-    m5DirEr,
-    m5DirAdx,
-    h1Dir,
-    fakeoutProb,
-    liquidityTrapRisk,
+    side, canal, invalidationPrice, breakoutPressureAgainst, wallAhead,
+    wallGeometry, expansionEvaluation, atrPips, entryForceScore, triggerEr,
+    continuationCapacity, remainingPotentialPips, projectedRunPips,
+    microForceScore, microDirectionalScore, microEr, impulseSideRaw,
+    m5Dir, m5DirEr, m5DirAdx, h1Dir, fakeoutProb, liquidityTrapRisk,
   } = params;
 
-  const distAtr = atrPips > 0 ? roundPips(wallAhead.distPips / atrPips) : 0;
+  const isStructuralWall = wallAhead.role !== 'MIDPOINT';
   const defendedZone = side === 'FLOOR' ? canal.pisoZona : canal.techoZona;
+  const canonicalCapacity = expansionEvaluation.breakout_capability;
+  const legacyVerdict: L01WallBreakoutMetadata['breakout_capability_assessment']['capability_verdict'] =
+    !isStructuralWall
+      ? 'NO_APLICA_ESPACIO_ABIERTO'
+      : canonicalCapacity === 'CAPACIDAD_FAVORABLE'
+        ? 'CAPACIDAD_FAVORABLE'
+        : canonicalCapacity === 'CAPACIDAD_CONDICIONADA'
+          ? 'CAPACIDAD_CONDICIONAL'
+          : canonicalCapacity === 'CAPACIDAD_INSUFICIENTE'
+            ? 'NO_POSEE_CAPACIDAD'
+            : 'NO_EVALUABLE';
 
-  const evaluatesWallAhead = wallAhead.role !== 'MIDPOINT';
-  const blockers: L01BreakoutBlocker[] = [];
-  let verdict: L01WallBreakoutMetadata['breakout_capability_assessment']['capability_verdict'];
-  let hasBreakoutCapability = false;
-  let k2Guidance: L01WallBreakoutMetadata['breakout_capability_assessment']['k2_tp_guidance'];
-
-  if (!evaluatesWallAhead) {
-    verdict = 'NO_APLICA_ESPACIO_ABIERTO';
-    hasBreakoutCapability = false;
-    k2Guidance = 'ALLOW_TEST_UP_TO_MIDPOINT';
-  } else {
-    if (wallAhead.timeframe === 'H1' || (wallAhead.strength !== null && wallAhead.strength >= 0.65)) {
-      blockers.push('STRONG_HTF_WALL_AHEAD');
-    }
-    if (wallAhead.observedRejection === true || (wallAhead.rejections ?? 0) >= 2) {
-      blockers.push('WALL_HAS_REJECTION_HISTORY');
-    }
-    if (m5DirRelation !== 'FAVOR' || (m5DirEr !== null && m5DirEr < 0.25)) {
-      blockers.push('M5_DIR_NOT_ALIGNED_FOR_BREAKOUT');
-    }
-    if (entryForceScore === null || entryForceScore < 0.45) {
-      blockers.push('LOW_ENTRY_FORCE');
-    }
-    if (triggerEr === null || triggerEr < 0.30) {
-      blockers.push('LOW_EFFICIENCY_RATIO');
-    }
-    if (continuationCapacity === null || continuationCapacity < 0.55) {
-      blockers.push('LOW_CONTINUATION_CAPACITY');
-    }
-    if (impulseExhausted) {
-      blockers.push('IMPULSE_EXHAUSTION_DETECTED');
-    }
-    if (fakeoutProb > 0.25 || liquidityTrapRisk >= 0.45) {
-      blockers.push('HIGH_FAKEOUT_OR_TRAP_RISK');
-    }
-    if (wallAhead.role === 'OPPOSITE_LIMIT') {
-      blockers.push('LATERAL_OPPOSITE_BORDER_CAP');
-    }
-
-    const hasHardBlocker =
-      blockers.includes('STRONG_HTF_WALL_AHEAD') ||
-      blockers.includes('WALL_HAS_REJECTION_HISTORY') ||
-      blockers.includes('LATERAL_OPPOSITE_BORDER_CAP') ||
-      blockers.includes('IMPULSE_EXHAUSTION_DETECTED');
-
-    if (blockers.length === 0) {
-      verdict = 'CAPACIDAD_FAVORABLE';
-      hasBreakoutCapability = true;
-      k2Guidance = 'BREAKOUT_EXTENSION_PLAUSIBLE';
-    } else if (
-      !hasHardBlocker &&
-      entryForceScore !== null &&
-      entryForceScore >= 0.35 &&
-      continuationCapacity !== null &&
-      continuationCapacity >= 0.45
-    ) {
-      verdict = 'CAPACIDAD_CONDICIONAL';
-      hasBreakoutCapability = false;
-      k2Guidance = 'CAP_TP_BEFORE_WALL_AHEAD';
-    } else {
-      verdict = 'NO_POSEE_CAPACIDAD';
-      hasBreakoutCapability = false;
-      k2Guidance = 'CAP_TP_BEFORE_WALL_AHEAD';
-    }
-  }
+  const normalizedImpulse = normalizeTriggerSide(asStr(impulseSideRaw)) ?? 'N/A';
+  const distAtr = atrPips > 0 ? roundPips(wallGeometry.dist_to_near_pips / atrPips) : 0;
 
   return {
     requires_wall_break_for_entry: false,
@@ -1381,28 +1413,34 @@ function buildBreakoutMetadata(params: {
       breakout_pressure_against: breakoutPressureAgainst,
     },
     wall_ahead: {
-      exists: evaluatesWallAhead,
+      exists: isStructuralWall,
       role: wallAhead.role,
       timeframe: wallAhead.timeframe,
       wall_type: wallAhead.wallType,
       level_ref: wallAhead.levelRef,
       price: wallAhead.price,
-      zone_low: wallAhead.zoneLow,
-      zone_high: wallAhead.zoneHigh,
-      strength: wallAhead.strength,
+      zone_low: Math.min(wallGeometry.near_edge, wallGeometry.far_edge),
+      zone_high: Math.max(wallGeometry.near_edge, wallGeometry.far_edge),
+      strength: wallGeometry.max_strength,
       touches: wallAhead.touches,
-      rejections: wallAhead.rejections,
-      observed_rejection: wallAhead.observedRejection,
+      rejections: wallGeometry.total_rejections,
+      observed_rejection: wallGeometry.observed_rejection,
       status: wallAhead.status,
-      distance_pips: roundPips(wallAhead.distPips),
+      distance_pips: wallGeometry.dist_to_near_pips,
       distance_atr: distAtr,
+      near_edge: wallGeometry.near_edge,
+      far_edge: wallGeometry.far_edge,
+      zone_width_pips: wallGeometry.zone_width_pips,
+      dist_to_far_pips: wallGeometry.dist_to_far_pips,
+      confluent_timeframes: wallGeometry.confluent_timeframes,
+      source_refs: wallGeometry.source_refs,
     },
     breakout_capability_assessment: {
-      evaluates_wall_ahead: evaluatesWallAhead,
-      has_breakout_capability: hasBreakoutCapability,
-      capability_verdict: verdict,
-      capability_blockers: blockers,
-      k2_tp_guidance: k2Guidance,
+      evaluates_wall_ahead: isStructuralWall,
+      has_breakout_capability: isStructuralWall && canonicalCapacity === 'CAPACIDAD_FAVORABLE',
+      capability_verdict: legacyVerdict,
+      capability_blockers: expansionEvaluation.capability_reasons,
+      k2_tp_guidance: expansionEvaluation.k2_tp_guidance,
       evidence_snapshot: {
         entry_force_score: entryForceScore,
         trigger_efficiency_ratio: triggerEr,
@@ -1419,6 +1457,8 @@ function buildBreakoutMetadata(params: {
         fakeout_probability: fakeoutProb,
         liquidity_trap_risk: liquidityTrapRisk,
         atr_pips: roundPips(atrPips),
+        impulse_side: normalizedImpulse,
+        impulse_direction_validity: expansionEvaluation.impulse_direction_validity,
       },
     },
   };
@@ -2069,31 +2109,6 @@ function evaluateL01DefensaLimiteUncached(
   if (m15TrendRelation === 'CONTRA') warnings.push('M15_TREND_AGAINST_INFO_ONLY');
   if (m5DirRelation === 'CONTRA') warnings.push('M5_DIR_NOT_TURNED_YET_INFO_ONLY');
 
-  const breakoutMeta = buildBreakoutMetadata({
-    side: candidateSide,
-    canal,
-    invalidationPrice,
-    breakoutPressureAgainst: false,
-    wallAhead,
-    atrPips: currentAtr / pip,
-    entryForceScore: imp ? asNum(imp.entry_force_score) : null,
-    triggerEr: imp ? asNum(imp.efficiency_ratio) : null,
-    continuationCapacity: imp ? asNum(imp.continuation_capacity) : null,
-    remainingPotentialPips: imp ? asNum(imp.remaining_potential_pips) : null,
-    projectedRunPips: imp ? asNum(imp.projected_run_pips) : null,
-    microForceScore: td ? asNum(td.micro_force_score) : null,
-    microDirectionalScore: dMicro ? asNum(dMicro.micro_directional_score) : null,
-    microEr: dMicro ? asNum(dMicro.micro_efficiency_ratio) : null,
-    impulseExhausted: exhaustionDetected!,
-    m5Dir,
-    m5DirRelation,
-    m5DirEr,
-    m5DirAdx,
-    h1Dir,
-    fakeoutProb: fakeoutProb!,
-    liquidityTrapRisk: trapRisk!,
-  });
-
   const touchCycleId = watch.touchCycleId;
   const candlesWatched = watch.candlesWatched;
 
@@ -2126,6 +2141,33 @@ function evaluateL01DefensaLimiteUncached(
     impulseExhausted: exhaustionDetected!,
     m5DirRelation,
     m5DirEr,
+    fakeoutProb: fakeoutProb!,
+    liquidityTrapRisk: trapRisk!,
+  });
+
+  // Vista heredada: veredicto, razones y guía salen exclusivamente de expansionBreakoutEval.
+  const breakoutMeta = buildBreakoutMetadata({
+    side: candidateSide,
+    canal,
+    invalidationPrice,
+    breakoutPressureAgainst: false,
+    wallAhead,
+    wallGeometry: groupedWall,
+    expansionEvaluation: expansionBreakoutEval,
+    atrPips: currentAtr / pip,
+    entryForceScore: imp ? asNum(imp.entry_force_score) : null,
+    triggerEr: imp ? asNum(imp.efficiency_ratio) : null,
+    continuationCapacity: imp ? asNum(imp.continuation_capacity) : null,
+    remainingPotentialPips: imp ? asNum(imp.remaining_potential_pips) : null,
+    projectedRunPips: imp ? asNum(imp.projected_run_pips) : null,
+    microForceScore: td ? asNum(td.micro_force_score) : null,
+    microDirectionalScore: dMicro ? asNum(dMicro.micro_directional_score) : null,
+    microEr: dMicro ? asNum(dMicro.micro_efficiency_ratio) : null,
+    impulseSideRaw: imp ? imp.impulse_side : null,
+    m5Dir,
+    m5DirEr,
+    m5DirAdx,
+    h1Dir,
     fakeoutProb: fakeoutProb!,
     liquidityTrapRisk: trapRisk!,
   });
@@ -2251,18 +2293,28 @@ export function evaluateL01PostEntryPhaseB(input: L01PostEntryPhaseBInput): L01P
 
   const h6 = calcHorizon(6);
   const h12 = calcHorizon(12);
-
-  let reachedTarget = false;
   let reachedMidpoint = false;
   let localInvalidated = false;
 
-  // Anexo v4 — máquina de seguimiento sobre la zona completa del primer muro
-  const nearEdge = input.wall_geometry ? input.wall_geometry.near_edge : input.target_reference_price;
-  const farEdge = input.wall_geometry ? input.wall_geometry.far_edge : input.target_reference_price;
-  const breakBufPrice = input.wall_geometry ? input.wall_geometry.break_buffer_pips * pip : 0;
-  const acceptReq = input.acceptance_closes_required ?? 2;
-  const postWallMinPips = input.post_wall_min_expansion_pips ?? 5.0;
-  const hasRealCost = typeof input.total_cost_pips === 'number' && Number.isFinite(input.total_cost_pips) && input.total_cost_pips >= 0;
+  // La geometría es obligatoria en el contrato; esta validación protege también llamadas JS sin tipado.
+  const wall = input.wall_geometry as
+    | Pick<L01GroupedWallGeometry, 'near_edge' | 'far_edge' | 'break_buffer_pips'>
+    | undefined;
+  const geometryValid =
+    wall !== undefined &&
+    Number.isFinite(wall.near_edge) && wall.near_edge > 0 &&
+    Number.isFinite(wall.far_edge) && wall.far_edge > 0 &&
+    Number.isFinite(wall.break_buffer_pips) && wall.break_buffer_pips >= 0 &&
+    (isBuy ? wall.far_edge >= wall.near_edge : wall.far_edge <= wall.near_edge);
+
+  const acceptReqRaw = input.acceptance_closes_required ?? 2;
+  const acceptReq = Number.isFinite(acceptReqRaw) ? Math.max(1, Math.floor(acceptReqRaw)) : 2;
+  const postWallMinRaw = input.post_wall_min_expansion_pips ?? 5.0;
+  const postWallMinPips = Number.isFinite(postWallMinRaw) && postWallMinRaw >= 0 ? postWallMinRaw : 5.0;
+  const hasRealCost =
+    typeof input.total_cost_pips === 'number' &&
+    Number.isFinite(input.total_cost_pips) &&
+    input.total_cost_pips >= 0;
   const costDeduction = hasRealCost ? input.total_cost_pips! : 0;
 
   let reachedNearEdge = false;
@@ -2271,106 +2323,136 @@ export function evaluateL01PostEntryPhaseB(input: L01PostEntryPhaseBInput): L01P
   let acceptanceClosesBeyond = 0;
   let currentStreakBeyond = 0;
   let retestObserved = false;
+  let retestConfirmed = false;
   let maxPostWallPips = 0;
-  let failedAfterClear = false;
-  let rejectedWithoutClear = false;
+  let failedAfterClearCount = 0;
+  let rejectedWithoutClearCount = 0;
+  let phase: 'IDLE' | 'PRE_CLEAR' | 'CLEARED' = 'IDLE';
+  let latestAttemptState: L01BreakoutAttemptState = 'SIN_INTENTO';
+  let attemptCount = 0;
+  let continuityAchieved = false;
 
   for (const p of closes) {
     if (isBuy) {
       if (p < input.invalidation_price) localInvalidated = true;
-      if (p >= input.target_reference_price) reachedTarget = true;
       if (p >= input.midpoint) reachedMidpoint = true;
-
-      const atOrBeyondNear = p >= nearEdge;
-      const inZone = p >= nearEdge && p <= farEdge + breakBufPrice;
-      const beyondFarBuf = p > farEdge + breakBufPrice;
-      const beyondFar = p > farEdge;
-
-      if (atOrBeyondNear) reachedNearEdge = true;
-      if (p >= nearEdge && p <= farEdge) enteredZone = true;
-
-      if (!clearedFarEdge) {
-        if (beyondFarBuf) {
-          clearedFarEdge = true;
-          currentStreakBeyond = 1;
-          acceptanceClosesBeyond = 1;
-        } else if ((reachedNearEdge || enteredZone) && p < nearEdge) {
-          rejectedWithoutClear = true;
-        } else if (inZone) {
-          enteredZone = true;
-        }
-      } else {
-        if (beyondFar) {
-          currentStreakBeyond += 1;
-          if (currentStreakBeyond > acceptanceClosesBeyond) acceptanceClosesBeyond = currentStreakBeyond;
-          const postPips = (p - farEdge) / pip - costDeduction;
-          if (postPips > maxPostWallPips) maxPostWallPips = postPips;
-        } else {
-          failedAfterClear = true;
-          retestObserved = true;
-          currentStreakBeyond = 0;
-        }
-      }
-      if (clearedFarEdge && p > farEdge) {
-        const postPips = (p - farEdge) / pip - costDeduction;
-        if (postPips > maxPostWallPips) maxPostWallPips = postPips;
-      }
     } else {
       if (p > input.invalidation_price) localInvalidated = true;
-      if (p <= input.target_reference_price) reachedTarget = true;
       if (p <= input.midpoint) reachedMidpoint = true;
+    }
+    if (!geometryValid || !wall) continue;
 
-      const atOrBeyondNear = p <= nearEdge;
-      const inZone = p <= nearEdge && p >= farEdge - breakBufPrice;
-      const beyondFarBuf = p < farEdge - breakBufPrice;
-      const beyondFar = p < farEdge;
+    const near = wall.near_edge;
+    const far = wall.far_edge;
+    const bufferPrice = wall.break_buffer_pips * pip;
+    const touchedNear = isBuy ? p >= near : p <= near;
+    // La igualdad en near_edge es PRUEBA; entrar en la zona exige penetración estricta.
+    const inWallZone = isBuy ? p > near && p <= far : p < near && p >= far;
+    const beyondFarWithBuffer = isBuy ? p > far + bufferPrice : p < far - bufferPrice;
+    const inRetestBandOutsideZone = isBuy
+      ? p >= far && p <= far + bufferPrice
+      : p <= far && p >= far - bufferPrice;
+    const reenteredWallZone = isBuy ? p < far : p > far;
 
-      if (atOrBeyondNear) reachedNearEdge = true;
-      if (p <= nearEdge && p >= farEdge) enteredZone = true;
+    if (touchedNear) reachedNearEdge = true;
+    if (inWallZone) enteredZone = true;
 
-      if (!clearedFarEdge) {
-        if (beyondFarBuf) {
-          clearedFarEdge = true;
-          currentStreakBeyond = 1;
-          acceptanceClosesBeyond = 1;
-        } else if ((reachedNearEdge || enteredZone) && p > nearEdge) {
-          rejectedWithoutClear = true;
-        } else if (inZone) {
-          enteredZone = true;
-        }
-      } else {
-        if (beyondFar) {
-          currentStreakBeyond += 1;
-          if (currentStreakBeyond > acceptanceClosesBeyond) acceptanceClosesBeyond = currentStreakBeyond;
-          const postPips = (farEdge - p) / pip - costDeduction;
-          if (postPips > maxPostWallPips) maxPostWallPips = postPips;
-        } else {
-          failedAfterClear = true;
-          retestObserved = true;
-          currentStreakBeyond = 0;
-        }
+    if (phase === 'IDLE') {
+      if (inWallZone) {
+        attemptCount += 1;
+        phase = 'PRE_CLEAR';
+        latestAttemptState = 'INTENTO_EN_ZONA';
+      } else if (beyondFarWithBuffer) {
+        attemptCount += 1;
+        phase = 'CLEARED';
+        clearedFarEdge = true;
+        currentStreakBeyond = 1;
+        acceptanceClosesBeyond = 1;
+        latestAttemptState = 'ZONA_SUPERADA';
       }
-      if (clearedFarEdge && p < farEdge) {
-        const postPips = (farEdge - p) / pip - costDeduction;
+    } else if (phase === 'PRE_CLEAR') {
+      if (beyondFarWithBuffer) {
+        phase = 'CLEARED';
+        clearedFarEdge = true;
+        currentStreakBeyond = 1;
+        acceptanceClosesBeyond = 1;
+        latestAttemptState = 'ZONA_SUPERADA';
+      } else if ((touchedNear || enteredZone) && !inWallZone && (isBuy ? p < near : p > near)) {
+        rejectedWithoutClearCount += 1;
+        latestAttemptState = 'RECHAZADA_ANTES_DE_SUPERAR';
+        phase = 'IDLE';
+      } else {
+        latestAttemptState = 'INTENTO_EN_ZONA';
+      }
+    } else {
+      // Después de clear: los cierres que vuelven al buffer son retest; reentrar en la zona es fallo.
+      if (beyondFarWithBuffer) {
+        currentStreakBeyond += 1;
+        acceptanceClosesBeyond = currentStreakBeyond;
+        if (latestAttemptState === 'RETEST_PENDIENTE') {
+          retestConfirmed = true;
+          latestAttemptState = 'RETEST_CONFIRMADO';
+        }
+        if (currentStreakBeyond >= acceptReq) latestAttemptState = 'ACEPTADA';
+
+        const postPips = (isBuy ? (p - far) : (far - p)) / pip - costDeduction;
         if (postPips > maxPostWallPips) maxPostWallPips = postPips;
+
+        // Continuidad solo después de que una vela anterior haya completado aceptación.
+        if (
+          latestAttemptState === 'ACEPTADA' &&
+          currentStreakBeyond > acceptReq &&
+          postPips > postWallMinPips &&
+          hasRealCost
+        ) {
+          continuityAchieved = true;
+          latestAttemptState = 'CONTINUIDAD_POSTERIOR';
+        }
+      } else if (inRetestBandOutsideZone) {
+        retestObserved = true;
+        currentStreakBeyond = 0;
+        acceptanceClosesBeyond = 0;
+        latestAttemptState = 'RETEST_PENDIENTE';
+      } else if (reenteredWallZone) {
+        failedAfterClearCount += 1;
+        currentStreakBeyond = 0;
+        acceptanceClosesBeyond = 0;
+        latestAttemptState = 'FALLIDA_DESPUES_DE_SUPERAR';
+        phase = 'IDLE';
       }
     }
   }
 
-  let monitoringState: L01BreakoutMonitoringState = 'APROXIMACION';
-  if (clearedFarEdge && failedAfterClear) monitoringState = 'RUPTURA_FALLIDA';
-  else if (clearedFarEdge && hasRealCost && maxPostWallPips > postWallMinPips) monitoringState = 'CONTINUIDAD_POSTERIOR';
-  else if (clearedFarEdge && acceptanceClosesBeyond >= acceptReq) monitoringState = 'RUPTURA_ACEPTADA';
-  else if (clearedFarEdge) monitoringState = 'ZONA_SUPERADA';
-  else if (rejectedWithoutClear) monitoringState = 'INTENTO_RECHAZADO';
-  else if (enteredZone) monitoringState = 'INTENTO_DE_RUPTURA';
-  else if (reachedNearEdge) monitoringState = 'PRUEBA_DE_ZONA';
+  const latestFailedAfterClear = latestAttemptState === 'FALLIDA_DESPUES_DE_SUPERAR';
+  const latestRejectedWithoutClear = latestAttemptState === 'RECHAZADA_ANTES_DE_SUPERAR';
+  let monitoringState: L01BreakoutMonitoringState = 'NO_EVALUABLE_SIN_GEOMETRIA';
+
+  if (geometryValid) {
+    if (latestFailedAfterClear) monitoringState = 'RUPTURA_FALLIDA';
+    else if (continuityAchieved || latestAttemptState === 'CONTINUIDAD_POSTERIOR') monitoringState = 'CONTINUIDAD_POSTERIOR';
+    else if (latestAttemptState === 'ACEPTADA') monitoringState = 'RUPTURA_ACEPTADA';
+    else if (latestAttemptState === 'RETEST_PENDIENTE') monitoringState = 'RETEST_PENDIENTE';
+    else if (latestAttemptState === 'RETEST_CONFIRMADO') monitoringState = 'RETEST_CONFIRMADO';
+    else if (latestAttemptState === 'ZONA_SUPERADA') monitoringState = 'ZONA_SUPERADA';
+    else if (latestRejectedWithoutClear) monitoringState = 'INTENTO_RECHAZADO';
+    else if (latestAttemptState === 'INTENTO_EN_ZONA') monitoringState = 'INTENTO_DE_RUPTURA';
+    else if (reachedNearEdge) monitoringState = 'PRUEBA_DE_ZONA';
+    else monitoringState = 'APROXIMACION';
+  }
 
   const macroBroken = input.macro_regime_state === 'REGIMEN_TENDENCIAL';
   let resolution: L01PostEntryPhaseBReport['resolution'] = 'EN_CURSO';
   if (macroBroken) resolution = 'SALIDA_MACRO_CANAL';
   else if (localInvalidated) resolution = 'RECHAZO_INVALIDADO';
-  else if (reachedTarget) resolution = 'OBJETIVO_ALCANZADO';
+  else if (!geometryValid) resolution = 'NO_EVALUABLE_GEOMETRIA';
+  else if (latestFailedAfterClear) resolution = 'RUPTURA_FALLIDA';
+  else if (
+    latestAttemptState === 'ACEPTADA' ||
+    latestAttemptState === 'RETEST_CONFIRMADO' ||
+    latestAttemptState === 'CONTINUIDAD_POSTERIOR'
+  ) resolution = 'MURO_SUPERADO';
+
+  const wallZoneCleared = geometryValid && clearedFarEdge;
 
   return {
     touch_cycle_id: input.touch_cycle_id,
@@ -2383,7 +2465,8 @@ export function evaluateL01PostEntryPhaseB(input: L01PostEntryPhaseBInput): L01P
     mae_6_pips: h6.mae,
     mfe_12_pips: h12.mfe,
     mae_12_pips: h12.mae,
-    reached_target_wall_ahead: reachedTarget,
+    wall_zone_cleared: wallZoneCleared,
+    reached_target_wall_ahead: wallZoneCleared,
     reached_midpoint: reachedMidpoint,
     m5_dir_aligned_later: Boolean(input.m5_dir_aligned_later),
     local_rebound_invalidated: localInvalidated,
@@ -2393,12 +2476,18 @@ export function evaluateL01PostEntryPhaseB(input: L01PostEntryPhaseBInput): L01P
     continuation_assessment: {
       reached_near_edge: reachedNearEdge,
       entered_zone: enteredZone,
-      cleared_far_edge_with_buffer: clearedFarEdge,
+      cleared_far_edge_with_buffer: wallZoneCleared,
       acceptance_closes_beyond: acceptanceClosesBeyond,
       retest_observed: retestObserved,
       max_post_wall_pips: roundPips(maxPostWallPips),
-      failed_after_clear: failedAfterClear,
-      rejected_without_clear: rejectedWithoutClear,
+      failed_after_clear: failedAfterClearCount > 0,
+      rejected_without_clear: rejectedWithoutClearCount > 0,
+      attempt_count: attemptCount,
+      rejected_attempt_count: rejectedWithoutClearCount,
+      failed_after_clear_count: failedAfterClearCount,
+      latest_attempt_state: latestAttemptState,
+      retest_confirmed: retestConfirmed,
+      current_acceptance_streak: currentStreakBeyond,
     },
     resolution,
   };
