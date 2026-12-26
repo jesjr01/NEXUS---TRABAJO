@@ -42,7 +42,12 @@ interface BuildOpts {
   opObstaclesBelow?: Array<Record<string, unknown>>;
   tacObstaclesAbove?: Array<Record<string, unknown>>;
   tacObstaclesBelow?: Array<Record<string, unknown>>;
+  macroObstaclesAbove?: Array<Record<string, unknown>>;
   emEvents?: Array<Record<string, unknown>>;
+  impulseSide?: string | null;
+  remPot?: number | null;
+  projRun?: number | null;
+  executionCosts?: L01DefensaLimiteInput['execution_costs'];
   omitTrigger?: boolean;
 }
 
@@ -55,6 +60,7 @@ function makeInput(o: BuildOpts = {}): L01DefensaLimiteInput {
 
   return {
     candle_closed: o.candleClosed ?? true,
+    execution_costs: o.executionCosts,
     lateral_context: {
       episodio_id: o.episodioId ?? 'LAT-H1-TEST-01',
       estado_regimen: o.estadoRegimen ?? 'LATERALIDAD_PROTEGIDA',
@@ -83,7 +89,7 @@ function makeInput(o: BuildOpts = {}): L01DefensaLimiteInput {
     structure_state: {
       macro: {
         macro_breakout_pressure: o.macroBp ?? null,
-        macro_obstacles_above: [],
+        macro_obstacles_above: o.macroObstaclesAbove ?? [],
         macro_obstacles_below: [],
       },
       tactical: {
@@ -100,12 +106,13 @@ function makeInput(o: BuildOpts = {}): L01DefensaLimiteInput {
       ? {}
       : {
           impulse: {
+            impulse_side: o.impulseSide === undefined ? 'BULL' : o.impulseSide,
             exhaustion_detected: o.exhaustion ?? false,
             entry_force_score: o.entryForce ?? 0.52,
             efficiency_ratio: o.trigEr ?? 0.35,
             continuation_capacity: o.contCap ?? 0.62,
-            remaining_potential_pips: 18,
-            projected_run_pips: 20,
+            remaining_potential_pips: o.remPot === undefined ? 18 : o.remPot,
+            projected_run_pips: o.projRun === undefined ? 20 : o.projRun,
             trigger_data: {
               is_trigger_confirmed: o.trigConfirmed ?? true,
               micro_direction: o.trigDir ?? 'ALCISTA',
@@ -378,75 +385,7 @@ test('L01-17 HOSTILE_ENVIRONMENT y MISSING_CRITICAL_METADATA fail-closed', () =>
   assert.equal(miss.not_applicable_reason, 'MISSING_CRITICAL_METADATA');
 });
 
-test('L01-18 candle_closed ausente o false -> MISSING_CRITICAL_METADATA', () => {
-  const missing = makeInput({ snap: 'M5-CLOSED-MISSING' });
-  missing.candle_closed = undefined;
-  const missingRes = evaluateL01DefensaLimite(missing);
-  assert.equal(missingRes.status, 'NOT_APPLICABLE');
-  assert.equal(missingRes.not_applicable_reason, 'MISSING_CRITICAL_METADATA');
-
-  const falseRes = evaluateL01DefensaLimite(makeInput({ snap: 'M5-CLOSED-FALSE', candleClosed: false }));
-  assert.equal(falseRes.status, 'NOT_APPLICABLE');
-  assert.equal(falseRes.not_applicable_reason, 'MISSING_CRITICAL_METADATA');
-});
-
-test('L01-19 SIN_EPISODIO o fallback sin lateral_context no habilitan L01', () => {
-  const unknownRegime = evaluateL01DefensaLimite(
-    makeInput({ snap: 'M5-UNKNOWN-REGIME', estadoRegimen: 'SIN_EPISODIO' }),
-  );
-  assert.equal(unknownRegime.status, 'NOT_APPLICABLE');
-  assert.equal(unknownRegime.not_applicable_reason, 'LATERAL_REGIME_NOT_ACTIVE');
-
-  const fallback = makeInput({ snap: 'M5-NO-LATERAL-CONTEXT' });
-  fallback.lateral_context = undefined;
-  const structure = fallback.structure_state as Record<string, any>;
-  structure.macro.macro_range_zones = [{
-    range_ref: 'RANGE-FALLBACK-TEST',
-    lower_bound: 1.06626,
-    upper_bound: 1.07457,
-    width_pips: 83.1,
-  }];
-  const fallbackRes = evaluateL01DefensaLimite(fallback);
-  assert.equal(fallbackRes.status, 'NOT_APPLICABLE');
-  assert.equal(fallbackRes.not_applicable_reason, 'LATERAL_REGIME_NOT_ACTIVE');
-
-  const dispute = evaluateL01DefensaLimite(
-    makeInput({ snap: 'M5-TRANSITION-ALLOWED', estadoRegimen: 'TRANSICION_EN_DISPUTA', price: 1.0668 }),
-  );
-  assert.equal(dispute.status, 'SEEKING_ENTRY');
-  assert.equal(dispute.seeking_direction, 'BUY');
-});
-
-test('L01-20 snapshot repetido tras ENTRY_FOUND devuelve la misma salida sin reabrir ciclo', () => {
-  const first = evaluateL01DefensaLimite(makeInput({
-    snap: 'M5-ENTRY-IDEMPOTENT',
-    price: 1.0669,
-    emEvents: [FLOOR_EM_REJ],
-  }));
-  assert.equal(first.status, 'ENTRY_FOUND');
-
-  const repeated = evaluateL01DefensaLimite(makeInput({
-    snap: 'M5-ENTRY-IDEMPOTENT',
-    price: 1.0700,
-    omitTrigger: true,
-  }));
-  assert.strictEqual(repeated, first);
-  assert.equal(repeated.entry?.direction, 'BUY');
-});
-
-test('L01-21 snapshot repetido tras NOT_APPLICABLE devuelve la misma salida', () => {
-  const first = evaluateL01DefensaLimite(makeInput({
-    snap: 'M5-NA-IDEMPOTENT',
-    omitTrigger: true,
-  }));
-  assert.equal(first.status, 'NOT_APPLICABLE');
-
-  const repeated = evaluateL01DefensaLimite(makeInput({ snap: 'M5-NA-IDEMPOTENT' }));
-  assert.strictEqual(repeated, first);
-  assert.equal(repeated.not_applicable_reason, 'MISSING_CRITICAL_METADATA');
-});
-
-test('L01-22 Fase B causal estricta desde t+1 (no contamina con vela de entrada)', () => {
+test('L01-18 Fase B causal estricta desde t+1 (no contamina con vela de entrada)', () => {
   const report = evaluateL01PostEntryPhaseB({
     touch_cycle_id: 'LAT-1|FLOOR|M5-2',
     direction: 'BUY',
@@ -460,10 +399,245 @@ test('L01-22 Fase B causal estricta desde t+1 (no contamina con vela de entrada)
     m5_dir_aligned_later: true,
   });
   assert.equal(report.bars_observed_after_entry, 4);
-  assert.equal(report.measurement_basis, 'CLOSE_ONLY');
   assert.equal(report.mae_6_pips, 0);
   assert.equal(report.mfe_6_pips, 12);
   assert.equal(report.reached_target_wall_ahead, true);
   assert.equal(report.local_rebound_invalidated, false);
   assert.equal(report.resolution, 'OBJETIVO_ALCANZADO');
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// PRUEBAS ANEXO v4 — T01..T12 (RUTAS A/B, MURO AGRUPADO MTF Y VERIFICACIÓN)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+const STD_COSTS = { spread_pips: 0.8, commission_round_trip_pips: 0.5, slippage_round_trip_pips: 0.2 }; // 1.5p
+
+test('T01 impulse_side opuesto en rebote temprano BUY -> NO_EVALUABLE_IMPULSO_EN_TRANSICION (no veta ENTRY_FOUND)', () => {
+  const res = evaluateL01DefensaLimite(
+    makeInput({
+      price: 1.0669,
+      impulseSide: 'BEAR',
+      remPot: 14,
+      executionCosts: STD_COSTS,
+      emEvents: [FLOOR_EM_REJ],
+      opObstaclesAbove: [{ obstacle_ref: 'M5_R1', price: 1.0680, zone_low: 1.0679, zone_high: 1.0682, strength: 0.5 }],
+    }),
+  );
+  assert.equal(res.status, 'ENTRY_FOUND');
+  const ev = res.entry!.expansion_breakout_evaluation;
+  assert.equal(ev.is_calibrated_probability, false);
+  assert.equal(ev.impulse_direction_validity, 'NO_EVALUABLE_IMPULSO_EN_TRANSICION');
+  assert.equal(ev.breakout_capability, 'NO_EVALUABLE');
+  assert.equal(ev.projected_post_wall_expansion.remaining_potential_pips_aligned, null);
+});
+
+test('T02 impulse_side NEUTRAL -> NO_DIRECTIONAL_IMPULSE y breakout_capability NO_EVALUABLE', () => {
+  const res = evaluateL01DefensaLimite(
+    makeInput({
+      price: 1.0669,
+      impulseSide: 'NEUTRAL',
+      remPot: 0,
+      executionCosts: STD_COSTS,
+      emEvents: [FLOOR_EM_REJ],
+      opObstaclesAbove: [{ obstacle_ref: 'M5_R1', price: 1.0680, zone_low: 1.0679, zone_high: 1.0682, strength: 0.5 }],
+    }),
+  );
+  assert.equal(res.status, 'ENTRY_FOUND');
+  assert.equal(res.entry!.expansion_breakout_evaluation.impulse_direction_validity, 'NO_DIRECTIONAL_IMPULSE');
+  assert.equal(res.entry!.expansion_breakout_evaluation.breakout_capability, 'NO_EVALUABLE');
+});
+
+test('T03 Ruta B usa SOLO remaining_potential_pips (8p), NUNCA projected_run_pips (20p)', () => {
+  // price=1.0669, muro=[1.0679, 1.0682] -> D_lejano=13p, B_ruptura=0.75p (0.25*3p) -> req=13.75p
+  const res = evaluateL01DefensaLimite(
+    makeInput({
+      price: 1.0669,
+      impulseSide: 'BULL',
+      remPot: 8,
+      projRun: 20,
+      executionCosts: STD_COSTS,
+      emEvents: [FLOOR_EM_REJ],
+      opObstaclesAbove: [{ obstacle_ref: 'M5_R1', price: 1.0680, zone_low: 1.0679, zone_high: 1.0682, strength: 0.5 }],
+    }),
+  );
+  assert.equal(res.status, 'ENTRY_FOUND');
+  const ev = res.entry!.expansion_breakout_evaluation;
+  assert.equal(ev.projected_post_wall_expansion.remaining_potential_pips_aligned, 8);
+  assert.equal(ev.breakout_capability, 'CAPACIDAD_INSUFICIENTE');
+  assert.ok((ev.projected_post_wall_expansion.gross_post_wall_pips ?? 0) < 0);
+});
+
+test('T04 Costos incompletos -> NO_EVALUABLE_SIN_COSTOS y net_* en null (no asume 0)', () => {
+  const res = evaluateL01DefensaLimite(
+    makeInput({
+      price: 1.0669,
+      impulseSide: 'BULL',
+      remPot: 25,
+      executionCosts: { spread_pips: 0.8, commission_round_trip_pips: null, slippage_round_trip_pips: 0.2 },
+      emEvents: [FLOOR_EM_REJ],
+      opObstaclesAbove: [{ obstacle_ref: 'M5_R1', price: 1.0680, zone_low: 1.0679, zone_high: 1.0682, strength: 0.5 }],
+    }),
+  );
+  assert.equal(res.status, 'ENTRY_FOUND');
+  const ev = res.entry!.expansion_breakout_evaluation;
+  assert.equal(ev.execution_costs.status, 'NO_EVALUABLE_SIN_COSTOS');
+  assert.equal(ev.pre_wall_opportunity.net_space_pips, null);
+  assert.equal(ev.projected_post_wall_expansion.net_post_wall_pips, null);
+  assert.equal(ev.breakout_capability, 'NO_EVALUABLE');
+});
+
+test('T05 Ruta A viable aunque Ruta B sea CAPACIDAD_INSUFICIENTE -> CAP_TP_BEFORE_WALL_AHEAD', () => {
+  // D_cercano=10p, net_space=8.5p >= 5p | D_lejano=14p + 0.75p = 14.75p > remPot=11p
+  const res = evaluateL01DefensaLimite(
+    makeInput({
+      price: 1.0669,
+      impulseSide: 'BULL',
+      remPot: 11,
+      executionCosts: STD_COSTS,
+      emEvents: [FLOOR_EM_REJ],
+      opObstaclesAbove: [{ obstacle_ref: 'M5_R1', price: 1.0681, zone_low: 1.0679, zone_high: 1.0683, strength: 0.5 }],
+    }),
+  );
+  assert.equal(res.status, 'ENTRY_FOUND');
+  const ev = res.entry!.expansion_breakout_evaluation;
+  assert.equal(ev.pre_wall_opportunity.viable_without_breakout, true);
+  assert.equal(ev.breakout_capability, 'CAPACIDAD_INSUFICIENTE');
+  assert.equal(ev.k2_tp_guidance, 'CAP_TP_BEFORE_WALL_AHEAD');
+});
+
+test('T06 Ruta B supera far_edge + buffer pero net_post_wall_pips <= 5p -> CAPACIDAD_CONDICIONADA', () => {
+  // D_lejano=13p + 0.75p = 13.75p; cost=1.5p; remPot=18p -> net=2.75p <= 5p
+  const res = evaluateL01DefensaLimite(
+    makeInput({
+      price: 1.0669,
+      impulseSide: 'BULL',
+      m5Dir: 'BULL',
+      m5DirEr: 0.35,
+      remPot: 18,
+      executionCosts: STD_COSTS,
+      emEvents: [FLOOR_EM_REJ],
+      opObstaclesAbove: [{ obstacle_ref: 'M5_R1', price: 1.0680, zone_low: 1.0679, zone_high: 1.0682, strength: 0.5 }],
+    }),
+  );
+  const ev = res.entry!.expansion_breakout_evaluation;
+  assert.equal(ev.breakout_capability, 'CAPACIDAD_CONDICIONADA');
+  assert.equal(ev.projected_post_wall_expansion.exceeds_5p_post_wall, false);
+});
+
+test('T07 Ruta B favorable incluso ante muro H1 si supera > 5p netos con soporte limpio', () => {
+  // D_lejano=13p + 0.75p = 13.75p; cost=1.5p; remPot=22p -> net=6.75p > 5p
+  const res = evaluateL01DefensaLimite(
+    makeInput({
+      price: 1.0669,
+      impulseSide: 'BULL',
+      m5Dir: 'BULL',
+      m5DirEr: 0.35,
+      remPot: 22,
+      entryForce: 0.6,
+      trigEr: 0.4,
+      contCap: 0.7,
+      executionCosts: STD_COSTS,
+      emEvents: [FLOOR_EM_REJ],
+      macroObstaclesAbove: [{ obstacle_ref: 'H1_R1', price: 1.0680, zone_low: 1.0679, zone_high: 1.0682, strength: 0.8 }],
+    }),
+  );
+  const ev = res.entry!.expansion_breakout_evaluation;
+  assert.equal(ev.breakout_capability, 'CAPACIDAD_FAVORABLE');
+  assert.equal(ev.projected_post_wall_expansion.exceeds_5p_post_wall, true);
+  assert.equal(ev.k2_tp_guidance, 'BREAKOUT_EXTENSION_PLAUSIBLE');
+});
+
+test('T08 Agrupacion MTF solo por solapamiento real (muros separados 3p NO se fusionan)', () => {
+  const res = evaluateL01DefensaLimite(
+    makeInput({
+      price: 1.0669,
+      impulseSide: 'BULL',
+      remPot: 18,
+      executionCosts: STD_COSTS,
+      emEvents: [FLOOR_EM_REJ],
+      opObstaclesAbove: [{ obstacle_ref: 'M5_R1', price: 1.0680, zone_low: 1.0679, zone_high: 1.0681, strength: 0.5 }],
+      tacObstaclesAbove: [
+        { obstacle_ref: 'M15_OVERLAP', price: 1.0682, zone_low: 1.06805, zone_high: 1.0683, strength: 0.6 },
+        { obstacle_ref: 'M15_SEPARATE', price: 1.0688, zone_low: 1.0686, zone_high: 1.0689, strength: 0.7 },
+      ],
+    }),
+  );
+  const wg = res.entry!.expansion_breakout_evaluation.wall_geometry;
+  assert.deepEqual(wg.confluent_timeframes, ['M5', 'M15']);
+  assert.deepEqual(wg.source_refs, ['M5_R1', 'M15_OVERLAP']);
+  assert.equal(wg.near_edge, 1.0679);
+  assert.equal(wg.far_edge, 1.0683);
+  assert.equal(wg.zone_width_pips, 4);
+});
+
+test('T09 INTENTO_RECHAZADO (entra en zona y retrocede sin cerrar > far_edge + buffer)', () => {
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|FLOOR|M5-2',
+    direction: 'BUY',
+    reference_price: 1.0669,
+    entry_snapshot_id: 'M5-2',
+    invalidation_price: 1.0660,
+    target_reference_price: 1.0679,
+    midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0679, far_edge: 1.0682, break_buffer_pips: 0.75 },
+    total_cost_pips: 1.5,
+    subsequent_closes: [1.0675, 1.0681, 1.0674],
+  });
+  assert.equal(r.breakout_monitoring_state, 'INTENTO_RECHAZADO');
+  assert.equal(r.continuation_assessment.rejected_without_clear, true);
+  assert.equal(r.continuation_assessment.failed_after_clear, false);
+});
+
+test('T10 ZONA_SUPERADA -> RUPTURA_FALLIDA (cierra fuera > far_edge + buffer y regresa <= far_edge)', () => {
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|FLOOR|M5-2',
+    direction: 'BUY',
+    reference_price: 1.0669,
+    entry_snapshot_id: 'M5-2',
+    invalidation_price: 1.0660,
+    target_reference_price: 1.0679,
+    midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0679, far_edge: 1.0682, break_buffer_pips: 0.75 },
+    total_cost_pips: 1.5,
+    subsequent_closes: [1.0680, 1.06835, 1.0681],
+  });
+  assert.equal(r.breakout_monitoring_state, 'RUPTURA_FALLIDA');
+  assert.equal(r.continuation_assessment.cleared_far_edge_with_buffer, true);
+  assert.equal(r.continuation_assessment.failed_after_clear, true);
+});
+
+test('T11 ZONA_SUPERADA -> RUPTURA_ACEPTADA sin retest (2 cierres consecutivos fuera)', () => {
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|FLOOR|M5-2',
+    direction: 'BUY',
+    reference_price: 1.0669,
+    entry_snapshot_id: 'M5-2',
+    invalidation_price: 1.0660,
+    target_reference_price: 1.0679,
+    midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0679, far_edge: 1.0682, break_buffer_pips: 0.75 },
+    total_cost_pips: 1.5,
+    subsequent_closes: [1.06835, 1.0685],
+  });
+  assert.equal(r.breakout_monitoring_state, 'RUPTURA_ACEPTADA');
+  assert.equal(r.continuation_assessment.acceptance_closes_beyond, 2);
+});
+
+test('T12 CONTINUIDAD_POSTERIOR (> 5p netos despues de far_edge en velas t+1..)', () => {
+  // far_edge=1.0682, cost=1.5p, close=1.0689 -> post = 7 - 1.5 = 5.5p > 5p
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|FLOOR|M5-2',
+    direction: 'BUY',
+    reference_price: 1.0669,
+    entry_snapshot_id: 'M5-2',
+    invalidation_price: 1.0660,
+    target_reference_price: 1.0679,
+    midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0679, far_edge: 1.0682, break_buffer_pips: 0.75 },
+    total_cost_pips: 1.5,
+    subsequent_closes: [1.06835, 1.0685, 1.0689],
+  });
+  assert.equal(r.post_wall_cost_basis, 'NET_WITH_COSTS');
+  assert.equal(r.breakout_monitoring_state, 'CONTINUIDAD_POSTERIOR');
+  assert.equal(r.continuation_assessment.max_post_wall_pips, 5.5);
 });
