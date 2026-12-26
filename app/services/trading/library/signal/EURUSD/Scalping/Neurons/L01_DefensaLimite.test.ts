@@ -240,6 +240,7 @@ test('L01-08 Caso estrella BUY: EM rechazo en piso + M15 BAJISTA + M5_DIR BEAR -
       m15Trend: 'BAJISTA',
       m5Dir: 'BEAR',
       m5DirEr: 0.15,
+      executionCosts: STD_COSTS,
       emEvents: [FLOOR_EM_REJ],
       opObstaclesAbove: [{ obstacle_ref: 'M5_RES_1', price: 1.0682, zone_low: 1.0680, zone_high: 1.0683, strength: 0.72 }],
     }),
@@ -254,9 +255,13 @@ test('L01-08 Caso estrella BUY: EM rechazo en piso + M15 BAJISTA + M5_DIR BEAR -
   assert.equal(res.entry?.k2_references.free_space_pips, 11);
   assert.equal(res.entry?.wall_breakout_metadata.requires_wall_break_for_entry, false);
   assert.equal(res.entry?.wall_breakout_metadata.breakout_capability_assessment.has_breakout_capability, false);
-  assert.equal(res.entry?.wall_breakout_metadata.breakout_capability_assessment.capability_verdict, 'NO_POSEE_CAPACIDAD');
+  assert.equal(res.entry?.wall_breakout_metadata.breakout_capability_assessment.capability_verdict, 'CAPACIDAD_CONDICIONAL');
+  assert.equal(
+    res.entry?.wall_breakout_metadata.breakout_capability_assessment.capability_verdict === 'CAPACIDAD_CONDICIONAL',
+    res.entry?.expansion_breakout_evaluation.breakout_capability === 'CAPACIDAD_CONDICIONADA',
+  );
   assert.ok(res.entry?.wall_breakout_metadata.breakout_capability_assessment.capability_blockers.includes('M5_DIR_NOT_ALIGNED_FOR_BREAKOUT'));
-  assert.ok(res.entry?.wall_breakout_metadata.breakout_capability_assessment.capability_blockers.includes('STRONG_HTF_WALL_AHEAD'));
+  assert.ok(!res.entry?.wall_breakout_metadata.breakout_capability_assessment.capability_blockers.includes('STRONG_HTF_WALL_AHEAD'));
 
   // Caso adicional: muro moderado (0.55) + fuerza suficiente pero M5_DIR aún en contra -> CAPACIDAD_CONDICIONAL (has=false)
   resetL01DefensaLimiteMemory();
@@ -267,6 +272,7 @@ test('L01-08 Caso estrella BUY: EM rechazo en piso + M15 BAJISTA + M5_DIR BEAR -
       m15Trend: 'BAJISTA',
       m5Dir: 'BEAR',
       m5DirEr: 0.15,
+      executionCosts: STD_COSTS,
       emEvents: [FLOOR_EM_REJ],
       opObstaclesAbove: [{ obstacle_ref: 'M5_RES_MOD', price: 1.0682, zone_low: 1.0680, zone_high: 1.0683, strength: 0.55 }],
     }),
@@ -285,6 +291,9 @@ test('L01-09 Caso estrella SELL en techo + metadata capacidad favorable ante mur
       m5DirEr: 0.35,
       trigDir: 'BAJISTA',
       microDir: 'BEAR',
+      impulseSide: 'BEAR',
+      remPot: 30,
+      executionCosts: STD_COSTS,
       entryForce: 0.58,
       trigEr: 0.38,
       contCap: 0.65,
@@ -297,6 +306,7 @@ test('L01-09 Caso estrella SELL en techo + metadata capacidad favorable ante mur
   assert.equal(res.status, 'ENTRY_FOUND');
   assert.equal(res.verdict, 'DEFENSA_TECHO_CONFIRMADA');
   assert.equal(res.entry?.direction, 'SELL');
+  assert.equal(res.entry?.expansion_breakout_evaluation.breakout_capability, 'CAPACIDAD_FAVORABLE');
   assert.equal(res.entry?.wall_breakout_metadata.breakout_capability_assessment.has_breakout_capability, true);
   assert.equal(res.entry?.wall_breakout_metadata.breakout_capability_assessment.capability_verdict, 'CAPACIDAD_FAVORABLE');
   assert.equal(res.entry?.wall_breakout_metadata.breakout_capability_assessment.k2_tp_guidance, 'BREAKOUT_EXTENSION_PLAUSIBLE');
@@ -394,6 +404,7 @@ test('L01-18 Fase B causal estricta desde t+1 (no contamina con vela de entrada)
     invalidation_price: 1.0660,
     target_reference_price: 1.0680,
     midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0680, far_edge: 1.0683, break_buffer_pips: 0.75 },
     subsequent_closes: [1.0672, 1.0675, 1.0681, 1.0679],
     macro_regime_state: 'LATERALIDAD_PROTEGIDA',
     m5_dir_aligned_later: true,
@@ -401,9 +412,11 @@ test('L01-18 Fase B causal estricta desde t+1 (no contamina con vela de entrada)
   assert.equal(report.bars_observed_after_entry, 4);
   assert.equal(report.mae_6_pips, 0);
   assert.equal(report.mfe_6_pips, 12);
-  assert.equal(report.reached_target_wall_ahead, true);
+  assert.equal(report.reached_target_wall_ahead, false);
+  assert.equal(report.wall_zone_cleared, false);
+  assert.equal(report.breakout_monitoring_state, 'INTENTO_RECHAZADO');
   assert.equal(report.local_rebound_invalidated, false);
-  assert.equal(report.resolution, 'OBJETIVO_ALCANZADO');
+  assert.equal(report.resolution, 'EN_CURSO');
 });
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -640,4 +653,97 @@ test('T12 CONTINUIDAD_POSTERIOR (> 5p netos despues de far_edge en velas t+1..)'
   assert.equal(r.post_wall_cost_basis, 'NET_WITH_COSTS');
   assert.equal(r.breakout_monitoring_state, 'CONTINUIDAD_POSTERIOR');
   assert.equal(r.continuation_assessment.max_post_wall_pips, 5.5);
+});
+
+test('T13 Geometría ausente en Fase B -> NO_EVALUABLE_SIN_GEOMETRIA; nunca crea muro de anchura cero', () => {
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|FLOOR|M5-3',
+    direction: 'BUY',
+    reference_price: 1.0669,
+    entry_snapshot_id: 'M5-3',
+    invalidation_price: 1.0660,
+    target_reference_price: 1.0679,
+    midpoint: 1.0704,
+    subsequent_closes: [1.0689],
+  } as unknown as Parameters<typeof evaluateL01PostEntryPhaseB>[0]);
+  assert.equal(r.breakout_monitoring_state, 'NO_EVALUABLE_SIN_GEOMETRIA');
+  assert.equal(r.wall_zone_cleared, false);
+  assert.equal(r.reached_target_wall_ahead, false);
+  assert.equal(r.resolution, 'NO_EVALUABLE_GEOMETRIA');
+});
+
+test('T14 Retest fuera de la zona no es fallo y puede confirmarse al reanudar cierres fuera', () => {
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|FLOOR|M5-4',
+    direction: 'BUY',
+    reference_price: 1.0669,
+    entry_snapshot_id: 'M5-4',
+    invalidation_price: 1.0660,
+    target_reference_price: 1.0679,
+    midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0679, far_edge: 1.0682, break_buffer_pips: 0.75 },
+    total_cost_pips: 1.5,
+    subsequent_closes: [1.06835, 1.06825, 1.0684, 1.0685],
+  });
+  assert.equal(r.breakout_monitoring_state, 'RUPTURA_ACEPTADA');
+  assert.equal(r.continuation_assessment.retest_observed, true);
+  assert.equal(r.continuation_assessment.retest_confirmed, true);
+  assert.equal(r.continuation_assessment.failed_after_clear, false);
+  assert.equal(r.continuation_assessment.attempt_count, 1);
+});
+
+test('T15 Fallo del primer intento y segundo intento aceptado; conserva historial sin bloquear nuevo intento', () => {
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|FLOOR|M5-5',
+    direction: 'BUY',
+    reference_price: 1.0669,
+    entry_snapshot_id: 'M5-5',
+    invalidation_price: 1.0660,
+    target_reference_price: 1.0679,
+    midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0679, far_edge: 1.0682, break_buffer_pips: 0.75 },
+    total_cost_pips: 1.5,
+    subsequent_closes: [1.0680, 1.06835, 1.0681, 1.0680, 1.06835, 1.0685],
+  });
+  assert.equal(r.breakout_monitoring_state, 'RUPTURA_ACEPTADA');
+  assert.equal(r.continuation_assessment.attempt_count, 2);
+  assert.equal(r.continuation_assessment.failed_after_clear_count, 1);
+  assert.equal(r.continuation_assessment.failed_after_clear, true);
+  assert.equal(r.continuation_assessment.latest_attempt_state, 'ACEPTADA');
+  assert.equal(r.resolution, 'MURO_SUPERADO');
+});
+
+test('T16 Tocar solamente near_edge no equivale a objetivo alcanzado ni a ruptura', () => {
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|FLOOR|M5-6',
+    direction: 'BUY',
+    reference_price: 1.0669,
+    entry_snapshot_id: 'M5-6',
+    invalidation_price: 1.0660,
+    target_reference_price: 1.0679,
+    midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0679, far_edge: 1.0682, break_buffer_pips: 0.75 },
+    subsequent_closes: [1.0679],
+  });
+  assert.equal(r.breakout_monitoring_state, 'PRUEBA_DE_ZONA');
+  assert.equal(r.wall_zone_cleared, false);
+  assert.equal(r.reached_target_wall_ahead, false);
+  assert.equal(r.resolution, 'EN_CURSO');
+});
+
+test('T17 Seguimiento SELL usa geometría invertida y requiere cierre más allá del far_edge - buffer', () => {
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|CEILING|M5-7',
+    direction: 'SELL',
+    reference_price: 1.0739,
+    entry_snapshot_id: 'M5-7',
+    invalidation_price: 1.0749,
+    target_reference_price: 1.0727,
+    midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0727, far_edge: 1.0724, break_buffer_pips: 0.75 },
+    subsequent_closes: [1.0727, 1.0723, 1.0722],
+  });
+  assert.equal(r.breakout_monitoring_state, 'RUPTURA_ACEPTADA');
+  assert.equal(r.wall_zone_cleared, true);
+  assert.equal(r.continuation_assessment.acceptance_closes_beyond, 2);
 });
