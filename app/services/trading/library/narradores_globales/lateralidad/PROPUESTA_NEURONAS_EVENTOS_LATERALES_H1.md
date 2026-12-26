@@ -207,7 +207,7 @@ Archivos:
 
 - [NarradorGlobalLateral.ts](./NarradorGlobalLateral.ts)
 - [CajaNegraNarradorLateral.ts](../persistencia/CajaNegraNarradorLateral.ts)
-- [NarradorLateralReader.ts](../../../../../../api/caja_negra/NarradorLateralReader.ts)
+- [NarradorLateralReader.ts](../../../../../api/caja_negra/NarradorLateralReader.ts)
 
 El Narrador Global Lateral observa información de C1–C5, mantiene episodios y registra cambios de ubicación, presión, estado y hitos del canal. Su función es observacional; no sustituye las neuronas de evento propuestas.
 
@@ -215,7 +215,7 @@ La persistencia lateral registra el estado activo, el índice de episodios, los 
 
 ### 7.5 Gobierno de la familia lateral
 
-Archivo: [GobiernoRegimenCapa6.ts](../../../../signal/EURUSD/Scalping/GobiernoRegimenCapa6.ts)
+Archivo: [GobiernoRegimenCapa6.ts](../../signal/EURUSD/Scalping/GobiernoRegimenCapa6.ts)
 
 En el estado auditado:
 
