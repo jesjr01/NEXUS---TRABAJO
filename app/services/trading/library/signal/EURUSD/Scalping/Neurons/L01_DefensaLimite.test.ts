@@ -378,7 +378,75 @@ test('L01-17 HOSTILE_ENVIRONMENT y MISSING_CRITICAL_METADATA fail-closed', () =>
   assert.equal(miss.not_applicable_reason, 'MISSING_CRITICAL_METADATA');
 });
 
-test('L01-18 Fase B causal estricta desde t+1 (no contamina con vela de entrada)', () => {
+test('L01-18 candle_closed ausente o false -> MISSING_CRITICAL_METADATA', () => {
+  const missing = makeInput({ snap: 'M5-CLOSED-MISSING' });
+  missing.candle_closed = undefined;
+  const missingRes = evaluateL01DefensaLimite(missing);
+  assert.equal(missingRes.status, 'NOT_APPLICABLE');
+  assert.equal(missingRes.not_applicable_reason, 'MISSING_CRITICAL_METADATA');
+
+  const falseRes = evaluateL01DefensaLimite(makeInput({ snap: 'M5-CLOSED-FALSE', candleClosed: false }));
+  assert.equal(falseRes.status, 'NOT_APPLICABLE');
+  assert.equal(falseRes.not_applicable_reason, 'MISSING_CRITICAL_METADATA');
+});
+
+test('L01-19 SIN_EPISODIO o fallback sin lateral_context no habilitan L01', () => {
+  const unknownRegime = evaluateL01DefensaLimite(
+    makeInput({ snap: 'M5-UNKNOWN-REGIME', estadoRegimen: 'SIN_EPISODIO' }),
+  );
+  assert.equal(unknownRegime.status, 'NOT_APPLICABLE');
+  assert.equal(unknownRegime.not_applicable_reason, 'LATERAL_REGIME_NOT_ACTIVE');
+
+  const fallback = makeInput({ snap: 'M5-NO-LATERAL-CONTEXT' });
+  fallback.lateral_context = undefined;
+  const structure = fallback.structure_state as Record<string, any>;
+  structure.macro.macro_range_zones = [{
+    range_ref: 'RANGE-FALLBACK-TEST',
+    lower_bound: 1.06626,
+    upper_bound: 1.07457,
+    width_pips: 83.1,
+  }];
+  const fallbackRes = evaluateL01DefensaLimite(fallback);
+  assert.equal(fallbackRes.status, 'NOT_APPLICABLE');
+  assert.equal(fallbackRes.not_applicable_reason, 'LATERAL_REGIME_NOT_ACTIVE');
+
+  const dispute = evaluateL01DefensaLimite(
+    makeInput({ snap: 'M5-TRANSITION-ALLOWED', estadoRegimen: 'TRANSICION_EN_DISPUTA', price: 1.0668 }),
+  );
+  assert.equal(dispute.status, 'SEEKING_ENTRY');
+  assert.equal(dispute.seeking_direction, 'BUY');
+});
+
+test('L01-20 snapshot repetido tras ENTRY_FOUND devuelve la misma salida sin reabrir ciclo', () => {
+  const first = evaluateL01DefensaLimite(makeInput({
+    snap: 'M5-ENTRY-IDEMPOTENT',
+    price: 1.0669,
+    emEvents: [FLOOR_EM_REJ],
+  }));
+  assert.equal(first.status, 'ENTRY_FOUND');
+
+  const repeated = evaluateL01DefensaLimite(makeInput({
+    snap: 'M5-ENTRY-IDEMPOTENT',
+    price: 1.0700,
+    omitTrigger: true,
+  }));
+  assert.strictEqual(repeated, first);
+  assert.equal(repeated.entry?.direction, 'BUY');
+});
+
+test('L01-21 snapshot repetido tras NOT_APPLICABLE devuelve la misma salida', () => {
+  const first = evaluateL01DefensaLimite(makeInput({
+    snap: 'M5-NA-IDEMPOTENT',
+    omitTrigger: true,
+  }));
+  assert.equal(first.status, 'NOT_APPLICABLE');
+
+  const repeated = evaluateL01DefensaLimite(makeInput({ snap: 'M5-NA-IDEMPOTENT' }));
+  assert.strictEqual(repeated, first);
+  assert.equal(repeated.not_applicable_reason, 'MISSING_CRITICAL_METADATA');
+});
+
+test('L01-22 Fase B causal estricta desde t+1 (no contamina con vela de entrada)', () => {
   const report = evaluateL01PostEntryPhaseB({
     touch_cycle_id: 'LAT-1|FLOOR|M5-2',
     direction: 'BUY',
@@ -392,6 +460,7 @@ test('L01-18 Fase B causal estricta desde t+1 (no contamina con vela de entrada)
     m5_dir_aligned_later: true,
   });
   assert.equal(report.bars_observed_after_entry, 4);
+  assert.equal(report.measurement_basis, 'CLOSE_ONLY');
   assert.equal(report.mae_6_pips, 0);
   assert.equal(report.mfe_6_pips, 12);
   assert.equal(report.reached_target_wall_ahead, true);
