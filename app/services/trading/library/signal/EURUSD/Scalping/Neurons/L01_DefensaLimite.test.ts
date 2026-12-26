@@ -747,3 +747,43 @@ test('T17 Seguimiento SELL usa geometría invertida y requiere cierre más allá
   assert.equal(r.wall_zone_cleared, true);
   assert.equal(r.continuation_assessment.acceptance_closes_beyond, 2);
 });
+
+test('T18 acceptance_closes_required=1 acepta el primer cierre más allá de far_edge + buffer', () => {
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|FLOOR|M5-8',
+    direction: 'BUY',
+    reference_price: 1.0669,
+    entry_snapshot_id: 'M5-8',
+    invalidation_price: 1.0660,
+    target_reference_price: 1.0679,
+    midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0679, far_edge: 1.0682, break_buffer_pips: 0.75 },
+    acceptance_closes_required: 1,
+    subsequent_closes: [1.0680, 1.06835],
+  });
+  assert.equal(r.breakout_monitoring_state, 'RUPTURA_ACEPTADA');
+  assert.equal(r.resolution, 'MURO_SUPERADO');
+  assert.equal(r.continuation_assessment.acceptance_closes_beyond, 1);
+});
+
+test('T19 Una continuidad histórica no oculta que el último intento está nuevamente en zona', () => {
+  const r = evaluateL01PostEntryPhaseB({
+    touch_cycle_id: 'LAT-1|FLOOR|M5-9',
+    direction: 'BUY',
+    reference_price: 1.0669,
+    entry_snapshot_id: 'M5-9',
+    invalidation_price: 1.0660,
+    target_reference_price: 1.0679,
+    midpoint: 1.0704,
+    wall_geometry: { near_edge: 1.0679, far_edge: 1.0682, break_buffer_pips: 0.75 },
+    total_cost_pips: 1.5,
+    subsequent_closes: [1.0680, 1.06835, 1.0685, 1.0689, 1.0681, 1.0680],
+  });
+  assert.equal(r.continuation_assessment.attempt_count, 2);
+  assert.equal(r.continuation_assessment.failed_after_clear_count, 1);
+  assert.equal(r.continuation_assessment.latest_attempt_state, 'INTENTO_EN_ZONA');
+  assert.equal(r.breakout_monitoring_state, 'INTENTO_DE_RUPTURA');
+  assert.equal(r.continuation_assessment.failed_after_clear, true);
+  assert.equal(r.wall_zone_cleared, true);
+  assert.equal(r.resolution, 'EN_CURSO');
+});
