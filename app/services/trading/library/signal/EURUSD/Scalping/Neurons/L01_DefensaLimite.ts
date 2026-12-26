@@ -233,6 +233,8 @@ export interface L01PostEntryPhaseBReport {
   reference_price: number;
   entry_snapshot_id: string;
   bars_observed_after_entry: number;
+  /** MFE/MAE derived from subsequent M5 closes only; no intrabar high/low. */
+  measurement_basis: 'CLOSE_ONLY';
   mfe_6_pips: number | null;
   mae_6_pips: number | null;
   mfe_12_pips: number | null;
@@ -330,6 +332,7 @@ interface L01ModuleState {
   closed: L01ClosedCycle | null;
   lastGlobalSnapshotId: string | null;
   lastGlobalClose: number | null;
+  lastGlobalOutput: NeuronaL01DefensaLimiteOutput | null;
 }
 
 const moduleState: L01ModuleState = {
@@ -337,6 +340,7 @@ const moduleState: L01ModuleState = {
   closed: null,
   lastGlobalSnapshotId: null,
   lastGlobalClose: null,
+  lastGlobalOutput: null,
 };
 
 export function resetL01DefensaLimiteMemory(): void {
@@ -344,6 +348,7 @@ export function resetL01DefensaLimiteMemory(): void {
   moduleState.closed = null;
   moduleState.lastGlobalSnapshotId = null;
   moduleState.lastGlobalClose = null;
+  moduleState.lastGlobalOutput = null;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -574,7 +579,7 @@ function resolveChannel(
 
   return {
     episodioId: asStr(r0.range_ref),
-    estadoRegimen: lateralCtx ? parseRegimen(lateralCtx.estado_regimen) : 'LATERALIDAD_PROTEGIDA',
+    estadoRegimen: lateralCtx ? parseRegimen(lateralCtx.estado_regimen) : 'SIN_EPISODIO',
     techoPrecio: upper,
     techoZona: techo.zona,
     techoLevelRef: techo.resolvedRef,
@@ -990,7 +995,7 @@ function isHostileRisk(riskState: Rec): boolean {
 // FUNCIÓN PRINCIPAL — FASE A (DETECCIÓN Y APROBACIÓN ORIGINAL)
 // ═══════════════════════════════════════════════════════════════════════════════
 
-export function evaluateL01DefensaLimite(
+function evaluateL01DefensaLimiteUncached(
   input: L01DefensaLimiteInput,
   configOverrides: Partial<L01DefensaLimiteConfig> = {},
 ): NeuronaL01DefensaLimiteOutput {
@@ -1023,7 +1028,7 @@ export function evaluateL01DefensaLimite(
   const snapshotId = asStr(m5T?.snapshot_id) ?? asStr(tr?.snapshotId);
   const currentPrice = m5T ? asNum(m5T.current_price) : null;
   const currentAtr = m5T ? asNum(m5T.current_atr) : null;
-  const candleClosed = input.candle_closed !== false;
+  const candleClosed = input.candle_closed === true;
 
   const exhaustionDetected = imp ? asBool(imp.exhaustion_detected) : null;
   const isTriggerConfirmed = td ? asBool(td.is_trigger_confirmed) : null;
@@ -1142,7 +1147,9 @@ export function evaluateL01DefensaLimite(
     });
   }
 
-  const regimeActive = canal.estadoRegimen !== 'REGIMEN_TENDENCIAL';
+  const regimeActive =
+    canal.estadoRegimen === 'LATERALIDAD_PROTEGIDA' ||
+    canal.estadoRegimen === 'TRANSICION_EN_DISPUTA';
   if (!regimeActive) {
     moduleState.watch = null;
     updateGlobal();
@@ -1714,6 +1721,36 @@ export function evaluateL01DefensaLimite(
   });
 }
 
+/**
+ * Envoltorio idempotente: el mismo snapshotId devuelve exactamente la salida
+ * previamente calculada, sin volver a consumir vigilancia ni alterar ciclos.
+ */
+export function evaluateL01DefensaLimite(
+  input: L01DefensaLimiteInput,
+  configOverrides: Partial<L01DefensaLimiteConfig> = {},
+): NeuronaL01DefensaLimiteOutput {
+  const trend = asRec(input.trend_state);
+  const operationalM5 = trend ? asRec(trend.operational_m5) : null;
+  const snapshotId = asStr(operationalM5?.snapshot_id) ?? asStr(trend?.snapshotId);
+
+  if (
+    snapshotId &&
+    moduleState.lastGlobalSnapshotId === snapshotId &&
+    moduleState.lastGlobalOutput !== null
+  ) {
+    return moduleState.lastGlobalOutput;
+  }
+
+  const output = evaluateL01DefensaLimiteUncached(input, configOverrides);
+  if (snapshotId) {
+    moduleState.lastGlobalSnapshotId = snapshotId;
+    const currentPrice = operationalM5 ? asNum(operationalM5.current_price) : null;
+    if (currentPrice !== null) moduleState.lastGlobalClose = currentPrice;
+    moduleState.lastGlobalOutput = output;
+  }
+  return output;
+}
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // FASE B — EVALUACIÓN POSTERIOR CAUSAL (EMPIEZA ESTRICTAMENTE EN t + 1)
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -1768,6 +1805,7 @@ export function evaluateL01PostEntryPhaseB(input: L01PostEntryPhaseBInput): L01P
     reference_price: input.reference_price,
     entry_snapshot_id: input.entry_snapshot_id,
     bars_observed_after_entry: closes.length,
+    measurement_basis: 'CLOSE_ONLY',
     mfe_6_pips: h6.mfe,
     mae_6_pips: h6.mae,
     mfe_12_pips: h12.mfe,
