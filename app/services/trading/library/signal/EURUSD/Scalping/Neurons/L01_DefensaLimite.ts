@@ -302,11 +302,17 @@ export interface L01ExpansionBreakoutEvaluation {
     max_post_wall_pips: number;
     failed_after_clear: boolean;
     rejected_without_clear: boolean;
+    /** Intentos de ruptura iniciados en toda la secuencia recibida. */
     attempt_count: number;
+    /** Intentos que entraron en la zona y retrocedieron antes de superarla. */
     rejected_attempt_count: number;
+    /** Intentos que cruzaron far_edge+buffer y luego reingresaron en la zona. */
     failed_after_clear_count: number;
+    /** Estado del último intento, aunque existan fallos anteriores en el historial. */
     latest_attempt_state: L01BreakoutAttemptState;
+    /** Hubo retest y después el cierre volvió a salir más allá del buffer. */
     retest_confirmed: boolean;
+    /** Número de cierres consecutivos actuales más allá de far_edge+buffer. */
     current_acceptance_streak: number;
   };
 }
@@ -419,7 +425,7 @@ export interface L01PostEntryPhaseBReport {
   mae_6_pips: number | null;
   mfe_12_pips: number | null;
   mae_12_pips: number | null;
-  /** La zona completa fue superada: cierre más allá de far_edge + buffer. */
+  /** true si al menos un intento cruzó far_edge + buffer; no implica aceptación vigente. */
   wall_zone_cleared: boolean;
   /** @deprecated Alias de wall_zone_cleared; tocar near_edge no lo activa. */
   reached_target_wall_ahead: boolean;
@@ -2360,15 +2366,17 @@ export function evaluateL01PostEntryPhaseB(input: L01PostEntryPhaseBInput): L01P
     if (phase === 'IDLE') {
       if (inWallZone) {
         attemptCount += 1;
+        continuityAchieved = false;
         phase = 'PRE_CLEAR';
         latestAttemptState = 'INTENTO_EN_ZONA';
       } else if (beyondFarWithBuffer) {
         attemptCount += 1;
+        continuityAchieved = false;
         phase = 'CLEARED';
         clearedFarEdge = true;
         currentStreakBeyond = 1;
         acceptanceClosesBeyond = 1;
-        latestAttemptState = 'ZONA_SUPERADA';
+        latestAttemptState = acceptReq <= 1 ? 'ACEPTADA' : 'ZONA_SUPERADA';
       }
     } else if (phase === 'PRE_CLEAR') {
       if (beyondFarWithBuffer) {
@@ -2376,7 +2384,7 @@ export function evaluateL01PostEntryPhaseB(input: L01PostEntryPhaseBInput): L01P
         clearedFarEdge = true;
         currentStreakBeyond = 1;
         acceptanceClosesBeyond = 1;
-        latestAttemptState = 'ZONA_SUPERADA';
+        latestAttemptState = acceptReq <= 1 ? 'ACEPTADA' : 'ZONA_SUPERADA';
       } else if ((touchedNear || enteredZone) && !inWallZone && (isBuy ? p < near : p > near)) {
         rejectedWithoutClearCount += 1;
         latestAttemptState = 'RECHAZADA_ANTES_DE_SUPERAR';
@@ -2448,7 +2456,6 @@ export function evaluateL01PostEntryPhaseB(input: L01PostEntryPhaseBInput): L01P
   else if (latestFailedAfterClear) resolution = 'RUPTURA_FALLIDA';
   else if (
     latestAttemptState === 'ACEPTADA' ||
-    latestAttemptState === 'RETEST_CONFIRMADO' ||
     latestAttemptState === 'CONTINUIDAD_POSTERIOR'
   ) resolution = 'MURO_SUPERADO';
 
