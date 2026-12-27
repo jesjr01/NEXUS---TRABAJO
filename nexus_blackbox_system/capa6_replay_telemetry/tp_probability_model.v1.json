@@ -1,0 +1,9 @@
+{
+  "status": "UNTRAINED",
+  "schemaVersion": "nexus-eurusd-c6-tp-features-v2",
+  "modelVersion": "nexus-eurusd-scalping-tp-logistic-v2",
+  "calibrationVersion": "isotonic-pava-v1",
+  "trainedThroughTimestamp": null,
+  "featureKeys": [],
+  "heads": null
+}

@@ -1,0 +1,2276 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-10-13",
+  "layer": "C4",
+  "clusters": {
+    "entry_precision_cluster": {
+      "sourceFile": "EntryPrecisionCluster.ts",
+      "clusterId": "entry_precision_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "3.0.0",
+      "stateful": true,
+      "stateDetails": {
+        "operationalMemory": {
+          "type": "module-level",
+          "size": 12,
+          "arrays": ["bandWidths", "filteredPrices"],
+          "isolationKey": "NINGUNA — memoria GLOBAL compartida entre llamadas. No aislada por symbol:timeframe.",
+          "forensicNote": "Potencial bug latente si M5 y M15 comparten memoria. No documentado en el código."
+        }
+      },
+      "dependencies": {
+        "requiredMotors": [
+          "math_basic_bollinger_v1",
+          "math_orderflow_imbalance",
+          "permutation_entropy_v1",
+          "math_garch_volatility",
+          "math_arima_statistical",
+          "math_basic_zscore_v1"
+        ],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null sin log si falta cualquier motor requerido."
+      },
+      "repairs": [
+        {
+          "date": "2026-10-11",
+          "field": "bandRelativePos (variable interna)",
+          "reason": "LECTURA DE POSICIÓN DENTRO DE BANDAS (%B ESTÁNDAR). Antes calculaba bandRelativePos = (filteredPrice - lowerBand) / range usando filteredPrice = middle_band (SMA-20) → daba 0.5 SIEMPRE, matando los componentes B de reversal_quality y D de breakout_quality. Ahora lee percent_b directamente del motor Bollinger."
+        }
+      ],
+      "consumedFields": {
+        "math_basic_bollinger_v1": {
+          "middle_band": "→ filteredPrice (usado en circuit breakers y memoria)",
+          "upper_band": "→ upperBand (range no usado)",
+          "lower_band": "→ lowerBand (range no usado)",
+          "band_width": "→ bandWidth (usado en memoria y bwExpansionRate)",
+          "percent_b": "→ percentB (usado en bandRelativePos con clamp [0,1])"
+        },
+        "math_orderflow_imbalance": {
+          "accumulation_flag": "→ accumFlag (bonus en breakout D + suavizado en reversal)",
+          "distribution_flag": "→ distFlag (bonus en breakout D + suavizado en reversal)",
+          "exhaustion_flag": "→ exhaustFlag (bonus 0.30 en reversal A)"
+        },
+        "permutation_entropy_v1": {
+          "entropy": "→ entropy (componente D reversal + componente B breakout con (1-entropy)²)"
+        },
+        "math_garch_volatility": {
+          "volatility_z": "→ volZ (componente C breakout con clamp [0,1])",
+          "volatility_forecast": "→ volForecast (penalización timing si ratio > 1.2)",
+          "volatility": "→ volCurrent (denominador de volRatio)",
+          "risk_level": "→ riskLevel (penalización timing: > 3.0 → ×0.5; > 2.0 → ×0.7)"
+        },
+        "math_arima_statistical": {
+          "error_std": "→ errorStd (penalización timing con suelo 0 en F8)"
+        },
+        "math_basic_zscore_v1": {
+          "pei": "→ pei (componente A reversal con min(1, pei))",
+          "stat_distance": "→ statDistance (premio timing si |statDistance| > 0.1)"
+        }
+      },
+      "fields": {
+        "entry_quality_score": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.sqrt(bestSetup * execution_timing_score) donde bestSetup = Math.max(breakout_quality, reversal_quality). Clamp a [0,1] si NaN o negativo.",
+          "semantic": "Score global de calidad de entrada. POSITIVO PURO [0,1]. Fusión geométrica de mejor setup × timing."
+        },
+        "breakout_quality": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, brkScore)) donde brkScore = (expansionScore * 0.30) + (entropySqueeze * 0.20) + (volSpike * 0.20) + (0.30 si borde + flag)",
+          "semantic": "Calidad de ruptura. POSITIVO PURO [0,1]. Compuesta de 4 señales: expansión física, squeeze entropía, explosión volZ, confirmación en borde."
+        },
+        "reversal_quality": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, revScore)) donde revScore = (min(1,pei) * 0.30) + (edgeProximity * 0.25) + (0.30 si exhaust) + (min(1,entropy) * 0.15). Filtro: si edgeProximity < 0.6, multiplicar por 0.6 o 0.1 según flags.",
+          "semantic": "Calidad de reversión. POSITIVO PURO [0,1]. Compuesta de 4 señales: PEI extremo, proximidad al borde, agotamiento, entropía alta."
+        },
+        "execution_timing_score": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, timing)) donde timing inicia en 1.0 y sufre penalizaciones por error_std, volRatio, riskLevel, warm-up. Premio aditivo por |statDistance| > 0.1.",
+          "semantic": "Score de timing de ejecución. POSITIVO PURO [0,1]. Arranca en 1.0 (perfecto) y baja con penalizaciones cuánticas/físicas/arquitectónicas."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 0, "condition": "!predictions", "action": "return null" },
+        { "level": 1, "condition": "Falta cualquier motor requerido en predictions", "action": "return null sin log" },
+        { "level": 2, "condition": "filteredPrice <= 0 o no finito, o bandWidth <= 0 o no finito", "action": "return null" },
+        { "level": 3, "condition": "!Number.isFinite(entropy)", "action": "return null" }
+      ],
+      "deadCode": [
+        {
+          "variable": "range",
+          "reason": "Calculada pero nunca usada después de la reparación 2026-10-11."
+        }
+      ]
+    },
+    "execution_momentum_cluster": {
+      "sourceFile": "ExecutionMomentumCluster.ts",
+      "clusterId": "execution_momentum_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": [
+          "math_basic_orderflow_v1",
+          "math_orderflow_imbalance",
+          "math_garch_volatility",
+          "math_basic_zscore_v1"
+        ],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null sin log si falta cualquier motor requerido o si algún valor crítico no es finito.",
+        "semantic": "math_basic_zscore_v1 es CRÍTICO INDIRECTO desde 2026-10-12 (antes era tolerante)."
+      },
+      "repairs": [
+        {
+          "date": "2026-10-06",
+          "field": "velocity, acceleration, statDistance",
+          "reason": "REEMPLAZO DE 2 MOTORES CIEGOS. Kalman reemplazado por OrderFlow (velocity → market_initiative_score, acceleration → candle_pressure_index). ZScore reemplazado por OrderFlow (statDistance → candle_pressure_index)."
+        },
+        {
+          "date": "2026-10-06 v2",
+          "field": "multiplicadores ×200_000",
+          "reason": "ELIMINACIÓN DE ×200_000 RESIDUAL. market_initiative_score y candle_pressure_index YA están en [-1,+1] desde OrderFlowEngineV1 (Math.tanh). El factor estaba calibrado para Kalman (~1e-5) y saturaba."
+        },
+        {
+          "date": "2026-10-09",
+          "field": "statDistance",
+          "reason": "REDIRECCIÓN DE statDistance a zscore.stat_distance (rango [-3,+3]). Antes era candle_pressure_index (rango [-1,+1]) duplicado con acceleration. El umbral ±1.0 estaba muerto."
+        },
+        {
+          "date": "2026-10-12",
+          "field": "statDistance fallback",
+          "reason": "ABORTO EXPLÍCITO ante falta de stat_distance. Sustitución de `Number(zscore.stat_distance) || 0` por extracción con guard `!= null` + aborto. Alineación con 6 estándares profesionales (LumiBot, NautilusTrader, Archman Dev, MiFID II, Vibe-Trading, FinalType)."
+        }
+      ],
+      "namingCaveats": {
+        "velocity": "CONVENCIÓN HEREDADA. NO es dP/dt. Es market_initiative_score del math_basic_orderflow_v1 [-1,+1].",
+        "acceleration": "CONVENCIÓN HEREDADA. NO es d²P/dt². Es candle_pressure_index del math_basic_orderflow_v1 [-1,+1]."
+      },
+      "consumedFields": {
+        "math_basic_orderflow_v1": {
+          "market_initiative_score": "→ velocity (variable interna, con isFinite check)",
+          "candle_pressure_index": "→ acceleration (variable interna, con isFinite check)"
+        },
+        "math_orderflow_imbalance": {
+          "imbalance": "→ imbalance (usado en directional_aggression y divergencia severa)",
+          "accumulation_flag": "→ accumFlag (bonus 0.2 en aggression positiva)",
+          "distribution_flag": "→ distFlag (bonus 0.2 en aggression negativa)"
+        },
+        "math_garch_volatility": {
+          "volatility_z": "→ volZ (usado en normalizedVolShock con clamp [0,1] via volZ/2.0)"
+        },
+        "math_basic_zscore_v1": {
+          "stat_distance": "→ statDistance (CRÍTICO INDIRECTO, rango [-3,+3], usado en aggression y divergencia)"
+        }
+      },
+      "fields": {
+        "execution_force": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, Math.sqrt(execution_speed * directional_aggression) + momentumBonus)) donde momentumBonus = Math.min(1, |velocity|) * 0.1 si signo(statDistance) === signo(velocity)",
+          "semantic": "Fuerza de ejecución. POSITIVO PURO [0,1]. Fusión geométrica (sqrt) de velocidad × agresión, con bonus aditivo cuando statDistance y velocity están alineados."
+        },
+        "execution_speed": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, (normalizedVelocity * 0.4) + (normalizedVolShock * 0.4) + (normalizedAcceleration * 0.2))) donde normalizedVelocity = min(1, |velocity|), normalizedVolShock = clamp(volZ/2.0, 0, 1), normalizedAcceleration = min(1, |acceleration|)",
+          "semantic": "Velocidad de ejecución. POSITIVO PURO [0,1]. Compone 3 señales: |velocity| (0.4), shock de volatilidad (0.4), |acceleration| (0.2)."
+        },
+        "directional_aggression": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, aggression)) donde aggression se compone según coherencia statDistance/imbalance: si ambos positivos → min(1,|imbalance|)*0.5 + min(1,|statDistance|)*0.3 + 0.2 si accumFlag; si ambos negativos → análogo con distFlag. Divergencia severa multiplica ×0.1.",
+          "semantic": "Agresión direccional. POSITIVO PURO [0,1]. Mide coherencia entre posición estadística del precio y presión de orderflow."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "orderflowReactive, orderflowRaw o garchRaw son null", "action": "return null" },
+        { "level": 2, "condition": "!isFinite(velocity) || !isFinite(acceleration)", "action": "return null" },
+        { "level": 3, "condition": "statDistance es null o !Number.isFinite(statDistance)", "action": "return null (cambio 2026-10-12)" },
+        { "level": 4, "condition": "!isFinite(imbalance) || !isFinite(volZ)", "action": "return null" }
+      ]
+    },
+    "execution_volatility_cluster": {
+      "sourceFile": "ExecutionVolatilityCluster.ts",
+      "clusterId": "execution_volatility_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": true,
+      "stateDetails": {
+        "entropyBuffer": {
+          "type": "module-level",
+          "size": 100,
+          "warmupMin": 20,
+          "isolationKey": "NINGUNA — buffer GLOBAL compartido entre llamadas.",
+          "forensicNote": "Compartido entre M5 y M15. Los percentiles p20 y p25 se calculan sobre buffer mixto si se ejecutan en paralelo."
+        }
+      },
+      "dependencies": {
+        "requiredMotors": [
+          "math_garch_volatility",
+          "permutation_entropy_v1",
+          "math_basic_bollinger_v1",
+          "math_hurst_memory"
+        ],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null CON console.warn si falta cualquier motor crítico.",
+        "tolerantMotors": [
+          "math_arima_statistical",
+          "math_orderflow_imbalance",
+          "math_hmm_regime_v2",
+          "math_basic_orderflow_v1"
+        ],
+        "tolerantBehavior": "Usa `|| {}` — fallback silencioso con valores por defecto."
+      },
+      "repairs": [
+        { "date": "2026-09-30", "field": "bandWidth < 0.2, escala de aceleración", "reason": "FIX 1.A: bollinger.regime_state === 'SQUEEZE' en vez de bandWidth < 0.2 (umbral muerto). FIX 1.B: escala de aceleración ×1000 → ×200_000." },
+        { "date": "2026-10-01", "field": "Hurst cutoff, Risk Penalty", "reason": "FIX HURST: (hurst - 0.40) / 0.35 en vez de hard cutoff 0.5. FIX RISK PENALTY: AND con umbral 2.5, penalización ×0.5 o ×0.9." },
+        { "date": "2026-10-05", "field": "Motor cinético", "reason": "FIX KALMAN: math_kalman_trend_v2 → math_basic_orderflow_v1 (motor ciego)." },
+        { "date": "2026-10-06", "field": "Voto stat", "reason": "FIX VOTE_STAT: stat_distance (retrospectivo) → percent_b (reactivo, ventana 20)." },
+        { "date": "2026-10-10", "field": "Umbrales muertos de entropía y persistencia", "reason": "CALIBRACIÓN ADAPTATIVA. Sustitución de umbrales fijos por percentiles adaptativos (p20, p25) sobre buffer. Sustitución de garchPersistence (constante 0.95) por garchPhase dinámico." },
+        { "date": "2026-10-11", "field": "Bonus Escenario A", "reason": "VERIFICACIÓN SIMBÓLICA. Sustitución de persistence > 0.7 (constante) por phase === 'CONTRACTION' (Opción B, validada sobre 5 escenarios SQUEEZE)." }
+      ],
+      "knownDebt": [
+        { "field": "volForecast > volZ", "reason": "Compara escalas incompatibles: volForecast (~0.008) vs volZ (~[-3,+3]). Bonus +0.3 prácticamente inalcanzable." },
+        { "field": "normalizedError = min(1, errorStd * 10)", "reason": "errorStd típico [0.0002, 0.001] × 10 = [0.002, 0.01]. Aporta ~0.0004 al noise. Peso 20% ficticio." },
+        { "field": "vote_pressure_up/down, vote_initiative_up/down", "reason": "Sin umbral mínimo. Cualquier valor > 0.001 cuenta como voto entero. Sensible al ruido." },
+        { "field": "statReactive", "reason": "Sin clamp. Puede salir de [-1, +1] si percent_b > 1 o < 0 (bandas Bollinger excedidas)." }
+      ],
+      "consumedFields": {
+        "math_garch_volatility": {
+          "volatility_z": "→ volZ (usado en volActivity y riskLevelScore)",
+          "volatility_forecast": "→ volForecast (comparado contra volZ — deuda técnica)",
+          "risk_level": "→ riskLevelScore (usado en noise override y quality penalty)",
+          "phase": "→ garchPhase (usado en Escenario A y C)"
+        },
+        "permutation_entropy_v1": {
+          "entropy": "→ entropy (registrado en buffer, usado en noise y Escenarios A/B)"
+        },
+        "math_basic_bollinger_v1": {
+          "regime_state": "→ bollingerRegime (isSqueeze check)",
+          "percent_b": "→ bollingerPercentB (statReactive = (percentB - 0.5) * 2)"
+        },
+        "math_hurst_memory": {
+          "hurst": "→ hurst (usado en antiTrendFactor y trendQuality)"
+        },
+        "math_arima_statistical": {
+          "error_std": "→ errorStd (normalizedError — deuda técnica)"
+        },
+        "math_orderflow_imbalance": {
+          "imbalance": "→ imbalance (usado en vote_flow y risk penalty)"
+        },
+        "math_hmm_regime_v2": {
+          "hmm_regime": "→ hmmRegime (regime_shift_penalty si TRANSITION)"
+        },
+        "math_basic_orderflow_v1": {
+          "candle_pressure_index": "→ pressure (vote_pressure)",
+          "market_initiative_score": "→ initiative (vote_initiative)"
+        }
+      },
+      "fields": {
+        "execution_noise_level": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp((entropy * 0.4) + (antiTrendFactor * 0.4) + (normalizedError * 0.2), 0, 1). Override: si riskLevelScore > 2.0 → max(noise, 0.85).",
+          "semantic": "Nivel de ruido de ejecución. POSITIVO PURO [0,1]. Compuesto de 3 señales: entropía (0.4), anti-tendencia Hurst (0.4), error ARIMA normalizado (0.2)."
+        },
+        "execution_volatility_quality": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(((trendQuality * 0.6) + (volActivity * 0.4)) * (1 - noise²) * riskPenalty * regime_shift_penalty, 0, 1)",
+          "semantic": "Calidad de la volatilidad. POSITIVO PURO [0,1]. Combina calidad de tendencia, actividad de volatilidad, y penalizaciones por ruido/riesgo/régimen."
+        },
+        "explosion_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(explosion, 0, 1) donde explosion suma bonus de 3 escenarios: (A) SQUEEZE + entropy < p20 (+0.4, +0.15 si CONTRACTION, +0.3 si volForecast > volZ); (B) initiative > 0.5 + entropy < p25 (+0.5×absInitiative); (C) volZ > 1.0 (+0.4, ×0.6 si CONTRACTION).",
+          "semantic": "Probabilidad de explosión. POSITIVO PURO [0,1]. Combina 3 escenarios de compresión/ignición/estallido."
+        },
+        "explosion_direction": {
+          "type": "string",
+          "enumValues": ["ALCISTA", "BAJISTA", "NEUTRAL"],
+          "formula": "Solo se calcula si explosion_probability > 0.3. Sistema de votos: 4 votos (stat, pressure, initiative, flow). ALCISTA si upVotes ≥ 3 y downVotes ≤ 1; BAJISTA si downVotes ≥ 3 y upVotes ≤ 1; NEUTRAL en el resto.",
+          "semantic": "Dirección de la explosión. ENUM. Solo activo si probabilidad > 0.3. Sistema de votos por mayoría calificada."
+        },
+        "execution_confidence_index": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "((quality * 0.5) + (explosion * 0.3) + ((1 - noise) * 0.2)) * regime_shift_penalty. Redondeado a 4 dec.",
+          "semantic": "Índice de confianza de ejecución. POSITIVO PURO [0,1]. Fusión ponderada de calidad (0.5), explosión (0.3) y ausencia de ruido (0.2), penalizada por régimen HMM."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "Falta cualquier motor CRÍTICO (garch, entropy, bollinger, hurst)", "action": "return null CON console.warn" },
+        { "level": 2, "condition": "Faltan motores SECUNDARIOS", "action": "Fallback silencioso con `|| {}` → valores por defecto 0 o 'SIDEWAYS'" }
+      ]
+    },
+    "fractal_trend_quality_cluster": {
+      "sourceFile": "FractalTrendQualityCluster.ts",
+      "clusterId": "fractal_trend_quality_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": ["mfdfa_hurst_v1 (opcional si math_hurst_memory disponible)"],
+        "alternativeMotors": ["math_hurst_memory (fallback para H, scaleStability)"],
+        "supportingMotors": ["permutation_entropy_v1"],
+        "requiredCombination": "Necesita AL MENOS uno de los dos Hurst (MFDFA o clásico). Requiere ambos para divergencePenalty.",
+        "abortBehavior": "Retorna null si: no hay ningún Hurst, H null, scaleStability null, hNorm null, o falta H_mfdfa o H_hurst."
+      },
+      "consumedFields": {
+        "mfdfa_hurst_v1": {
+          "hurst": "→ H_mfdfa (comparado contra H_hurst para divergencePenalty)",
+          "scaleStability": "→ scaleStability (fallback para hurst.stability)",
+          "fluctuationStrength": "→ fluctuationStrength (para fractal_confidence)",
+          "mfdfa_regime": "→ mfdfaRegime (comparado contra hurstClassicRegime)"
+        },
+        "math_hurst_memory": {
+          "hurst": "→ H_hurst (comparado contra H_mfdfa)",
+          "stability": "→ scaleStability (fallback si MFDFA no disponible)"
+        },
+        "permutation_entropy_v1": {
+          "entropy": "→ hNorm (para orderComponent y fragile_trend_detected)"
+        }
+      },
+      "fields": {
+        "fractal_trend_quality_score": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(((hurstComponent * 0.50) + (stabilityComponent * 0.30) + (orderComponent * 0.20)) * divergencePenalty, 0, 1) donde hurstComponent = |H - 0.5| * 2, stabilityComponent = scaleStability, orderComponent = 1 - hNorm², divergencePenalty = max(0, 1 - |H_mfdfa - H_hurst| * 2)",
+          "semantic": "Score de calidad de tendencia fractal. POSITIVO PURO [0,1]. Compone: Hurst (0.5), estabilidad (0.3), orden entrópico (0.2). Penalizado por divergencia entre MFDFA y Hurst clásico."
+        },
+        "trend_stability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": false,
+          "range": [0, 1],
+          "formula": "scaleStability (viene de mfdfa.scaleStability o hurst.stability)",
+          "semantic": "Estabilidad de la tendencia = R² de regresión log-log del MFDFA (o stability de Hurst clásico como fallback). POSITIVO [0,1]."
+        },
+        "multi_scale_alignment": {
+          "type": "boolean",
+          "nullable": true,
+          "formula": "true si mfdfaRegime === hurstClassicRegime (donde hurstClassicRegime se clasifica desde H_hurst). Null si mfdfaRegime es null.",
+          "semantic": "Alineación multi-escala. TRUE = MFDFA y Hurst clásico coinciden independientemente. PUEDE SER NULL."
+        },
+        "fragile_trend_detected": {
+          "type": "boolean",
+          "nullable": true,
+          "formula": "(scaleStability < 0.30) OR (scaleStability < 0.55 AND hNorm > 0.65). Null si scaleStability es null.",
+          "semantic": "Detección de tendencia frágil. TRUE = estabilidad baja o estabilidad media con entropía alta. PUEDE SER NULL."
+        },
+        "fractal_confidence": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, Math.tanh(fluctuationStrength))). Null si fluctuationStrength es null (MFDFA no disponible).",
+          "semantic": "Confianza fractal. POSITIVO PURO [0,1]. Basada en fluctuationStrength del MFDFA. PUEDE SER NULL si MFDFA no está disponible."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "No hay mfdfa ni hurst metadata", "action": "return null" },
+        { "level": 2, "condition": "H es null", "action": "return null" },
+        { "level": 3, "condition": "scaleStability es null", "action": "return null" },
+        { "level": 4, "condition": "hNorm es null", "action": "return null" },
+        { "level": 5, "condition": "H_mfdfa o H_hurst son null (necesarios para divergencePenalty)", "action": "return null" }
+      ]
+    },
+    "market_cycle_phase_cluster": {
+      "sourceFile": "MarketCyclePhaseCluster.ts",
+      "clusterId": "market_cycle_phase_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": ["math_hmm_regime_v2", "math_basic_orderflow_v1"],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null si falta cualquiera de los dos motores, o si probBull/probBear/acceleration/strength son null."
+      },
+      "repairs": [
+        {
+          "date": "2026-10-06",
+          "field": "acceleration (variable local)",
+          "reason": "FIX KALMAN — Reemplazo de motor retrospectivo por OrderFlowEngineV1. `acceleration` (nombre heredado) pasa a ser candle_pressure_index del motor math_basic_orderflow_v1."
+        }
+      ],
+      "namingCaveats": {
+        "acceleration": "CONVENCIÓN HEREDADA. NO es d²P/dt². Es candle_pressure_index del motor math_basic_orderflow_v1 (rango [-1,+1])."
+      },
+      "consumedFields": {
+        "math_hmm_regime_v2": {
+          "probabilities.bull": "→ probBull (comparado contra probBear)",
+          "probabilities.bear": "→ probBear (comparado contra probBull)",
+          "regime_strength": "→ strength (STRONG|MODERATE|WEAK → 1.0|0.6|0.3)"
+        },
+        "math_basic_orderflow_v1": {
+          "candle_pressure_index": "→ acceleration (nombre heredado; usado para clasificar ciclo)"
+        }
+      },
+      "fields": {
+        "cycle_phase": {
+          "type": "string",
+          "nullable": true,
+          "enumValues": ["EXPANSION", "PEAK", "CONTRACTION", "TROUGH", "NEUTRAL"],
+          "formula": "NEUTRAL si probDelta < 0.1; EXPANSION si isBullish && acceleration > 0; PEAK si isBullish && acceleration <= 0; CONTRACTION si isBearish && acceleration < 0; TROUGH si isBearish && acceleration >= 0",
+          "semantic": "Fase del ciclo de mercado. ENUM de 5 valores. ⚠️ Tipo permite null pero la lógica cubre todos los caminos; en la práctica NUNCA es null."
+        },
+        "phase_strength": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0.3, 1.0],
+          "enumValues": [1.0, 0.6, 0.3, 0.5],
+          "formula": "strengthMap[strength] ?? 0.5 donde strengthMap = { STRONG: 1.0, MODERATE: 0.6, WEAK: 0.3 }",
+          "semantic": "Fuerza de la fase. CATEGÓRICO: {1.0 (STRONG), 0.6 (MODERATE), 0.3 (WEAK), 0.5 (fallback)}. NO es continuo."
+        },
+        "cycle_confidence": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "isBullish ? probBull : probBear",
+          "semantic": "Confianza del ciclo = probabilidad del régimen ganador (HMM). POSITIVO PURO [0,1]."
+        },
+        "cycle_turning_risk": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, 1 - (normAccel * numericStrength * probDelta))) donde normAccel = min(|acceleration|, 1)",
+          "semantic": "Riesgo de giro del ciclo. POSITIVO PURO [0,1]. 1 = riesgo máximo, 0 = riesgo mínimo."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!hmm || !orderflowReactive", "action": "return null" },
+        { "level": 2, "condition": "probBull === null || probBear === null || acceleration === null || strength === null", "action": "return null" }
+      ]
+    },
+    "market_quality_cluster": {
+      "sourceFile": "MarketQualityCluster.ts",
+      "clusterId": "market_quality_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": ["permutation_entropy_v1", "math_hurst_memory"],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null si falta cualquiera de los dos motores, o si hNorm/H son null."
+      },
+      "notes": {
+        "readsRootNotMetadata": "Lee `value` desde la RAÍZ de los motores, no desde metadata. Reparación física auditada. hNorm = permOutput.value; H = hurstOutput.value.",
+        "permRegimeFromMetadata": "Único campo de metadata consumido: permOutput.metadata.entropy_regime.",
+        "signalQualityNullable": "El type permite null pero la lógica lo inicializa a 'LOW' con fallbacks. En la práctica NUNCA es null.",
+        "dualTradeability": "tradeability_score tiene lógica dual: score completo si is_tradeable=true; score × 0.3 si false."
+      },
+      "consumedFields": {
+        "permutation_entropy_v1": {
+          "value": "→ hNorm (raíz, [0,1])",
+          "metadata.entropy_regime": "→ permRegime ('TREND'|'RANGE'|'TRANSITION')"
+        },
+        "math_hurst_memory": {
+          "value": "→ H (raíz, [0,1])"
+        }
+      },
+      "fields": {
+        "market_quality_score": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, (orden_perm * 0.50) + (orden_hurst * 0.30) + (caos_factor * 0.20))) donde orden_perm = 1 - hNorm, orden_hurst = |H - 0.5| * 2, caos_factor = chaos_detected ? 0 : 1",
+          "semantic": "Score de calidad de mercado. POSITIVO PURO [0,1]. Compone 3 señales: orden permutación (0.5), orden Hurst (0.3), factor anti-caos (0.2)."
+        },
+        "is_tradeable": {
+          "type": "boolean",
+          "formula": "!chaos_detected && permRegime !== 'RANGE'",
+          "semantic": "TRUE si el mercado es operable. FALSE si hay caos detectado o régimen RANGE."
+        },
+        "chaos_detected": {
+          "type": "boolean",
+          "formula": "permRegime === 'TRANSITION' && is_random donde is_random = (H > 0.4 && H < 0.6)",
+          "semantic": "TRUE si hay caos: régimen de transición en Permutation Entropy Y Hurst en zona random."
+        },
+        "signal_quality": {
+          "type": "string",
+          "nullable": true,
+          "enumValues": ["HIGH", "MEDIUM", "LOW"],
+          "formula": "HIGH si market_quality_score > 0.7; MEDIUM si > 0.4; LOW en el resto",
+          "semantic": "Calidad de señal. ENUM. ⚠️ Type permite null pero en práctica NUNCA es null."
+        },
+        "tradeability_score": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "is_tradeable ? market_quality_score : market_quality_score * 0.3",
+          "semantic": "Score de tradeabilidad continuo. POSITIVO PURO [0,1]. Si is_tradeable=true → score completo; si false → 30% del score."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!permOutput || !hurstOutput", "action": "return null" },
+        { "level": 2, "condition": "hNorm === null || H === null", "action": "return null" }
+      ]
+    },
+    "mean_reversion_pressure_cluster": {
+      "sourceFile": "MeanReversionPressureCluster.ts",
+      "clusterId": "mean_reversion_pressure_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": [
+          "inefficiency_detection_v1",
+          "math_arima_statistical",
+          "math_basic_zscore_v1"
+        ],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null si falta inefi o si cualquiera de los 6 valores críticos es null/NaN."
+      },
+      "repairs": [
+        {
+          "date": "sin fecha",
+          "field": "enrutamiento de motor",
+          "reason": "REPARACIÓN CRÍTICA: Enrutamiento al motor correcto (inefficiency_detection_v1) con extracción directa de zScore."
+        }
+      ],
+      "namingCaveats": {
+        "reversion_velocity": "Es deltaZ. NO es velocidad física dP/dt. FIRMADO y SIN CLAMP.",
+        "structural_extreme": "Variable interna. Es producto (z_component * 0.60 + ineff_component * 0.40) * pei_component.",
+        "arima_pressure": "Variable interna. Valor por defecto 0.50 = neutralidad matemática, NO fallback de datos."
+      },
+      "consumedFields": {
+        "inefficiency_detection_v1": {
+          "metadata.zScore": "→ zScore_inefi (FIRMADO, rango [-3, +3] típico)",
+          "metadata.deltaZ": "→ deltaZ (FIRMADO, usado para velocity_multiplier)",
+          "metadata.state": "→ state (usado para deviation_extreme)",
+          "metadata.inefficiencyScore": "→ ineff_score (FIRMADO [-1,+1], usado con Math.abs)",
+          "metadata.deviationATR": "→ dev_ATR (POSITIVO PURO, usado en atr_multiplier)"
+        },
+        "math_arima_statistical": {
+          "value (raíz)": "→ arima_z (FIRMADO)",
+          "metadata.momentum": "→ arima_momentum ('increasing' | 'decreasing')"
+        },
+        "math_basic_zscore_v1": {
+          "metadata.pei": "→ pei (POSITIVO [0,1])",
+          "metadata.stat_distance": "→ stat_distance (FIRMADO, usado en correction_risk)"
+        }
+      },
+      "fields": {
+        "mean_reversion_pressure_score": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, ((structural_extreme * 0.70) + (arima_pressure * 0.30)) * velocity_multiplier * atr_multiplier))",
+          "semantic": "Presión de reversión a la media. POSITIVO PURO [0,1]. Combina extremo estructural (0.7) con momentum ARIMA (0.3), modulado por velocidad y ATR."
+        },
+        "deviation_extreme": {
+          "type": "boolean",
+          "nullable": true,
+          "formula": "state !== null ? (state === 'EXTREME') : null",
+          "semantic": "TRUE si el motor Inefficiency marcó el estado como EXTREME. PUEDE SER NULL."
+        },
+        "exhaustion_probability": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "pei !== null ? Math.max(0, Math.min(1, pei)) : null",
+          "semantic": "Probabilidad de agotamiento = PEI del ZScoreEngine. POSITIVO PURO [0,1]. PUEDE SER NULL."
+        },
+        "correction_risk": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "stat_distance !== null ? Math.max(0, Math.min(1, Math.abs(Math.tanh(stat_distance / 3)))) : null",
+          "semantic": "Riesgo de corrección = |tanh(stat_distance/3)|. POSITIVO PURO [0,1]. PUEDE SER NULL."
+        },
+        "reversion_velocity": {
+          "type": "number",
+          "nullable": true,
+          "signed": true,
+          "positiveOnly": false,
+          "formula": "deltaZ (directo del motor inefficiency_detection_v1.metadata.deltaZ)",
+          "semantic": "⚠️ Velocidad de reversión = deltaZ. FIRMADO SIN CLAMP. PUEDE SER NULL."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!inefi", "action": "return null" },
+        { "level": 2, "condition": "zScore_inefi === null || isNaN(zScore_inefi)", "action": "return null" },
+        { "level": 3, "condition": "deltaZ === null || isNaN(deltaZ)", "action": "return null" },
+        { "level": 4, "condition": "ineff_score === null || isNaN(ineff_score)", "action": "return null" },
+        { "level": 5, "condition": "pei === null || isNaN(pei)", "action": "return null" },
+        { "level": 6, "condition": "arima_z === null || isNaN(arima_z)", "action": "return null" },
+        { "level": 7, "condition": "arima_momentum === null", "action": "return null" }
+      ]
+    },
+    "microstructure_cluster": {
+      "sourceFile": "MicrostructureCluster.ts",
+      "clusterId": "microstructure_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": ["math_orderflow_imbalance", "math_basic_zscore_v1"],
+        "optionalMotors": ["permutation_entropy_v1", "math_garch_volatility"],
+        "abortOnMissing": true
+      },
+      "repairs": [
+        {
+          "date": "2026-10-09",
+          "field": "riskLevel (variable interna)",
+          "reason": "REDIRECCIÓN DE LECTURA DE RÉGIMEN DE VOLATILIDAD. Construcción desde `volZ` FIRMADO. 5 estados: EXTREME_VOLATILITY, HIGH_VOLATILITY, SQUEEZE, LOW_VOLATILITY, NORMAL."
+        },
+        {
+          "date": "2026-10-12",
+          "field": "statDistance fallback",
+          "reason": "ABORTO EXPLÍCITO ante falta de stat_distance. Alineación con 6 estándares profesionales."
+        }
+      ],
+      "namingCaveats": {
+        "riskLevel": "Variable INTERNA de 5 estados: EXTREME_VOLATILITY | HIGH_VOLATILITY | SQUEEZE | LOW_VOLATILITY | NORMAL. NO se emite en el output."
+      },
+      "consumedFields": {
+        "math_orderflow_imbalance": {
+          "accumulation_flag": "→ accumFlag (Escenario A front-running)",
+          "distribution_flag": "→ distFlag (Escenario B distribución oculta)",
+          "exhaustion_flag": "→ exhaustFlag (bonus 0.4 en absorción)",
+          "imbalance": "→ imbalance (usado en divergencia pura)"
+        },
+        "math_basic_zscore_v1": {
+          "stat_distance": "→ statDistance (CRÍTICO INDIRECTO)",
+          "pei": "→ pei (usado en absorción, manipulación y fakeout)",
+          "z_atr": "→ fallback si volZ no disponible"
+        },
+        "permutation_entropy_v1": {
+          "entropy": "→ entropy (usado en absorción y fakeout)"
+        },
+        "math_garch_volatility": {
+          "volatility_z": "→ volZ (clasificación de riskLevel y fakeout)"
+        }
+      },
+      "fields": {
+        "fakeout_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, fakeout)) donde fakeout = (volZ > 1.5 && !accumFlag && !distFlag) ? 0.5 + (entropy * 0.3) + (min(1,pei) * 0.2) : 0. Modificadores: EXTREME_VOLATILITY × 0.3; HIGH_VOLATILITY × 0.7.",
+          "semantic": "Probabilidad de falso rompimiento. POSITIVO PURO [0,1]."
+        },
+        "manipulation_risk": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, manipulation)) donde manipulation suma 4 escenarios: A) front-running; B) distribución oculta; C) divergencia pura; D) riesgo oculto.",
+          "semantic": "Riesgo de manipulación. POSITIVO PURO [0,1]."
+        },
+        "absorption_detected": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, absorption)) donde absorption = (exhaustFlag ? 0.4 + min(1,pei)*0.4 + (1-entropy)²*0.2 : 0)",
+          "semantic": "Absorción detectada. POSITIVO PURO [0,1]. Solo activa si exhaustion_flag=true."
+        },
+        "liquidity_trap_risk": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, sqrt(absorption_detected * manipulation_risk) [+ acelerador si riskLevel==='NORMAL' && trapRisk > 0.3]))",
+          "semantic": "Riesgo de trampa de liquidez. POSITIVO PURO [0,1]. Fusión GEOMÉTRICA (sqrt)."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!predictions['math_orderflow_imbalance'] || !predictions['math_basic_zscore_v1']", "action": "return null" },
+        { "level": 2, "condition": "statDistance === null || !Number.isFinite(statDistance)", "action": "return null (cambio 2026-10-12)" }
+      ]
+    },
+    "move_strength_cluster": {
+      "sourceFile": "MoveStrengthCluster.ts",
+      "clusterId": "move_strength_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": ["math_basic_orderflow_v1", "math_basic_trend_base_v2", "math_basic_efficiency_v1"],
+        "optionalMotors": ["math_arima_statistical", "math_orderflow_imbalance"],
+        "abortOnMissing": true
+      },
+      "repairs": [
+        { "date": "2026-10-05", "field": "Fuentes de datos (FIX KALMAN)", "reason": "REEMPLAZO DE MOTOR CIEGO. math_kalman_trend_v2 → math_basic_orderflow_v1 + math_basic_trend_base_v2 + math_basic_efficiency_v1." },
+        { "date": "2026-10-06 (BUG 1)", "field": "Cereza 2 (regimePenalty)", "reason": "Cambio de trend_quality_index (TQI) → efficiency_ratio (ER). TQI puede ser negativo en tendencias ruidosas." },
+        { "date": "2026-10-06 (BUG 2)", "field": "Umbral de trend_strength", "reason": "Ajustado de 0.25 → 0.20 para 'fuerte'. Alineado con ADX > 25-30." },
+        { "date": "2026-10-06 (BUG 3)", "field": "accelMultiplier", "reason": "Requiere magnitud mínima 0.3 en ambas señales para aplicar el multiplicador." },
+        { "date": "2026-10-06 (BUG 4)", "field": "Pesos del score final", "reason": "Reequilibrados 50/30/20 → 40/30/30. ofi_confirm tiene rango real [0.05, 0.30]." }
+      ],
+      "namingCaveats": {
+        "velocity": "CONVENCIÓN HEREDADA. NO es dP/dt. Es market_initiative_score del math_basic_orderflow_v1 [-1,+1].",
+        "acceleration": "CONVENCIÓN HEREDADA. NO es d²P/dt². Es candle_pressure_index del math_basic_orderflow_v1 [-1,+1].",
+        "strength_level": "CATEGÓRICO: 'fuerte' | 'media' | 'débil'.",
+        "momentum_direction": "PUEDE SER NULL si arima no está disponible o no emite momentum."
+      },
+      "consumedFields": {
+        "math_basic_orderflow_v1": {
+          "market_initiative_score": "→ velocity (FIRMADO [-1,+1])",
+          "candle_pressure_index": "→ acceleration (FIRMADO [-1,+1])"
+        },
+        "math_basic_trend_base_v2": {
+          "trend_strength": "→ rawTrendStrength (FIRMADO [-1,+1])"
+        },
+        "math_basic_efficiency_v1": {
+          "efficiency_ratio": "→ rawEfficiencyRatio (POSITIVO [0,1])"
+        },
+        "math_arima_statistical": {
+          "metadata.momentum": "→ arima_momentum ('increasing' | 'decreasing' | null)"
+        },
+        "math_orderflow_imbalance": {
+          "metadata.imbalance": "→ ofi_imbalance (FIRMADO [-1,+1])"
+        }
+      },
+      "fields": {
+        "move_strength_score": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.min(1, (finalMoveStrength * 0.40) + (momentumFactor * 0.30) + (ofi_confirm * 0.30)) donde finalMoveStrength = min(1, strengthNum * regimePenalty * accelMultiplier)",
+          "semantic": "Score de fuerza del movimiento. POSITIVO PURO [0,1]."
+        },
+        "velocity": {
+          "type": "number",
+          "signed": true,
+          "positiveOnly": false,
+          "range": [-1, 1],
+          "formula": "orderflowReactive.market_initiative_score",
+          "semantic": "CONVENCIÓN HEREDADA. NO es velocidad física. FIRMADO."
+        },
+        "acceleration": {
+          "type": "number",
+          "signed": true,
+          "positiveOnly": false,
+          "range": [-1, 1],
+          "formula": "orderflowReactive.candle_pressure_index",
+          "semantic": "CONVENCIÓN HEREDADA. NO es aceleración física. FIRMADO. PUEDE SER NULL."
+        },
+        "momentum_direction": {
+          "type": "string",
+          "nullable": true,
+          "enumValues": ["increasing", "decreasing"],
+          "formula": "arima?.momentum ?? null",
+          "semantic": "Dirección del momentum ARIMA. PUEDE SER NULL."
+        },
+        "strength_level": {
+          "type": "string",
+          "enumValues": ["fuerte", "media", "débil"],
+          "formula": "fuerte si |trend_strength| > 0.20; media si > 0.10; débil en el resto",
+          "semantic": "Nivel de fuerza del movimiento. CATEGÓRICO."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!orderflowReactive || !trendBase || !efficiency", "action": "return null" },
+        { "level": 2, "condition": "velocity === null || rawTrendStrength === null || rawEfficiencyRatio === null", "action": "return null" }
+      ]
+    },
+    "probability_cluster": {
+      "sourceFile": "ProbabilityCluster.ts",
+      "clusterId": "probability_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": [
+          "math_basic_zscore_v1",
+          "permutation_entropy_v1",
+          "math_arima_statistical",
+          "math_basic_trend_base_v2",
+          "math_orderflow_imbalance",
+          "math_hmm_regime_v2"
+        ],
+        "abortOnMissing": true
+      },
+      "repairs": [
+        { "date": "2026-07-22", "field": "Circuit breakers + metadata fantasma + destrucción del cero", "reason": "Auditoría Antigravity Fase 5. Eliminada metadata fantasma hurst_exponent. Corregida destrucción del cero: || → ?? null." },
+        { "date": "2026-09-08", "field": "operational_confidence", "reason": "Auditoría Antigravity Fase 5b. Añadido campo operational_confidence sin entropy_risk fusionada. statistical_confidence sigue incluyendo entropy_risk." },
+        { "date": "2026-10-07", "field": "velocity (variable local)", "reason": "REEMPLAZO DE MOTOR RETROSPECTIVO. kalman.velocity → trendBase.slope_mid." }
+      ],
+      "namingCaveats": {
+        "velocity": "⚠️ TERCER SIGNIFICADO. Aquí velocity = trend_base.slope_mid (FIRMADO, ATR-normalizado).",
+        "statistical_confidence": "Confianza estadística CON entropy_risk fusionada. Penalizada fuertemente en caos.",
+        "operational_confidence": "Confianza operacional PURA sin entropy_risk.",
+        "regime_from_hmm": "Si HMM emite un régimen fuera de {SIDEWAYS, BULL, BEAR, TRANSITION} → aborta silenciosamente."
+      },
+      "consumedFields": {
+        "math_basic_zscore_v1": {
+          "metadata.pei": "→ pei (usado en failure_probability)",
+          "metadata.stat_distance": "→ statDistance (usado en directionScore)"
+        },
+        "permutation_entropy_v1": {
+          "metadata.entropy": "→ entropy (usado en entropy_risk)"
+        },
+        "math_arima_statistical": {
+          "metadata.error_std": "→ errorStd (usado en failure_probability)"
+        },
+        "math_basic_trend_base_v2": {
+          "metadata.slope_mid": "→ velocity (FIRMADO, ATR-normalizado, reactivo)"
+        },
+        "math_orderflow_imbalance": {
+          "metadata.imbalance": "→ imbalance (usado en directionScore)"
+        },
+        "math_hmm_regime_v2": {
+          "metadata.hmm_regime": "→ regime ('SIDEWAYS' | 'BULL' | 'BEAR' | 'TRANSITION')"
+        }
+      },
+      "fields": {
+        "probabilistic_direction": {
+          "type": "string",
+          "enumValues": ["BULL", "BEAR", "NEUTRAL"],
+          "formula": "BULL si directionScore > 0.35; BEAR si < -0.35; NEUTRAL en el resto.",
+          "semantic": "Dirección probabilística. ENUM. Umbrales ±0.35."
+        },
+        "statistical_confidence": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp((1 - failure_probability) * (1 - entropy_risk) * bonus, 0, 1) con bonos: ×1.2 si dirección coincide con régimen, ×0.6 en SIDEWAYS con dirección, ×0.5 en TRANSITION.",
+          "semantic": "Confianza estadística CON entropy_risk fusionada."
+        },
+        "operational_confidence": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp((1 - failure_probability) * bonus, 0, 1). SIN entropy_risk.",
+          "semantic": "Confianza operacional PURA. Siempre ≥ statistical_confidence."
+        },
+        "entropy_risk": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "entropy > 0.4 ? clamp(((entropy - 0.4) / 0.6)², 0, 1) : 0",
+          "semantic": "Riesgo entrópico. POSITIVO PURO [0,1]."
+        },
+        "failure_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp((normalizedError * 0.35) + peiImpact + (TRANSITION ? 0.25 : 0), 0, 1).",
+          "semantic": "Probabilidad de fallo. POSITIVO PURO [0,1]."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!zscoreRaw || !complexityRaw || !arimaRaw || !trendBaseRaw || !orderflowRaw || !hmmRaw", "action": "return null" },
+        { "level": 2, "condition": "pei === null || statDistance === null || entropy === null || errorStd === null || velocity === null || imbalance === null || regime === null", "action": "return null" },
+        { "level": 3, "condition": "regime NOT IN {'SIDEWAYS', 'BULL', 'BEAR', 'TRANSITION'}", "action": "return null (silencioso)" }
+      ]
+    },
+    "smart_money_cluster": {
+      "sourceFile": "SmartMoneyCluster.ts",
+      "clusterId": "smart_money_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": ["math_orderflow_imbalance"],
+        "optionalMotors": ["math_hmm_regime_v2"],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null si falta ofi o si imbalance es null. Si falta HMM, usa fallback neutral."
+      },
+      "notes": {
+        "signedScore": "⚠️ smart_money_score es FIRMADO [-1, +1]. Es el primer clúster con score firmado de la capa C4.",
+        "lowThresholds": "Umbral de institutional_side: ±0.20 (más bajo que otros clústeres)."
+      },
+      "namingCaveats": {
+        "hidden_pressure": "NO se calcula en el clúster. Es el smart_money_signal emitido por el motor math_orderflow_imbalance.",
+        "confidence_strength": "Es Math.abs(smart_money_score) — POSITIVO puro [0,1]. NO contiene dirección."
+      },
+      "consumedFields": {
+        "math_orderflow_imbalance": {
+          "metadata.imbalance": "→ imbalance (FIRMADO [-1,+1], peso 0.70)",
+          "metadata.accumulation_flag": "→ accumulation_flag (fallback false)",
+          "metadata.distribution_flag": "→ distribution_flag (fallback false)",
+          "metadata.exhaustion_flag": "→ exhaustion_flag (fallback false)",
+          "metadata.smart_money_signal": "→ smart_money_signal (fallback 'NEUTRAL')"
+        },
+        "math_hmm_regime_v2": {
+          "metadata.probabilities.bull": "→ hmm_bull (fallback 0.33)",
+          "metadata.probabilities.bear": "→ hmm_bear (fallback 0.33)"
+        }
+      },
+      "fields": {
+        "smart_money_score": {
+          "type": "number",
+          "signed": true,
+          "positiveOnly": false,
+          "range": [-1, 1],
+          "formula": "clamp((imbalance * 0.70) + (hmm_bias * 0.30), -1, 1) donde hmm_bias = hmm_bull - hmm_bear. Si NaN → return null.",
+          "semantic": "⚠️ Score FIRMADO [-1,+1]. Combina OFI (0.70) con sesgo HMM (0.30)."
+        },
+        "institutional_side": {
+          "type": "string",
+          "enumValues": ["BUY", "SELL", "NEUTRAL"],
+          "formula": "BUY si smart_money_score > 0.20; SELL si < -0.20; NEUTRAL en el resto",
+          "semantic": "Lado institucional. ENUM. Umbral ±0.20."
+        },
+        "hidden_pressure": {
+          "type": "string",
+          "enumValues": ["NEUTRAL", "HIDDEN_SELL_PRESSURE", "HIDDEN_BUY_PRESSURE"],
+          "formula": "ofi.smart_money_signal ?? 'NEUTRAL'",
+          "semantic": "Presión oculta. Eco del motor OFI."
+        },
+        "accumulation_active": {
+          "type": "boolean",
+          "formula": "ofi.accumulation_flag ?? false",
+          "semantic": "Flag de acumulación activa."
+        },
+        "distribution_active": {
+          "type": "boolean",
+          "formula": "ofi.distribution_flag ?? false",
+          "semantic": "Flag de distribución activa."
+        },
+        "exhaustion_active": {
+          "type": "boolean",
+          "formula": "ofi.exhaustion_flag ?? false",
+          "semantic": "Flag de agotamiento activo."
+        },
+        "confidence_strength": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.abs(smart_money_score)",
+          "semantic": "Fuerza absoluta del score. POSITIVO PURO [0,1]. NO contiene dirección."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!ofi", "action": "return null" },
+        { "level": 2, "condition": "imbalance === null", "action": "return null" },
+        { "level": 3, "condition": "isNaN(smart_money_score_raw)", "action": "return null" }
+      ]
+    },
+    "structural_geometry_cluster": {
+      "sourceFile": "StructuralGeometryCluster.ts",
+      "clusterId": "structural_geometry_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "natures": {
+        "notAMarketAnalyzer": true,
+        "notDirectional": true,
+        "notVoting": true,
+        "role": "Validador de geometría. Filtra outliers, deduplica, convierte precios a pips, ordena de cercano a lejano."
+      },
+      "hasFormalInterface": true,
+      "interfaceName": "StructuralGeometryOutput",
+      "dependencies": {
+        "requiredMotors": ["AL MENOS UNO de: math_basic_market_structure_v2 | math_basic_liquidity_map_v1 | math_basic_sr_v2"],
+        "optionalMotors": ["math_basic_vwap_v1", "kalman_adaptive_bands_v1", "math_montecarlo_risk"],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null CON console.warn si NINGUNO de los 3 motores geométricos críticos está presente.",
+        "injectedParameter": {
+          "name": "pipFactor",
+          "type": "number",
+          "default": 0.0001,
+          "injectedBy": "TradingPipeline (segundo argumento de la función)"
+        }
+      },
+      "repairs": [
+        { "date": "2026-09-29", "field": "higiene de datos (5 fixes)", "reason": "FIX 1: eliminados mcP10/mcP90 como candidatos geométricos. FIX 2: MAX_REASONABLE_DISTANCE_PIPS = 200. FIX 3: dedupeByProximity (0.5 pips). FIX 4: srSupport/srResistance validados. FIX 5: structural_reach_pips P95." },
+        { "date": "2026-10-12", "field": "current_price_reference", "reason": "RECONSTRUCCIÓN EXACTA DE PRECIO: current_price_reference = vwap.vwap + vwap.vwap_distance." }
+      ],
+      "hygieneConstants": {
+        "MAX_REASONABLE_DISTANCE_PIPS": 200,
+        "DEDUPE_TOLERANCE_PIPS": 0.5
+      },
+      "consumedFields": {
+        "math_basic_market_structure_v2": {
+          "metadata.swing_highs": "→ swingHighs",
+          "metadata.swing_lows": "→ swingLows"
+        },
+        "math_basic_liquidity_map_v1": {
+          "metadata.liquidity_pool_zones[].priceLevel": "→ liquidityPoolPrices"
+        },
+        "math_basic_sr_v2": {
+          "metadata.nearest_support": "→ srSupport",
+          "metadata.nearest_resistance": "→ srResistance"
+        },
+        "math_basic_vwap_v1": {
+          "metadata.vwap": "→ fuente principal",
+          "metadata.vwap_distance": "→ currentClose = vwap + vwap_distance"
+        },
+        "kalman_adaptive_bands_v1": {
+          "metadata.filteredPrice": "→ fallback 1"
+        },
+        "math_montecarlo_risk": {
+          "metadata.p10, p50, p90": "→ SOLO se usa para data_quality"
+        }
+      },
+      "fields": {
+        "current_price_reference": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "semantic": "Precio de referencia. PUEDE SER NULL."
+        },
+        "pip_factor": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "enumValues": [0.0001],
+          "semantic": "Factor de conversión a pips."
+        },
+        "support_prices": {
+          "type": "array<number>",
+          "isArrayField": true,
+          "semantic": "Array de precios de soporte."
+        },
+        "support_pips": {
+          "type": "array<number>",
+          "isArrayField": true,
+          "semantic": "Array de distancias en pips."
+        },
+        "nearest_support_price": {
+          "type": "number",
+          "nullable": true,
+          "semantic": "Precio del soporte más cercano."
+        },
+        "nearest_support_pips": {
+          "type": "number",
+          "nullable": true,
+          "semantic": "Distancia al soporte más cercano."
+        },
+        "resistance_prices": {
+          "type": "array<number>",
+          "isArrayField": true,
+          "semantic": "Array de precios de resistencia."
+        },
+        "resistance_pips": {
+          "type": "array<number>",
+          "isArrayField": true,
+          "semantic": "Array de distancias en pips."
+        },
+        "nearest_resistance_price": {
+          "type": "number",
+          "nullable": true,
+          "semantic": "Precio de resistencia más cercana."
+        },
+        "nearest_resistance_pips": {
+          "type": "number",
+          "nullable": true,
+          "semantic": "Distancia a resistencia más cercana."
+        },
+        "liquidity_pool_prices": {
+          "type": "array<number>",
+          "isArrayField": true,
+          "semantic": "Array de precios de pools."
+        },
+        "liquidity_pool_pips": {
+          "type": "array<number>",
+          "isArrayField": true,
+          "semantic": "Array de distancias en pips."
+        },
+        "available_liquidity_space_pips": {
+          "type": "number",
+          "nullable": true,
+          "semantic": "Espacio de liquidez disponible."
+        },
+        "structural_reach_pips": {
+          "type": "number",
+          "nullable": true,
+          "semantic": "Alcance estructural (P95)."
+        },
+        "data_quality": {
+          "type": "object",
+          "subFields": {
+            "market_structure_active": { "type": "boolean" },
+            "liquidity_map_active": { "type": "boolean" },
+            "sr_engine_active": { "type": "boolean" },
+            "vwap_active": { "type": "boolean" },
+            "kalman_bands_active": { "type": "boolean" },
+            "montecarlo_active": { "type": "boolean" }
+          }
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!marketStructure && !liquidityMap && !srEngine", "action": "return null CON console.warn" }
+      ]
+    },
+    "systemic_risk_cluster": {
+      "sourceFile": "SystemicRiskCluster.ts",
+      "clusterId": "systemic_risk_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": [
+          "math_garch_volatility",
+          "math_var_cvar_risk",
+          "permutation_entropy_v1",
+          "math_hmm_regime_v2"
+        ],
+        "abortOnMissing": true
+      },
+      "repairs": [
+        {
+          "date": "2026-10-09",
+          "field": "volatility_regime, rawRiskPressure",
+          "reason": "REDIRECCIÓN DE LECTURA DE RÉGIMEN DE VOLATILIDAD. Eliminada variable garchRiskLevel (era Math.abs(volZ)). Ahora usa volZ FIRMADO. Recupera la rama LOW_VOL."
+        }
+      ],
+      "namingCaveats": {
+        "volatility_regime": "6 VALORES POSIBLES: NORMAL, TOXIC, HIGH_VOL, LOW_VOL, TRENDING, RANGING.",
+        "expected_drawdown": "POSITIVO PURO. Derivado de VaR.",
+        "systemic_risk_score": "Curva de saturación exponencial: 1 - exp(-rawPressure × 0.5)."
+      },
+      "consumedFields": {
+        "math_garch_volatility": {
+          "metadata.volatility": "→ volCurrent",
+          "metadata.volatility_forecast": "→ volForecast",
+          "metadata.volatility_z": "→ volZ (FIRMADO)"
+        },
+        "math_var_cvar_risk": {
+          "metadata.VaR": "→ VaR",
+          "metadata.kurtosis": "→ kurtosis",
+          "metadata.sigma_used": "→ sigmaUsed"
+        },
+        "permutation_entropy_v1": {
+          "metadata.entropy": "→ entropy"
+        },
+        "math_hmm_regime_v2": {
+          "metadata.probabilities.bull": "→ hmmBull",
+          "metadata.probabilities.bear": "→ hmmBear"
+        }
+      },
+      "fields": {
+        "systemic_risk_score": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "1 - Math.exp(-rawRiskPressure * 0.5)",
+          "semantic": "Score de riesgo sistémico. POSITIVO PURO [0,1]. Curva de saturación exponencial."
+        },
+        "volatility_regime": {
+          "type": "string",
+          "enumValues": ["NORMAL", "TOXIC", "HIGH_VOL", "LOW_VOL", "TRENDING", "RANGING"],
+          "formula": "TOXIC si (volZ > 3.0 || entropy > 0.85); HIGH_VOL si volZ > 1.5; LOW_VOL si volZ < -1.5; resto: TRENDING si |hmmBull - hmmBear| > 0.6, RANGING en el resto",
+          "semantic": "Régimen de volatilidad. ENUM con 6 valores."
+        },
+        "tail_risk_active": {
+          "type": "boolean",
+          "formula": "(kurtosis > 4.0 && |volZ| > 2.0) || (volZ > 2.5)",
+          "semantic": "TRUE si hay riesgo de cola."
+        },
+        "expected_drawdown": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "formula": "VaR * (volForecast / volCurrent); fallback: VaR. Si 0 y sigmaUsed > 0 → sigmaUsed * 1.5. Cap: sigmaUsed * 10.",
+          "semantic": "Drawdown esperado. POSITIVO PURO."
+        },
+        "black_swan_risk": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(tail_risk_active ? 0.4 + (kurtosis > 6.0 ? 0.3 : 0) + (volForecast > volCurrent * 2.0 ? 0.3 : 0) + (entropy > 0.9 ? 0.2 : 0) : 0, 0, 1)",
+          "semantic": "Riesgo de cisne negro. POSITIVO PURO [0,1]."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!garch || typeof garch.volatility !== 'number'", "action": "return null" },
+        { "level": 2, "condition": "!risk || typeof risk.VaR !== 'number'", "action": "return null" },
+        { "level": 3, "condition": "!complexity || typeof complexity.entropy !== 'number'", "action": "return null" },
+        { "level": 4, "condition": "!hmm || typeof hmm.probabilities !== 'object'", "action": "return null" }
+      ]
+    },
+    "trade_life_cluster": {
+      "sourceFile": "TradeLifeCluster.ts",
+      "clusterId": "trade_life_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_OPERACION",
+      "timeframes": ["M5", "M15"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": ["math_montecarlo_risk"],
+        "optionalMotors": ["math_hurst_memory", "permutation_entropy_v1"],
+        "abortOnMissing": true
+      },
+      "repairs": [
+        { "date": "sin fecha", "field": "F-01 rutas de lectura", "reason": "Corrección: hurst existe en metadata.hurst, entropy en metadata.entropy." },
+        { "date": "sin fecha", "field": "F-02 fallbacks sintéticos", "reason": "Eliminación de valores sintéticos 0.50 y 0.00." },
+        { "date": "sin fecha", "field": "F-03 pesos dinámicos", "reason": "Detección de motores activos + renormalización." },
+        { "date": "sin fecha", "field": "F-04 interacción multiplicativa", "reason": "Solo si AMBOS motores están activos." }
+      ],
+      "namingCaveats": {
+        "chaos_penalty": "Es el valor CRUDO de perm.entropy (hNorm), NO invertido.",
+        "chaos_factor": "Variable INTERNA: chaos_factor = 1 - hNorm².",
+        "drawdown_exposure": "Viene directamente de mc.drawdown_estimate. Típicamente NEGATIVO.",
+        "motors_used": "Array DINÁMICO de strings."
+      },
+      "consumedFields": {
+        "math_montecarlo_risk": {
+          "metadata.prob_up": "→ prob_up ([0,1])",
+          "metadata.prob_down": "→ prob_down ([0,1])",
+          "metadata.drawdown_estimate": "→ drawdown_est (FIRMADO)"
+        },
+        "math_hurst_memory": {
+          "metadata.hurst": "→ H ([0,1])"
+        },
+        "permutation_entropy_v1": {
+          "metadata.entropy": "→ hNorm ([0,1])"
+        }
+      },
+      "fields": {
+        "trade_life_expectancy": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, ((directional_energy * 0.50) + ((persistence_adjusted ?? 0) * w_persist) + ((chaos_factor ?? 0) * w_chaos)) / w_total))",
+          "semantic": "Expectativa de vida del trade. POSITIVO PURO [0,1]. Pesos renormalizados."
+        },
+        "directional_energy": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.abs(prob_up - prob_down)",
+          "semantic": "Energía direccional. POSITIVO PURO [0,1]."
+        },
+        "persistence_factor": {
+          "type": "number",
+          "nullable": true,
+          "signed": true,
+          "positiveOnly": false,
+          "range": [-1, 1],
+          "formula": "H !== null ? (H - 0.5) * 2 : null",
+          "semantic": "FIRMADO [-1,+1]. PUEDE SER NULL."
+        },
+        "chaos_penalty": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "perm?.entropy ?? null",
+          "semantic": "Entropía cruda (NO invertida). PUEDE SER NULL."
+        },
+        "drawdown_exposure": {
+          "type": "number",
+          "nullable": true,
+          "signed": true,
+          "positiveOnly": false,
+          "formula": "mc.drawdown_estimate (directo)",
+          "semantic": "FIRMADO, típicamente NEGATIVO. PUEDE SER NULL."
+        },
+        "data_quality": {
+          "type": "object",
+          "subFields": {
+            "hurst_active": { "type": "boolean" },
+            "perm_active": { "type": "boolean" },
+            "motors_used": { "type": "array<string>", "isArrayField": true }
+          }
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!mc", "action": "return null" },
+        { "level": 2, "condition": "prob_up === null || prob_down === null", "action": "return null" }
+
+      ]
+    },   
+
+    "tactical_liquidity_cluster": {
+      "sourceFile": "TacticalLiquidityCluster.ts",
+      "clusterId": "tactical_liquidity_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_MENOR",
+      "timeframes": ["M15", "H1"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "nature": {
+        "notDirectional": true,
+        "role": "Descriptor de entorno de liquidez táctico. NO genera BUY/SELL."
+      },
+      "dependencies": {
+        "requiredMotors": [
+          "math_basic_liquidity_map_v1",
+          "math_basic_market_structure_v2",
+          "math_basic_zscore_v1",
+          "permutation_entropy_v1",
+          "math_garch_volatility",
+          "math_hmm_regime_v2",
+          "math_hurst_memory",
+          "math_montecarlo_risk"
+        ],
+        "abortOnMissing": true,
+        "abortBehavior": "HARD GUARD: retorna null si falta CUALQUIERA de los 8 motores obligatorios."
+      },
+      "repairs": [
+        {
+          "date": "2026-10-09",
+          "field": "liquidityZones (fuente de lectura)",
+          "reason": "REDIRECCIÓN DE LECTURA A `tactical_zones`. El clúster leía `liquidity_pool_zones` que solo tiene 3 campos (priceLevel, strength, type con POOL_HIGH/POOL_LOW). El clúster buscaba 6 campos (distance, intensity, type RESISTANCE/SUPPORT, side UP/DOWN). Todas las zonas eran descartadas por `Number.isFinite(undefined)`. El motor math_basic_liquidity_map_v1 fue extendido con un campo nuevo `tactical_zones` que SÍ tiene los 6 campos. Reparación de UNA LÍNEA en el clúster."
+        },
+        {
+          "date": "2026-10-09",
+          "field": "riskLevelStr (variable local)",
+          "reason": "REDIRECCIÓN DE LECTURA DE RÉGIMEN DE VOLATILIDAD. Antes reconstruía régimen desde `garch.risk_level` (= Math.abs(volatility_z), siempre positivo). Las ramas SQUEEZE (volZ < -2) y LOW_VOLATILITY (volZ < -1) eran CÓDIGO MUERTO. Ahora lee directamente `garch.garch_regime` (5 estados). Se mapea al vocabulario interno EXTREME/HIGH/LOW_VOLATILITY/SQUEEZE/NORMAL."
+        }
+      ],
+      "namingCaveats": {
+        "tactical_liquidity_pressure": "POSITIVO PURO [0,1]. Combina 4 componentes: densidad de liquidez (0.40), extremo estadístico (0.30), asimetría MC (0.20), inestabilidad Hurst (0.10).",
+        "sweep_probability": "POSITIVO PURO [0,1]. Combina sweep superior (0.25), sweep inferior (0.25), compresión entropía (0.20), expansión vol (0.20). Penalizado por régimen fuerte.",
+        "institutional_activity_level": "ENUM de 4 valores: BAJO, MEDIO, ALTO, EXTREMO. NO es numérico.",
+        "riskLevelStr": "Variable LOCAL de 5 estados (EXTREME, HIGH, LOW_VOLATILITY, SQUEEZE, NORMAL). NO se emite en el output."
+      },
+      "consumedFields": {
+        "math_basic_liquidity_map_v1": {
+          "metadata.tactical_zones": "→ liquidityZones (cada zona: {priceLevel, strength, intensity, distance, type, side}). Campo añadido al motor el 2026-10-09 específicamente para este clúster."
+        },
+        "math_basic_market_structure_v2": {
+          "metadata.swing_highs": "→ swingHighs (fallback y sweep detection)",
+          "metadata.swing_lows": "→ swingLows (fallback y sweep detection)"
+        },
+        "math_basic_zscore_v1": {
+          "metadata.z_price": "→ zScore (usado en extremo estadístico)"
+        },
+        "permutation_entropy_v1": {
+          "metadata.entropy": "→ rawEntropy (clampado a [0,1])"
+        },
+        "math_garch_volatility": {
+          "metadata.volatility_z": "→ volatilityZ (usado en activityScore)",
+          "metadata.volatility": "→ volatility (denominador de volRatio)",
+          "metadata.volatility_forecast": "→ volatilityForecast (numerador de volRatio)",
+          "metadata.garch_regime": "→ garchRegimeRaw (mapeado a riskLevelStr interno)"
+        },
+        "math_hmm_regime_v2": {
+          "metadata.regime_strength": "→ regimeStrengthRaw ('STRONG'|'MODERATE'|'WEAK' → 1.0|0.55|0.20)"
+        },
+        "math_hurst_memory": {
+          "metadata.hurst_variance": "→ hurstVariance (usado en inestabilidad de memoria)"
+        },
+        "math_montecarlo_risk": {
+          "metadata.p10": "→ p10 (usado en sweep inferior y asimetría)",
+          "metadata.p50": "→ p50 (mediana, base de spreads)",
+          "metadata.p90": "→ p90 (usado en sweep superior y asimetría)"
+        }
+      },
+      "fields": {
+        "tactical_liquidity_pressure": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(liquidityPressure, 0, 1) donde liquidityPressure suma: A) densidad liquidez: min(0.40, (totalPull / (totalPull + 2.0)) * 0.40) si totalPull > 0; B) extremo estadístico: min(0.30, ((|z| - 1.0) / 3.0) * 0.30) si |z| > 1.0; C) asimetría MC: min(0.20, asimetría * 0.20) si totalSpread > 0; D) inestabilidad memoria: min(0.10, (hurstVar - 0.02) * 2.0) si hurstVar > 0.02",
+          "semantic": "Presión de liquidez táctica. POSITIVO PURO [0,1]. Compuesto de 4 señales con techos explícitos (0.40, 0.30, 0.20, 0.10)."
+        },
+        "sweep_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(sweepProb, 0, 1) donde sweepProb suma: A) sweep superior 0.25 * proximityScore si p90 >= lastSwingHigh; B) sweep inferior 0.25 * proximityScore si p10 <= lastSwingLow; C) compresión entropía: 0.20 * (1 - entropy/0.35) si entropy < 0.35; D) expansión vol: min(0.20, (volRatio - 1.20) * 0.50) si volRatio > 1.20; E) penalización: -min(0.10, (regimeStrength - 0.80) * 0.50) si regimeStrength > 0.80",
+          "semantic": "Probabilidad de sweep/liquidity grab. POSITIVO PURO [0,1]. Aumenta con compresión + expansión futura, disminuye con régimen fuerte."
+        },
+        "institutional_activity_level": {
+          "type": "string",
+          "enumValues": ["BAJO", "MEDIO", "ALTO", "EXTREMO"],
+          "formula": "EXTREMO si activityScore >= 0.75; ALTO si >= 0.50; MEDIO si >= 0.25; BAJO en el resto",
+          "semantic": "Nivel de actividad institucional. ENUM. Umbrales: 0.25, 0.50, 0.75 sobre activityScore."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "Falta cualquiera de los 8 motores obligatorios", "action": "return null" },
+        { "level": 2, "condition": "liquidityZones === null (no es array)", "action": "return null" },
+        { "level": 3, "condition": "zScore === null || rawEntropy === null", "action": "return null" },
+        { "level": 4, "condition": "volatilityZ === null || volatility <= 0 || volatilityForecast === null || volatilityForecast <= 0", "action": "return null" },
+        { "level": 5, "condition": "regimeStrength === undefined", "action": "return null" },
+        { "level": 6, "condition": "hurstVariance === null", "action": "return null" },
+        { "level": 7, "condition": "p10 === null || p50 === null || p90 === null", "action": "return null" },
+        { "level": 8, "condition": "!(p10 <= p50 && p50 <= p90)", "action": "return null" }
+      ],
+      "fallbackBehavior": {
+        "swingsFallback": "Si liquidityZones.length === 0 → pullAbove = swingHighs.length * 0.10; pullBelow = swingLows.length * 0.10"
+      }
+    },
+    "tactical_momentum_cluster": {
+      "sourceFile": "TacticalMomentumCluster.ts",
+      "clusterId": "tactical_momentum_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_MENOR",
+      "timeframes": ["M15", "H1"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": [
+          "math_hmm_regime_v2",
+          "math_hurst_memory",
+          "math_garch_volatility",
+          "math_montecarlo_risk",
+          "math_kalman_trend_v2",
+          "math_basic_market_structure_v2",
+          "math_basic_zscore_v1"
+        ],
+        "abortOnMissing": false,
+        "abortBehavior": "⚠️ COMPORTAMIENTO ÚNICO. NO retorna null cuando falta motor. Retorna objeto DEGENERADO: { tactical_direction: 'LATERAL', tactical_momentum_strength: 0, acceleration_probability: 0 }.",
+        "semantic": "Este es el ÚNICO clúster que devuelve un objeto válido en caso de fallo de motores."
+      },
+      "repairs": [
+        {
+          "date": "2026-10-09",
+          "field": "structure_type (default y comparaciones)",
+          "reason": "CORRECCIÓN DE VALOR DE CONSOLIDACIÓN. El clúster comparaba contra 'CONSOLIDATION', valor que el motor math_basic_market_structure_v2 NO emite. Valores reales: STRONG_UPTREND, STRONG_DOWNTREND, RANGE, MANIPULATION / RANGE. Reparación: default `?? 'CONSOLIDATION'` → `?? 'RANGE'`; comparaciones → `=== 'RANGE' || === 'MANIPULATION / RANGE'`. Dos ramas eran código muerto."
+        }
+      ],
+      "namingCaveats": {
+        "tactical_direction": "ENUM con 3 valores: ALCISTA, BAJISTA, LATERAL.",
+        "tactical_momentum_strength": "POSITIVO PURO [0,1]. Mide fuerza del momentum táctico, no dirección.",
+        "acceleration_probability": "POSITIVO PURO [0,1].",
+        "kalman.covariance": "Aplicado con Math.max(0, ...) para evitar inversión de penalización.",
+        "hurst_variance": "Aplicado con Math.max(0, ...) para evitar inversión de penalización."
+      },
+      "consumedFields": {
+        "math_hmm_regime_v2": {
+          "metadata.regime_strength": "→ STRONG|MODERATE|WEAK → 1.0|0.6|0.2 (mapeo local)",
+          "metadata.probabilities.bull": "→ bull",
+          "metadata.probabilities.bear": "→ bear"
+        },
+        "math_hurst_memory": {
+          "metadata.hurst_variance": "→ hurst_variance (con Math.max(0,...))",
+          "metadata.mean_price": "→ mean_price",
+          "metadata.std_returns": "→ std_returns"
+        },
+        "math_garch_volatility": {
+          "metadata.volatility_z": "→ volatility_z",
+          "metadata.volatility_forecast": "→ volatility_forecast",
+          "metadata.risk_level": "→ risk_level (aborto temprano si 'EXTREME')"
+        },
+        "math_montecarlo_risk": {
+          "metadata.p10": "→ p10",
+          "metadata.p50": "→ p50",
+          "metadata.p90": "→ p90"
+        },
+        "math_kalman_trend_v2": {
+          "metadata.covariance": "→ covariance"
+        },
+        "math_basic_market_structure_v2": {
+          "metadata.structure_type": "→ structure_type (default 'RANGE' tras reparación)"
+        },
+        "math_basic_zscore_v1": {
+          "metadata.z_price": "→ z_score"
+        }
+      },
+      "fields": {
+        "tactical_direction": {
+          "type": "string",
+          "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+          "formula": "ALCISTA si z_score > 0.5 && bull > bear && regimeEdge > 0.1; BAJISTA si z_score < -0.5 && bear > bull && regimeEdge > 0.1. Fuerza LATERAL si (structure_type === 'RANGE' || 'MANIPULATION / RANGE') && |z_score| < 1.0.",
+          "semantic": "Dirección táctica. ENUM. Umbral de z_score: ±0.5."
+        },
+        "tactical_momentum_strength": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(strength, 0, 1) donde strength = (regimeEdge * regime_strength) + (asymmetry bonus si dirección activa) - (kalmanNoisePenalty) - (fractalNoisePenalty).",
+          "semantic": "Fuerza del momentum táctico. POSITIVO PURO [0,1]."
+        },
+        "acceleration_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(accelProb, 0, 1) donde accelProb = (forecastPressure * 0.35) + (extremeRatio * 0.30 si dirección activa) + (returnsEnergy * 0.20) + (volZ bonus max 0.15). Si RANGE/MANIPULATION → × 0.5; else if LATERAL → × 0.3.",
+          "semantic": "Probabilidad de aceleración. POSITIVO PURO [0,1]."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "Falta cualquiera de los 7 motores", "action": "⚠️ NO retorna null. Retorna objeto degenerado con LATERAL/0/0" },
+        { "level": 2, "condition": "risk_level === 'EXTREME'", "action": "⚠️ NO retorna null. Retorna objeto degenerado con LATERAL/0/0" }
+      ],
+      "safetyHardening": {
+        "covarianceClamp": "Math.max(0, kalman.covariance ?? 0)",
+        "hurstVarianceClamp": "Math.max(0, hurstModel.hurst_variance ?? 0)",
+        "monteCarloPercentileValidation": "typeof p10/p50/p90 === 'number' && isFinite(...)",
+        "volForecastValidation": "typeof volatility_forecast === 'number' && isFinite > 0",
+        "rangoTotalFloor": "Math.max(0.000001, p90 - p10)"
+      }
+    },
+    "tactical_structure_cluster": {
+      "sourceFile": "TacticalStructureCluster.ts",
+      "clusterId": "tactical_structure_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_MENOR",
+      "timeframes": ["M15", "H1"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "externalTypes": {
+        "TacticalStructureState": {
+          "source": "../../../../core/TacticalStructureState",
+          "values": [
+            "EXHAUSTION",
+            "WEAK_CONSOLIDATION",
+            "REVERSAL_RISK",
+            "HEALTHY_CONSOLIDATION",
+            "HEALTHY_TREND",
+            "INDETERMINATE"
+          ],
+          "semantic": "Tipo externo que define los estados tácticos de estructura. Importado desde el core."
+        }
+      },
+      "dependencies": {
+        "requiredMotors": [
+          "math_basic_market_structure_v2",
+          "math_garch_volatility",
+          "math_basic_zscore_v1",
+          "math_montecarlo_risk",
+          "math_kalman_trend_v2",
+          "math_hurst_memory"
+        ],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null si falta cualquiera de los 6 motores. Retorna objeto con REVERSAL_RISK si risk_level > 3.0 (caso especial)."
+      },
+      "repairs": [],
+      "namingCaveats": {
+        "tactical_structure_state": "⚠️ ENUM con 6 valores. Tipo externo TacticalStructureState. Mapeado desde 9 valores crudos del motor.",
+        "tactical_breakout_probability": "POSITIVO PURO [0,1].",
+        "tactical_reversal_risk": "POSITIVO PURO [0,1].",
+        "liquidity_zones": "ARRAY — solo se usa su .length para penalización."
+      },
+      "stateMappingFunction": {
+        "name": "mapToTacticalState",
+        "mappings": {
+          "OVEREXTENDED_BULL": "EXHAUSTION",
+          "OVEREXTENDED_BEAR": "EXHAUSTION",
+          "CHAOTIC_CONSOLIDATION": "WEAK_CONSOLIDATION",
+          "BROKEN_STRUCTURE": "REVERSAL_RISK",
+          "HEALTHY_CONSOLIDATION": "HEALTHY_CONSOLIDATION",
+          "STRONG_UPTREND": "HEALTHY_TREND",
+          "STRONG_DOWNTREND": "HEALTHY_TREND",
+          "RANGE": "HEALTHY_CONSOLIDATION",
+          "MANIPULATION / RANGE": "WEAK_CONSOLIDATION",
+          "default": "INDETERMINATE"
+        }
+      },
+      "consumedFields": {
+        "math_basic_market_structure_v2": {
+          "metadata.structure_type": "→ structure_type (rawState inicial)",
+          "metadata.liquidity_zones": "→ liquidity_zones (solo .length)"
+        },
+        "math_garch_volatility": {
+          "metadata.volatility_z": "→ volatility_z",
+          "metadata.volatility_forecast": "→ volatility_forecast",
+          "metadata.risk_level": "→ risk_level (es |volZ|, usado para abortar si > 3.0)"
+        },
+        "math_basic_zscore_v1": {
+          "metadata.z_price": "→ z_score"
+        },
+        "math_montecarlo_risk": {
+          "metadata.p10": "→ p10",
+          "metadata.p90": "→ p90"
+        },
+        "math_kalman_trend_v2": {
+          "metadata.covariance": "→ covariance ([0,1])"
+        },
+        "math_hurst_memory": {
+          "metadata.mean_price": "→ mean_price"
+        }
+      },
+      "fields": {
+        "tactical_structure_state": {
+          "type": "string",
+          "enumValues": [
+            "EXHAUSTION",
+            "WEAK_CONSOLIDATION",
+            "REVERSAL_RISK",
+            "HEALTHY_CONSOLIDATION",
+            "HEALTHY_TREND",
+            "INDETERMINATE"
+          ],
+          "formula": "mapToTacticalState(rawState) donde rawState se refina: OVEREXTENDED_BULL si STRONG_UPTREND && z_score > 2.0; OVEREXTENDED_BEAR si STRONG_DOWNTREND && z_score < -2.0; HEALTHY_CONSOLIDATION si RANGE/MANIPULATION && |volatility_z| < 1.0; CHAOTIC_CONSOLIDATION si RANGE/MANIPULATION && volatility_z > 1.5; resto queda como structure_type directo.",
+          "semantic": "Estado táctico de la estructura. ENUM de 6 valores. Tipo externo TacticalStructureState. Puede ser REVERSAL_RISK forzado si risk_level > 3.0."
+        },
+        "tactical_breakout_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(breakoutProb, 0, 1) con NaN guard. Si RANGE/MANIPULATION/HEALTHY_CONSOLIDATION: A) compresión volZ < -0.5 → +min(0.4, |volZ|*0.2); B) forecastEnergy = 1-exp(-forecast*100) → +×0.3; C) presión frontera (precio en 15% superior o inferior del rango MC) → +0.3. Si tendencia → 0.1.",
+          "semantic": "Probabilidad de ruptura fresca. POSITIVO PURO [0,1]."
+        },
+        "tactical_reversal_risk": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(reversalRisk, 0, 1) con NaN guard. Suma: A) |z_score| > 1.5 → +min(0.4, (|z|-1.5)*0.2); B) en tendencia fuerte → +min(0.3, max(0,covariance)*0.5); C) liquidity_zones.length > 0 → +min(0.3, length*0.1); D) volatility_z > 2.5 → +0.2; E) risk_level > 2.0 → +0.15.",
+          "semantic": "Riesgo de reversión táctica. POSITIVO PURO [0,1]."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "Falta cualquiera de los 6 motores críticos", "action": "return null" },
+        { "level": 2, "condition": "!Number.isFinite(volatility_z) || !Number.isFinite(z_score) || !Number.isFinite(mean_price) || !Number.isFinite(p10) || !Number.isFinite(p90)", "action": "return null" },
+        { "level": 3, "condition": "risk_level > 3.0", "action": "⚠️ return objeto válido { tactical_structure_state: 'REVERSAL_RISK', tactical_breakout_probability: 0, tactical_reversal_risk: 1.0 }" }
+      ],
+      "thresholds": {
+        "riskLevelReversalForced": "> 3.0",
+        "riskLevelPenalty": "> 2.0",
+        "zScoreOverextension": "> 2.0",
+        "volatilityZCompression": "< -0.5",
+        "volatilityZHealthy": "< 1.0",
+        "volatilityZChaotic": "> 1.5",
+        "volatilityZShock": "> 2.5",
+        "zScoreReversal": "> 1.5"
+      }
+    },
+    "tactical_volatility_cluster": {
+      "sourceFile": "TacticalVolatilityCluster.ts",
+      "clusterId": "tactical_volatility_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_MENOR",
+      "timeframes": ["M15", "H1"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": [
+          "math_garch_volatility",
+          "math_montecarlo_risk",
+          "permutation_entropy_v1"
+        ],
+        "disconnectedMotors": ["math_var_cvar_risk"],
+        "disconnectionReason": "Motor desconectado porque la variable `risk_level` que este clúster leía NO EXISTE en VaRCVaRModel.ts (verificado físicamente en disco).",
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null si falta cualquier motor. Retorna null si cualquiera de las 6 variables críticas es NaN. Retorna null si p50 === 0 (protección de división)."
+      },
+      "repairs": [],
+      "historicalChanges": [
+        {
+          "field": "risk_level",
+          "reason": "VARIABLE ELIMINADA. El clúster leía `risk_level` de math_var_cvar_risk, pero ese campo no existe en el motor. Motor desconectado en consecuencia."
+        }
+      ],
+      "namingCaveats": {
+        "tactical_volatility_state": "⚠️ ENUM con 4 valores: NORMAL, COMPRESION (sin tilde), EXTREMA, EXPANSION.",
+        "expansion_strength": "POSITIVO PURO [0,1].",
+        "compression_breakout_probability": "POSITIVO PURO [0,1].",
+        "mc_spread_ratio": "Variable INTERNA: (p90 - p10) / p50. Protegida por el guard `p50 === 0`."
+      },
+      "consumedFields": {
+        "math_garch_volatility": {
+          "metadata.volatility_z": "→ volatility_z (FIRMADO)",
+          "metadata.volatility_forecast": "→ volatility_forecast (POSITIVO)"
+        },
+        "math_montecarlo_risk": {
+          "metadata.p10": "→ p10",
+          "metadata.p50": "→ p50 (denominador con guard p50 !== 0)",
+          "metadata.p90": "→ p90"
+        },
+        "permutation_entropy_v1": {
+          "metadata.entropy": "→ entropy ([0,1], catalizador de compression_breakout_probability)"
+        }
+      },
+      "fields": {
+        "tactical_volatility_state": {
+          "type": "string",
+          "enumValues": ["NORMAL", "COMPRESION", "EXTREMA", "EXPANSION"],
+          "formula": "COMPRESION si volatility_z < -1.2; EXTREMA si volatility_z > 2.0; EXPANSION si volatility_z > 1.0; NORMAL en el resto",
+          "semantic": "Estado táctico de volatilidad. ENUM. ⚠️ COMPRESION sin tilde. Umbrales: -1.2, +1.0, +2.0."
+        },
+        "expansion_strength": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(mc_spread_ratio * (volatility_forecast + 1), 0, 1) donde mc_spread_ratio = (p90 - p10) / p50",
+          "semantic": "Fuerza de la expansión. POSITIVO PURO [0,1]."
+        },
+        "compression_breakout_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(compression_breakout_probability, 0, 1) donde: si COMPRESION → (|volatility_z| * 0.3) * (entropy > 0.5 ? 1.5 : 0.8); si NORMAL && 0 < volatility_z < 0.5 → 0.2; resto → 0",
+          "semantic": "Probabilidad de ruptura desde compresión. POSITIVO PURO [0,1]."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!garch || !montecarlo || !complexity", "action": "return null" },
+        { "level": 2, "condition": "isNaN(volatility_z) || isNaN(volatility_forecast) || isNaN(p10) || isNaN(p50) || isNaN(p90) || isNaN(entropy)", "action": "return null" },
+        { "level": 3, "condition": "p50 === 0", "action": "return null" }
+      ],
+      "thresholds": {
+        "volatilityZCompression": "< -1.2 → COMPRESION",
+        "volatilityZExpansion": "> 1.0 → EXPANSION",
+        "volatilityZExtreme": "> 2.0 → EXTREMA",
+        "entropyCatalyst": "> 0.5 → multiplicador 1.5; <= 0.5 → multiplicador 0.8",
+        "normalResidualProbability": "0 < volatility_z < 0.5 && NORMAL → 0.2"
+         }
+    },    
+          "macro_liquidity_cluster": {
+      "sourceFile": "MacroLiquidityCluster.ts",
+      "clusterId": "macro_liquidity_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_MAYOR",
+      "timeframes": ["H1", "H4"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": [
+          "math_orderflow_imbalance",
+          "permutation_entropy_v1",
+          "math_garch_volatility",
+          "math_basic_liquidity_map_v1",
+          "math_basic_zscore_v1"
+        ],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null si falta cualquiera de los 5 motores, o si rawEntropy, zScore, garch.volatility son null/undefined, o si garch.volatility_forecast es missing o ≤ 0."
+      },
+      "repairs": [
+        {
+          "date": "2026-10-08",
+          "field": "Lectura de zonas de liquidez",
+          "reason": "REPARACIÓN DE LECTURA. El motor emite las zonas en 4 arrays separados: liquidity_pool_zones (POOL_HIGH/POOL_LOW), equal_highs (EQUAL_HIGH), equal_lows (EQUAL_LOW), volume_cluster_zones (VOLUME_CLUSTER). El clúster iteraba solo sobre liquidity_pool_zones buscando EQUAL_HIGH/EQUAL_LOW (que nunca están ahí). Las 2 ramas eran CÓDIGO MUERTO. Ahora lee los 3 arrays relevantes por separado."
+        },
+        {
+          "date": "2026-10-09",
+          "field": "Fuente de zScore",
+          "reason": "SUSTITUCIÓN DE FUENTE. Antes: math_arima_statistical.metadata.z_score (mide ERROR DE PREDICCIÓN del modelo AR, no posición del precio). Ahora: math_basic_zscore_v1.metadata.stat_distance (distancia firmada al equilibrio, modulada por volatilidad). La semántica coincide con lo que el clúster siempre quiso medir."
+        }
+      ],
+      "namingCaveats": {
+        "liquidity_bias": "ENUM con 3 valores: ALCISTA, BAJISTA, NEUTRAL.",
+        "institutional_pressure": "POSITIVO PURO [0,1].",
+        "absorption_probability": "POSITIVO PURO [0,1].",
+        "zScore": "Variable INTERNA. Es stat_distance del motor math_basic_zscore_v1. FIRMADO [-3,+3] típico."
+      },
+      "consumedFields": {
+        "math_orderflow_imbalance": {
+          "metadata.accumulation_flag": "→ accumFlag (bonus bullish + absorción)",
+          "metadata.distribution_flag": "→ distFlag (bonus bearish + absorción)",
+          "metadata.exhaustion_flag": "→ isExhausted (bonus absorción)"
+        },
+        "permutation_entropy_v1": {
+          "metadata.entropy": "→ rawEntropy (clampado a [0,1] como entropySafe)"
+        },
+        "math_garch_volatility": {
+          "metadata.volatility": "→ volatility (con Math.max(0,...))",
+          "metadata.volatility_forecast": "→ volatilityForecast (denominador de volRatio)"
+        },
+        "math_basic_liquidity_map_v1": {
+          "metadata.liquidity_pool_zones": "→ POOL_HIGH/POOL_LOW",
+          "metadata.equal_highs": "→ EQUAL_HIGH (lectura separada)",
+          "metadata.equal_lows": "→ EQUAL_LOW (lectura separada)"
+        },
+        "math_basic_zscore_v1": {
+          "metadata.stat_distance": "→ zScore (FIRMADO, sustituye a arima.z_score)"
+        }
+      },
+      "fields": {
+        "institutional_pressure": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(pressure, 0, 1) donde pressure suma: A) +0.4 si accumFlag || distFlag; B) +min(absZ/3, 0.4) si absZ > 1.0; C) +min(0.2, (volRatio - 1.05) * 0.4) si volRatio > 1.05 donde volRatio = volatility / volatilityForecast",
+          "semantic": "Presión institucional. POSITIVO PURO [0,1]. Combina flags de orderflow, desplazamiento estadístico y exceso de volatilidad sobre forecast."
+        },
+        "liquidity_bias": {
+          "type": "string",
+          "enumValues": ["ALCISTA", "BAJISTA", "NEUTRAL"],
+          "formula": "NEUTRAL si totalLiquidity < 0.01 (filtro cuántico). Resto: bullishScore = 0.4*accum + 0.6*(liquidityAbove/totalLiquidity); bearishScore = 0.4*dist + 0.6*(liquidityBelow/totalLiquidity). ALCISTA si bullishScore > bearishScore * dynamicBiasThreshold; BAJISTA si simétrico; NEUTRAL en el resto. dynamicBiasThreshold = 1.3 + (entropySafe > 0.6 ? (entropySafe-0.6)*0.5 : 0).",
+          "semantic": "Sesgo de liquidez direccional. ENUM. Combina orderflow (40%) con atracción de liquidez (60%). Umbral dinámico: 1.3 base, hasta 1.5 en mercados caóticos."
+        },
+        "absorption_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(absorption, 0, 1) donde absorption suma: A) +0.3 si isExhausted; B) +0.3*(1 - entropySafe/0.4) si entropySafe < 0.4; C) +0.2 si absZ > 1.5; D) +0.15 si (accumFlag && zScore < -1.0) || (distFlag && zScore > 1.0)",
+          "semantic": "Probabilidad de absorción institucional. POSITIVO PURO [0,1]. Alta con agotamiento + entropía baja + precio extendido + orderflow contra la extensión."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!orderflow || !complexity || !garch || !liquidityModel || !zscore", "action": "return null" },
+        { "level": 2, "condition": "rawEntropy === undefined || rawEntropy === null", "action": "return null" },
+        { "level": 3, "condition": "zScore === undefined || zScore === null", "action": "return null" },
+        { "level": 4, "condition": "garch.volatility === undefined || garch.volatility === null", "action": "return null" },
+        { "level": 5, "condition": "!garch.volatility_forecast || garch.volatility_forecast <= 0", "action": "return null" }
+      ],
+      "dynamicThresholds": {
+        "totalLiquidityFloor": 0.01,
+        "biasThresholdBase": 1.3,
+        "biasThresholdMaxIncrease": "hasta 1.5 en entropía > 0.6",
+        "volRatioFloor": 1.05,
+        "absZPressureThreshold": 1.0,
+        "absZAbsorptionThreshold": 1.5,
+        "entropyAbsorptionThreshold": 0.4,
+        "absorptionDirectionalThreshold": "±1.0 (stat_distance firmado)"
+      }
+    },
+    "macro_structure_cluster": {
+      "sourceFile": "MacroStructureCluster.ts",
+      "clusterId": "macro_structure_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_MAYOR",
+      "timeframes": ["H1", "H4"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": [
+          "math_basic_market_structure_v2",
+          "inefficiency_detection_v1",
+          "math_orderflow_imbalance",
+          "math_basic_zscore_v1",
+          "permutation_entropy_v1",
+          "math_var_cvar_risk"
+        ],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null CON console.warn si falta cualquier motor, si swingRange === 0, o si alguna variable estadística crítica no es finita. 11 condiciones de aborto con observabilidad explícita."
+      },
+      "repairs": [
+        {
+          "date": "2026-10-09",
+          "field": "priceActionBullish, priceActionBearish",
+          "reason": "CORRECCIÓN DE LECTURA DE PRICE ACTION. El clúster buscaba `structure_type === 'HH_HL'` y `'LL_LH'` en metadata. El motor math_basic_market_structure_v2 NO emite esos valores. Los valores reales son: en `trend` (raíz) → UPTREND/DOWNTREND/RANGE; en `structure_type` → STRONG_UPTREND/STRONG_DOWNTREND/RANGE/MANIPULATION / RANGE. Reparación: usar `trend === 'UPTREND'` y `trend === 'DOWNTREND'`. Las 2 condiciones eran CÓDIGO MUERTO."
+        }
+      ],
+      "namingCaveats": {
+        "macro_structure_bias": "ENUM con 3 valores: ALCISTA, BAJISTA, LATERAL.",
+        "macro_support_strength": "POSITIVO PURO [0,1].",
+        "macro_resistance_strength": "POSITIVO PURO [0,1].",
+        "macro_breakout_zones": "⚠️ EL NOMBRE ENGAÑA. Es un NÚMERO [0,1], NO un array de zonas. Representa riesgo promedio de ruptura."
+      },
+      "consumedFields": {
+        "math_basic_market_structure_v2": {
+          "trend (RAÍZ)": "→ trend ('UPTREND' | 'DOWNTREND' | 'RANGE'). Leído DESDE LA RAÍZ, no metadata.",
+          "metadata.structure_type": "→ structureType (solo validación de no-null)",
+          "metadata.swing_highs": "→ swingHighs (array de números, validado non-empty)",
+          "metadata.swing_lows": "→ swingLows (array de números, validado non-empty)"
+        },
+        "inefficiency_detection_v1": {
+          "metadata.inefficiencyScore": "→ ineffScore (FIRMADO, usado en support/resistance strength)"
+        },
+        "math_orderflow_imbalance": {
+          "metadata.accumulation_flag": "→ accumFlag (confirmación alcista)",
+          "metadata.distribution_flag": "→ distFlag (confirmación bajista)"
+        },
+        "math_basic_zscore_v1": {
+          "metadata.pei": "→ pei ([0,1], factor de breakout)",
+          "metadata.stat_distance": "→ statDistance (FIRMADO, usado en support/resistance)",
+          "metadata.z_price": "→ zScore (FIRMADO, factor de tensión estadística)"
+        },
+        "permutation_entropy_v1": {
+          "metadata.entropy": "→ entropy ([0,1], factor de pérdida de aleatoriedad)"
+        },
+        "math_var_cvar_risk": {
+          "metadata.VaR": "→ VaR (POSITIVO, validado > 0)",
+          "metadata.kurtosis": "→ kurtosis (POSITIVO, validado > 1)",
+          "metadata.sigma_used": "→ sigmaUsed (POSITIVO, usado en compresión física)"
+        }
+      },
+      "fields": {
+        "macro_structure_bias": {
+          "type": "string",
+          "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+          "formula": "ALCISTA si (trend === 'UPTREND' && accumFlag) || (trend === 'UPTREND' && !distFlag); BAJISTA si (trend === 'DOWNTREND' && distFlag) || (trend === 'DOWNTREND' && !accumFlag); LATERAL en el resto (divergencia PA/Orderflow)",
+          "semantic": "Sesgo estructural macro. ENUM. Price Action (trend) validado por Orderflow. Si PA y OF divergen → LATERAL."
+        },
+        "macro_support_strength": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(supportStrength, 0, 1) donde supportStrength = swingLowDensity*0.25 + (ineffScore>0.2 ? 0.2 : 0) + (accumFlag ? 0.2 : 0) + (statDistance<-1.5 ? 0.15 : 0) donde swingLowDensity = min(swingLows.length/5, 1)",
+          "semantic": "Fuerza de soporte macro. POSITIVO PURO [0,1]. Combina densidad de swing lows, ineficiencia alcista, acumulación institucional y compresión del precio."
+        },
+        "macro_resistance_strength": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(resistanceStrength, 0, 1) donde resistanceStrength = swingHighDensity*0.25 + (ineffScore<-0.2 ? 0.2 : 0) + (distFlag ? 0.2 : 0) + (statDistance>1.5 ? 0.15 : 0) donde swingHighDensity = min(swingHighs.length/5, 1)",
+          "semantic": "Fuerza de resistencia macro. POSITIVO PURO [0,1]. Simétrico al soporte pero con distribución y compresión alcista."
+        },
+        "macro_breakout_zones": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "riskFactors > 0 ? clamp(breakoutRisk / riskFactors, 0, 1) : 0. Cada factor activo suma su contribución normalizada: A) swingRangeRatio < sigmaUsed*3 → 1-(ratio/threshold); B) pei > 0.5 → pei; C) absZ > 1.5 → min(1, (absZ-1.5)/1.5); D) kurtosis > 3.0 → min(1, (kurtosis-3.0)/3.0); E) entropy ∈ (0, 0.4) → 1-(entropy/0.4)",
+          "semantic": "⚠️ ES UN NÚMERO, no un array. POSITIVO PURO [0,1]. Promedio de factores de riesgo de ruptura activos. Evita saturación por acumulación."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "Falta cualquiera de los 6 motores", "action": "return null sin log" },
+        { "level": 2, "condition": "structure.structure_type === null", "action": "return null sin log" },
+        { "level": 3, "condition": "!Array.isArray(structure.swing_highs) || swing_highs.length === 0", "action": "return null sin log" },
+        { "level": 4, "condition": "!Array.isArray(structure.swing_lows) || swing_lows.length === 0", "action": "return null sin log" },
+        { "level": 5, "condition": "lastSwingHigh no es number o ≤ 0 || lastSwingLow no es number o ≤ 0", "action": "return null sin log" },
+        { "level": 6, "condition": "swingRange === 0", "action": "return null CON console.warn ('Mercado sin volatilidad')" },
+        { "level": 7, "condition": "ineffScore null/undefined/no finito", "action": "return null CON console.warn" },
+        { "level": 8, "condition": "pei null/undefined/no finito", "action": "return null CON console.warn" },
+        { "level": 9, "condition": "statDistance null/undefined/no finito", "action": "return null CON console.warn" },
+        { "level": 10, "condition": "zScore null/undefined/no finito", "action": "return null CON console.warn" },
+        { "level": 11, "condition": "entropy null/undefined/no finito o < 0", "action": "return null CON console.warn" },
+        { "level": 12, "condition": "VaR null/undefined/no finito o < 0", "action": "return null CON console.warn" },
+        { "level": 13, "condition": "kurtosis null/undefined/no finito o < 1", "action": "return null CON console.warn" },
+        { "level": 14, "condition": "sigmaUsed null/undefined/no finito o < 0", "action": "return null CON console.warn" }
+      ],
+      "thresholds": {
+        "swingLowDensityMax": "5 (llena la contribución 0.25)",
+        "swingHighDensityMax": "5 (llena la contribución 0.25)",
+        "ineffScoreSupportThreshold": "> 0.2",
+        "ineffScoreResistanceThreshold": "< -0.2",
+        "statDistanceSupportCompression": "< -1.5",
+        "statDistanceResistanceCompression": "> 1.5",
+        "peiBreakoutThreshold": "> 0.5",
+        "absZBreakoutThreshold": "> 1.5",
+        "kurtosisBreakoutThreshold": "> 3.0",
+        "entropyBreakoutRange": "(0, 0.4)",
+        "sigmaUsedCompressionMultiplier": "3 (swingRange < sigmaUsed * 3)"
+      },
+      "observabilityNotes": {
+        "consoleWarnTag": "[MacroStructureCluster] ⛔ Aborto:",
+        "semantic": "Este clúster emite console.warn para CADA aborto observable. El auditor puede filtrar logs por este tag para detectar la causa de abortos en producción."
+      }
+    },
+    "macro_trend_cluster": {
+      "sourceFile": "MacroTrendCluster.ts",
+      "clusterId": "macro_trend_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_MAYOR",
+      "timeframes": ["H1", "H4"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": true,
+      "stateDetails": {
+        "TrendHistoryBuffer": {
+          "type": "module-level",
+          "size": 20,
+          "shape": "Array<{ direction: string, strength: number, exhaustion: number }>",
+          "isolationKey": "NINGUNA — buffer GLOBAL compartido entre llamadas.",
+          "warmupMin": 5,
+          "decayFactor": 0.15,
+          "forensicNote": "Anomalía 6 documentada en el header. El buffer crece hasta 20 items y luego hace shift. Usado para trend_persistence_score. Persiste entre ticks; se reinicia si el proceso Node muere."
+        }
+      },
+      "dependencies": {
+        "requiredMotors": [
+          "math_kalman_trend_v2",
+          "math_basic_trend_base_v2",
+          "math_hmm_regime_v2",
+          "math_hurst_memory",
+          "math_orderflow_imbalance",
+          "math_garch_volatility"
+        ],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null si falta cualquiera de los 6 motores o si cualquier variable crítica no es finita. 13 condiciones de aborto silencioso (sin console.warn)."
+      },
+      "repairs": [
+        {
+          "date": "2026-10-06",
+          "field": "velocity, acceleration, trend_strength",
+          "reason": "REEMPLAZO DE MOTOR RETROSPECTIVO. math_kalman_trend_v2 recibe 2600 velas H1 (=108 días) y su filtro suaviza la trayectoria acumulada. Sus campos velocity y acceleration son microscópicos (~1e-4) y no reflejan la dirección macro ACTUAL. Candidato elegido: math_basic_trend_base_v2 (reactivo, EMAs fast=9/mid=21/slow=50 sobre H1). MAPEO: kalman.velocity → trendBase.slope_mid; kalman.acceleration → slope_fast - slope_mid; kalman.trend_strength → derivado de |trend_strength| del TrendBase. covariance SIGUE VINIENDO DE KALMAN (loop paralelo reactivo)."
+        }
+      ],
+      "namingCaveats": {
+        "macro_trend_direction": "ENUM con 3 valores: ALCISTA, BAJISTA, LATERAL.",
+        "macro_trend_strength": "POSITIVO PURO [0,1].",
+        "macro_exhaustion_risk": "POSITIVO PURO [0,1].",
+        "macro_continuation_probability": "POSITIVO PURO [0,1].",
+        "trend_stability": "POSITIVO PURO [0,1]. Derivado de 1 - |covariance|.",
+        "trend_persistence_score": "POSITIVO PURO [0,1]. Derivado del TrendHistoryBuffer con decay exponencial.",
+        "acceleration": "Variable INTERNA. NO es aceleración física. Es slope_fast - slope_mid (2ª derivada discreta de EMAs)."
+      },
+      "consumedFields": {
+        "math_kalman_trend_v2": {
+          "metadata.covariance": "→ covariance ([0,1], usado en trend_stability y exhaustionRisk). Kalman ya NO aporta velocity/acceleration/trend_strength tras reparación 2026-10-06."
+        },
+        "math_basic_trend_base_v2": {
+          "metadata.slope_mid": "→ velocity (FIRMADO, ATR-normalizado)",
+          "metadata.slope_fast": "→ slopeFast (para derivar acceleration = slopeFast - slopeMid)",
+          "metadata.trend_strength": "→ trendStrengthRaw (FIRMADO [-1,+1], derivado a kalmanStrengthNum categórico)"
+        },
+        "math_hmm_regime_v2": {
+          "metadata.probabilities.bull": "→ hmmBull ([0,1])",
+          "metadata.probabilities.bear": "→ hmmBear ([0,1])",
+          "metadata.regime_strength": "→ regimeStrengthStr ('STRONG'|'MODERATE'|'WEAK')"
+        },
+        "math_hurst_memory": {
+          "metadata.hurst": "→ hurst ([0,1])"
+        },
+        "math_orderflow_imbalance": {
+          "metadata.exhaustion_flag": "→ isExhausted (bonus +0.3 a exhaustionRisk)"
+        },
+        "math_garch_volatility": {
+          "metadata.volatility": "→ volCurrent (POSITIVO)",
+          "metadata.volatility_forecast": "→ volForecast (POSITIVO)",
+          "metadata.volatility_z": "→ volZ (FIRMADO)",
+          "metadata.risk_level": "→ riskLevelRaw (magnitud, mapeada a EXTREME/HIGH/LOW)"
+        }
+      },
+      "fields": {
+        "macro_trend_direction": {
+          "type": "string",
+          "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+          "formula": "ALCISTA si velocity > 0 && hmmBull > 0.55; BAJISTA si velocity < 0 && hmmBear > 0.55; LATERAL en el resto. Cortocircuito: si riskLevel === 'EXTREME' → forzado LATERAL.",
+          "semantic": "Dirección macro de tendencia. ENUM. Requiere alineación de velocity y HMM. Cortocircuito Nivel Dios si riesgo extremo."
+        },
+        "macro_trend_strength": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(strength, 0, 1) donde strength = kalmanStrengthNum * regimeEdge * trendAgreement * regimeConfidence * coherence + min(0.3, momentumScore * 0.3) + hurstFactor * 0.5, luego * volatilityPenalty, luego * 0.1 si riskLevel === 'EXTREME'.",
+          "semantic": "Fuerza macro de tendencia. POSITIVO PURO [0,1]. Combina strength categórico, régimen HMM, agreement, coherencia, momentum, Hurst. Penalizado por volatilidad y riesgo extremo."
+        },
+        "macro_exhaustion_risk": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(exhaustionRisk, 0, 1) donde exhaustionRisk suma: A) +0.2 si isLosingMomentum (velocity vs acceleration divergentes); B) +0.3 si isExhausted (orderflow); C) +min(1, covariance) * 0.15; D) +0.2 si volZ > 2.0; E) +0.2 si riskLevel EXTREME o +0.1 si HIGH; F) +0.15 si hurst > 0.85 && isLosingMomentum.",
+          "semantic": "Riesgo de agotamiento macro. POSITIVO PURO [0,1]. Combina pérdida de momentum, agotamiento de orderflow, covarianza, shocks de volatilidad y sobrecarga fractal."
+        },
+        "macro_continuation_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(continuation, 0, 1) donde continuation = 1 / (1 + exp(3 * (macro_exhaustion_risk - macro_trend_strength))), luego * (hurst/0.5) si hurst > 0.5, luego * regimeStrengthNum, luego * 1/(1+(volRatio-1)) si volRatio > 1.0, o * 0.85/0.65 si riskLevel HIGH/EXTREME y volCurrent = 0.",
+          "semantic": "Probabilidad de continuación macro. POSITIVO PURO [0,1]. Curva logística entre strength y exhaustion, ajustada por Hurst, régimen y forecast de volatilidad."
+        },
+        "trend_stability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, 1 - Math.min(1, covariance))",
+          "semantic": "Estabilidad de la tendencia. POSITIVO PURO [0,1]. Inverso de la covarianza de Kalman."
+        },
+        "trend_persistence_score": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "calculatePersistenceScore(TrendHistoryBuffer) — combina directionRatio (0.4), stabilityRatio (0.3), strengthConsistency (0.3), multiplicado por survivalFactor (penalización por exhaustion). Si N < 5 → 0.5.",
+          "semantic": "Score de persistencia temporal. POSITIVO PURO [0,1]. Derivado del buffer histórico con decay exponencial. Requiere al menos 5 muestras para no caer al default 0.5."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "Falta cualquiera de los 6 motores", "action": "return null (silencioso)" },
+        { "level": 2, "condition": "velocity === null || acceleration === null", "action": "return null" },
+        { "level": 3, "condition": "!Number.isFinite(velocity) || !Number.isFinite(acceleration)", "action": "return null" },
+        { "level": 4, "condition": "trendStrengthRaw === null || !Number.isFinite(trendStrengthRaw)", "action": "return null" },
+        { "level": 5, "condition": "covariance === null || !Number.isFinite(covariance)", "action": "return null" },
+        { "level": 6, "condition": "hmmBull === null || hmmBear === null || regimeStrengthStr === null", "action": "return null" },
+        { "level": 7, "condition": "regimeStrengthStr no está en {STRONG, MODERATE, WEAK}", "action": "return null (aborto explícito en el else)" },
+        { "level": 8, "condition": "hurst === null || hurst < 0 || hurst > 1", "action": "return null" },
+        { "level": 9, "condition": "volCurrent === null || volForecast === null || volZ === null || riskLevelRaw === null", "action": "return null" },
+        { "level": 10, "condition": "isNaN(macro_trend_strength) || isNaN(macro_exhaustion_risk) || isNaN(macro_continuation_probability) || isNaN(trend_stability) || isNaN(trend_persistence_score)", "action": "return null (anti-NaN final)" }
+      ],
+      "thresholds": {
+        "hmmBullDirectional": "> 0.55",
+        "hmmBearDirectional": "> 0.55",
+        "trendStrengthStrong": "|raw| > 0.6 → kalmanStrengthNum = 1.0",
+        "trendStrengthMedium": "|raw| > 0.3 → kalmanStrengthNum = 0.6",
+        "trendStrengthWeak": "else → kalmanStrengthNum = 0.3",
+        "riskLevelExtreme": "riskLevelRaw >= 2.0",
+        "riskLevelHigh": "riskLevelRaw >= 1.0",
+        "volZShock": "> 2.0",
+        "hurstOverload": "> 0.85 && isLosingMomentum",
+        "persistenceWarmup": "N < 5 → return 0.5",
+        "bufferMaxSize": 20
+      },
+      "godLevelCircuitBreaker": {
+        "name": "Cortocircuito de Nivel Dios",
+        "condition": "riskLevel === 'EXTREME'",
+        "effects": [
+          "direction forzado a 'LATERAL'",
+          "strength *= 0.1",
+          "exhaustionRisk += 0.2"
+        ],
+        "semantic": "En caos estocástico extremo (riskLevelRaw >= 2.0), no hay tendencia. El clúster aniquila la dirección y penaliza la fuerza. Documentado como 'Cortocircuito de Nivel Dios' en el header."
+      },
+      "persistenceScoreMechanics": {
+        "warmupBehavior": "Si TrendHistoryBuffer.length < 5 → return 0.5 (neutral). Antes de 5 ciclos, el score es constante.",
+        "decayFactor": 0.15,
+        "weights": "Exponencial: w_i = exp(-0.15 * (N - 1 - i))",
+        "components": {
+          "directionRatio": "Peso 0.4 — proporción ponderada de ticks con la misma dirección actual",
+          "stabilityRatio": "Peso 0.3 — penaliza cambios de dirección consecutivos (anti-whipsaw)",
+          "strengthConsistency": "Peso 0.3 — pendiente de la fuerza; si baja, penaliza",
+          "survivalFactor": "Multiplicador — penaliza si exhaustion promedio > 0.6"
+        }
+      }
+    },
+    "macro_volatility_cluster": {
+      "sourceFile": "MacroVolatilityCluster.ts",
+      "clusterId": "macro_volatility_cluster",
+      "layer": "C4",
+      "assemblage": "ENSAMBLE_MAYOR",
+      "timeframes": ["H1", "H4"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "stateful": false,
+      "dependencies": {
+        "requiredMotors": [
+          "math_garch_volatility",
+          "math_var_cvar_risk",
+          "permutation_entropy_v1"
+        ],
+        "abortOnMissing": true,
+        "abortBehavior": "Retorna null si falta cualquier motor, o si volatility/volatilityForecast/volatilityZ/kurtosis/entropy no son números finitos. Aborto silencioso (sin console.warn)."
+      },
+      "repairs": [],
+      "namingCaveats": {
+        "macro_volatility_state": "ENUM con 4 valores: COMPRESION (sin tilde), NORMAL, EXPANSION, EXTREMA.",
+        "volatility_expansion_risk": "POSITIVO PURO [0,1]. Combina 4 componentes ponderados (squeeze 40%, kurtosis 30%, entropía 15%, forecast 15%)."
+      },
+      "consumedFields": {
+        "math_garch_volatility": {
+          "metadata.volatility": "→ volatility (POSITIVO, con guard typeof + isNaN)",
+          "metadata.volatility_forecast": "→ volatilityForecast (POSITIVO, con guard typeof + isNaN)",
+          "metadata.volatility_z": "→ volatilityZ (FIRMADO, con guard typeof + isNaN)"
+        },
+        "math_var_cvar_risk": {
+          "metadata.kurtosis": "→ kurtosis (POSITIVO, con guard typeof + isNaN)"
+        },
+        "permutation_entropy_v1": {
+          "metadata.entropy": "→ rawEntropy (clampado a [0,1] como entropySafe)"
+        }
+      },
+      "fields": {
+        "macro_volatility_state": {
+          "type": "string",
+          "enumValues": ["COMPRESION", "NORMAL", "EXPANSION", "EXTREMA"],
+          "formula": "COMPRESION si volatilityZ < -0.8; EXTREMA si volatilityZ > 2.0 || volatility > volatilityForecast * 1.5; EXPANSION si volatilityZ > 0.8 || volatility > volatilityForecast; NORMAL en el resto",
+          "semantic": "Estado de volatilidad macro. ENUM. ⚠️ COMPRESION sin tilde (consistente con TacticalVolatilityCluster). Umbrales diferentes al Tactical (-0.8 vs -1.2)."
+        },
+        "volatility_expansion_risk": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "(squeezeRatio * 0.40) + (kurtosisRatio * 0.30) + (entropyRatio * 0.15) + (forecastRatioMetric * 0.15) donde: A) squeezeRatio = volZ < -0.5 ? min(1, |volZ+0.5|/2.0) : 0; B) kurtosisRatio = k > 3.5 ? 1 - exp(-(k-3.5)*0.3) : 0; C) entropyRatio = (entropy < 0.4 && state === 'COMPRESION') ? 1 - entropy/0.4 : 0; D) forecastRatioMetric = (ratio > 1.2) ? min(1, (ratio-1.2)*2.0) : 0 donde ratio = forecast/volatility",
+          "semantic": "Riesgo de expansión de volatilidad. POSITIVO PURO [0,1]. Fusión ponderada de 4 componentes: resorte Z (40%), kurtosis (30%), entropía (15%), divergencia forecast (15%)."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!garch || !risk || !complexity", "action": "return null" },
+        { "level": 2, "condition": "typeof volatility !== 'number' || isNaN(volatility)", "action": "return null" },
+        { "level": 3, "condition": "typeof volatilityForecast !== 'number' || isNaN(volatilityForecast)", "action": "return null" },
+        { "level": 4, "condition": "typeof volatilityZ !== 'number' || isNaN(volatilityZ)", "action": "return null" },
+        { "level": 5, "condition": "typeof kurtosis !== 'number' || isNaN(kurtosis)", "action": "return null" },
+        { "level": 6, "condition": "typeof rawEntropy !== 'number' || isNaN(rawEntropy)", "action": "return null" }
+      ],
+      "thresholds": {
+        "compressionZ": "< -0.8",
+        "expansionZ": "> 0.8",
+        "extremeZ": "> 2.0",
+        "extremeForecastMultiplier": "> 1.5 (volatility > volatilityForecast * 1.5)",
+        "expansionForecastCheck": "volatility > volatilityForecast",
+        "squeezeRatioThreshold": "volZ < -0.5",
+        "squeezeRatioSaturation": "|volZ+0.5|/2.0 clampado a 1 (satura en volZ = -2.5)",
+        "kurtosisThreshold": "> 3.5",
+        "entropyThreshold": "< 0.4 && state === 'COMPRESION'",
+        "forecastRatioThreshold": "> 1.2"
+      },
+      "comparisonWithTacticalVolatility": {
+        "similarities": "Mismo enum de 4 valores (COMPRESION sin tilde, NORMAL, EXPANSION, EXTREMA). Mismo nombre de concepto (volatility_expansion_risk).",
+        "differences": {
+          "compressionThreshold": "Tactical: volZ < -1.2; Macro: volZ < -0.8 (más permisivo)",
+          "extremeThreshold": "Tactical: volZ > 2.0; Macro: volZ > 2.0 || volatility > forecast * 1.5",
+          "expansionThreshold": "Tactical: volZ > 1.0; Macro: volZ > 0.8 || volatility > forecast",
+          "expansionRiskComponents": "Tactical: MC spread ratio + forecast; Macro: squeeze + kurtosis + entropy + forecast"
+        }
+      }
+    }
+  }
+}

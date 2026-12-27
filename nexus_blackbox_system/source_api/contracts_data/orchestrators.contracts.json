@@ -1,0 +1,2329 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-10-13",
+  "layer": "C5",
+  "orchestrators": {
+    "execution_orchestrator": {
+      "sourceFile": "ExecutionOrchestrator.ts",
+      "orchestratorId": "execution_orchestrator",
+      "layer": "C5",
+      "assemblage": "SCALPING",
+      "timeframes": ["M5"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "classType": true,
+      "publicMethod": "execute(input: ExecutionOrchestratorInput) → ExecutionOrchestratorOutput | null",
+      "constructorArgs": [],
+      "stateful": false,
+      "responsibility": "Sintetizar exclusivamente las condiciones técnicas de ejecución de la oportunidad identificada en M5.",
+      "doesNotDecide": [
+        "BUY / SELL",
+        "SL",
+        "TP",
+        "RR",
+        "lotaje",
+        "riesgo monetario",
+        "capital",
+        "veto de operación"
+      ],
+      "documentalException": {
+        "field": "execution_viability",
+        "type": "ExecutionViability",
+        "values": ["READY", "WAIT"],
+        "reason": "Excepción documental aprobada. 'READY'/'WAIT' describe estado técnico de ejecución, NO decisión operativa. Análogo a operational_direction, institutional_side, liquidity_state. La única decisión reservada a C6 es 'BUY' | 'SELL' | 'NEUTRAL'.",
+        "semantic": "Síntesis interna del orquestador a partir de sus dominios. Comprime el análisis completo en un veredicto técnico. NO es decisión BUY/SELL. NO es veto."
+      },
+      "reglaMadre": {
+        "analisisInternoDeFormulas": "INTOCABLE. Las fórmulas se combinan, normalizan, ponderan y deciden entre ellas dentro del pipeline. Es su trabajo. No viola nada.",
+        "condicionamientoPostFormulas": "BUG. Cualquier re-análisis o veto aplicado sobre metadata YA SINTETIZADA antes del return es re-análisis disfrazado. Se elimina.",
+        "frontera": "El return es la frontera. Antes: fórmulas libres. Después: metadata pura hacia C6.",
+        "returnNullPermitido": "Lo permitido es devolver null cuando una fórmula no puede calcularse (fallo matemático, dependencia nula). Eso NO es veto: es integridad del cálculo."
+      },
+      "inputContracts": {
+        "entryPrecision": {
+          "clusterId": "entry_precision_cluster",
+          "requiredFields": ["entry_quality_score", "execution_timing_score"],
+          "sourceFile": "EntryPrecisionCluster.ts"
+        },
+        "executionMomentum": {
+          "clusterId": "execution_momentum_cluster",
+          "requiredFields": ["execution_force", "execution_speed", "directional_aggression"],
+          "sourceFile": "ExecutionMomentumCluster.ts"
+        },
+        "executionVolatility": {
+          "clusterId": "execution_volatility_cluster",
+          "requiredFields": ["execution_noise_level", "execution_volatility_quality", "explosion_probability", "explosion_direction"],
+          "sourceFile": "ExecutionVolatilityCluster.ts"
+        },
+        "moveStrength": {
+          "clusterId": "move_strength_cluster",
+          "requiredFields": ["move_strength_score"],
+          "sourceFile": "MoveStrengthCluster.ts",
+          "note": "BUG-3: velocity, acceleration eliminados por ser código muerto."
+        },
+        "microstructure": {
+          "clusterId": "microstructure_cluster",
+          "requiredFields": ["liquidity_trap_risk", "fakeout_probability"],
+          "sourceFile": "MicrostructureCluster.ts",
+          "note": "BUG-3: absorption_detected eliminado por ser código muerto."
+        },
+        "tradeLife": {
+          "clusterId": "trade_life_cluster",
+          "requiredFields": ["trade_life_expectancy", "directional_energy"],
+          "sourceFile": "TradeLifeCluster.ts"
+        }
+      },
+      "internalCalibration": {
+        "injectable": false,
+        "frozen": true,
+        "semantic": "Los pesos y umbrales están congelados a nivel profundo (Object.freeze). Modificables solo internamente en este archivo.",
+        "domainWeights": {
+          "entry": 0.20,
+          "momentum": 0.20,
+          "volatility": 0.20,
+          "microstructure": 0.20,
+          "lifecycle": 0.20
+        },
+        "componentWeights": {
+          "entry": {
+            "entryQuality": 0.50,
+            "timing": 0.50
+          },
+          "momentum": {
+            "speed": 0.33,
+            "aggression": 0.33,
+            "moveStrength": 0.34
+          },
+          "microstructure": {
+            "trapRisk": 0.50,
+            "fakeoutRisk": 0.50
+          },
+          "lifecycle": {
+            "lifeExpectancy": 0.50,
+            "directionalEnergy": 0.50
+          }
+        },
+        "continuityWeights": {
+          "momentum": 0.33,
+          "lifecycle": 0.33,
+          "noiseRetention": 0.34
+        },
+        "confidenceWeights": {
+          "quality": 0.33,
+          "continuity": 0.33,
+          "agreement": 0.34
+        },
+        "viabilityThresholds": {
+          "minSpeed": 0.30,
+          "maxNoise": 0.50,
+          "minQuality": 0.30
+        }
+      },
+      "fields": {
+        "execution_viability": {
+          "type": "string",
+          "enumValues": ["READY", "WAIT"],
+          "formula": "READY si speed >= minSpeed && noise <= maxNoise && volatilityQuality >= minQuality; WAIT en el resto",
+          "semantic": "Veredicto técnico de ejecución. ⚠️ EXCEPCIÓN DOCUMENTAL APROBADA. Describe estado técnico, NO decisión operativa.",
+          "documentalException": true
+        },
+        "execution_force": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "evidence.force (pass-through desde executionMomentum.execution_force)",
+          "semantic": "Fuerza de ejecución. POSITIVO PURO [0,1]. Pass-through desde clúster de entrada."
+        },
+        "execution_speed": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "evidence.speed (pass-through desde executionMomentum.execution_speed)",
+          "semantic": "Velocidad de ejecución. POSITIVO PURO [0,1]. Pass-through."
+        },
+        "execution_volatility_quality": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "evidence.volatilityQuality (pass-through desde executionVolatility.execution_volatility_quality)",
+          "semantic": "Calidad de volatilidad. POSITIVO PURO [0,1]. Pass-through."
+        },
+        "execution_noise_level": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "evidence.noise (pass-through desde executionVolatility.execution_noise_level)",
+          "semantic": "Nivel de ruido de ejecución. POSITIVO PURO [0,1]. Pass-through."
+        },
+        "explosion_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "evidence.explosionProbability (pass-through desde executionVolatility.explosion_probability)",
+          "semantic": "Probabilidad de explosión. POSITIVO PURO [0,1]. Pass-through."
+        },
+        "explosion_direction": {
+          "type": "string",
+          "enumValues": ["ALCISTA", "BAJISTA", "NEUTRAL"],
+          "formula": "evidence.explosionDirection (pass-through validado contra VALID_EXPLOSION_DIRECTIONS)",
+          "semantic": "Dirección de la explosión. ENUM. Validado en validateInput."
+        },
+        "execution_continuity": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "weightedGeometricMean([{value: domains.momentum, weight: 0.33}, {value: domains.lifecycle, weight: 0.33}, {value: 1 - noise, weight: 0.34}])",
+          "semantic": "Continuidad de ejecución. POSITIVO PURO [0,1]. Combina momentum, lifecycle y retención de ruido."
+        },
+        "execution_quality": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "weightedGeometricMean([entry, momentum, volatility, microstructure, lifecycle] con domainWeights 0.20 cada uno)",
+          "semantic": "Calidad global de ejecución. POSITIVO PURO [0,1]. Media geométrica ponderada de los 5 dominios."
+        },
+        "execution_confidence": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "weightedGeometricMean([{value: executionQuality, weight: 0.33}, {value: executionContinuity, weight: 0.33}, {value: agreement, weight: 0.34}]) donde agreement = 1 - executionConflict",
+          "semantic": "Confianza de ejecución. POSITIVO PURO [0,1]. Combina calidad, continuidad y acuerdo entre dominios."
+        },
+        "execution_conflict": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "2 * Math.sqrt(weightedVariance) donde weightedVariance = suma ponderada de (value - weightedMean)² usando domainWeights",
+          "semantic": "Conflicto entre dominios. POSITIVO PURO [0,1]. Factor 2 normaliza varianza máxima (0.25) a 1.0.",
+          "numericEdgeCase": "Punto flotante puede dar 1 + ε. Agreement podría ser negativo → weightedGeometricMean retorna null. Documentado, no modificado."
+        }
+      },
+      "internalDomains": {
+        "entry": "weightedGeometricMean([entryQuality, timing]) con pesos 0.50/0.50",
+        "momentum": "weightedGeometricMean([speed, aggression, moveStrength]) con pesos 0.33/0.33/0.34",
+        "volatility": "= evidence.volatilityQuality (dominio de 1 componente — sin weightedGeometricMean)",
+        "microstructure": "1 - weightedGeometricMean([trapRisk, fakeoutRisk]) con pesos 0.50/0.50",
+        "lifecycle": "weightedGeometricMean([lifeExpectancy, directionalEnergy]) con pesos 0.50/0.50"
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!input", "action": "return null" },
+        { "level": 2, "condition": "Falta cualquiera de los 6 sub-objetos (entryPrecision, executionMomentum, executionVolatility, moveStrength, microstructure, tradeLife)", "action": "return null" },
+        { "level": 3, "condition": "Algún campo unitInterval fuera de [0,1] o no finito", "action": "return null" },
+        { "level": 4, "condition": "explosion_direction no está en VALID_EXPLOSION_DIRECTIONS", "action": "return null" },
+        { "level": 5, "condition": "domains === null", "action": "return null" },
+        { "level": 6, "condition": "executionContinuity === null", "action": "return null" },
+        { "level": 7, "condition": "executionConflict === null", "action": "return null" },
+        { "level": 8, "condition": "executionQuality === null", "action": "return null" },
+        { "level": 9, "condition": "executionConfidence === null", "action": "return null" }
+      ],
+      "validationRules": {
+        "unitIntervalChecks": [
+          "entry_quality_score",
+          "execution_timing_score",
+          "execution_force",
+          "execution_speed",
+          "directional_aggression",
+          "execution_noise_level",
+          "execution_volatility_quality",
+          "explosion_probability",
+          "move_strength_score",
+          "liquidity_trap_risk",
+          "fakeout_probability",
+          "trade_life_expectancy",
+          "directional_energy"
+        ],
+        "enumValidation": [
+          {
+            "field": "explosion_direction",
+            "validValues": ["ALCISTA", "BAJISTA", "NEUTRAL"]
+          }
+        ]
+      },
+      "surgicalRepairs": {
+        "A-1": "Eliminado componentWeights.volatility (peso huérfano).",
+        "A-2": "Eliminado componentWeights.momentum.force (peso huérfano).",
+        "BUG-1": "validateInput verifica presencia de cada sub-objeto antes de acceder a sus campos. Sin esto, un input {} lanzaba TypeError en vez de devolver null (Regla del Null violada).",
+        "BUG-3": "Eliminados velocity, acceleration (MoveStrengthInput) y absorption_detected (MicrostructureInput) por ser código muerto dentro del ExecutionOrchestrator.",
+        "RES-1": "componentWeights.volatility excluido de sub-groups (post-G15 es huérfano).",
+        "RES-2": "null-check de calibration en constructor (ahora interno).",
+        "RES-6": "VALID_EXPLOSION_DIRECTIONS como constante de clase congelada."
+      },
+      "auditApplied": {
+        "G1": "ExplosionDirection alineado al clúster real ('ALCISTA'/'BAJISTA'/'NEUTRAL')",
+        "G2": "absorption_detected: number [0,1] (no boolean)",
+        "G3": "velocity/acceleration: number | null",
+        "G4": "execute() retorna ExecutionOrchestratorOutput | null (Regla del Null)",
+        "G5": "weightedGeometricMean retorna number | null sin fabricar 0",
+        "G6": "clamp01 eliminado (redundante y fabricaba 0)",
+        "G7": "calculateExecutionConflict retorna number | null sin fabricar 0",
+        "G9": "momentum sin force (eliminado doble conteo con speed/aggression)",
+        "G13": "velocity/acceleration/absorption_detected opcionales en el contrato",
+        "G14": "validación por sub-grupo de componentWeights (refinada por G9)",
+        "G15": "volatility sin envoltorio identidad"
+      },
+      "knownIssues": [
+        {
+          "id": "numeric-edge-case",
+          "field": "execution_conflict",
+          "reason": "calculateExecutionConflict usa 2 * sqrt(variance). En punto flotante, podría dar 1 + ε. Si agreement = 1 - conflict < 0, weightedGeometricMean retorna null. Documentado como caso límite, NO modificado.",
+          "impact": "Raro — solo cuando los dominios están perfectamente balanceados en los extremos."
+        }
+      ],
+      "optimizationSuggestions": [
+        {
+          "id": "BQ-3",
+          "field": "lifecycle",
+          "suggestion": "Evaluar sustituir directionalEnergy por persistenceFactor.",
+          "status": "pendiente de decisión. No es bug."
+        },
+        {
+          "id": "BQ-4",
+          "field": "noiseRetention",
+          "suggestion": "Evaluar sustituir por explosionProbability en continuity.",
+          "status": "pendiente de decisión. No es bug."
+        },
+        {
+          "id": "BQ-5 / BQ-6",
+          "field": "confidence",
+          "suggestion": "Evaluar compensar correlación quality/continuity en pesos.",
+          "status": "pendiente de decisión. No es bug."
+        }
+      ],
+      "weightedGeometricMeanNotes": {
+        "semantic": "Operación matemática de las fórmulas. No decide. No veta. No condiciona. Solo combina.",
+        "behavior": {
+          "noActiveItems": "return null",
+          "nonFiniteValue": "return null",
+          "negativeValue": "return null",
+          "anyZeroValue": "return 0",
+          "success": "Math.exp(logarithmicSum / totalWeight)"
+        }
+      },
+      "classConstants": {
+        "VALID_EXPLOSION_DIRECTIONS": ["ALCISTA", "BAJISTA", "NEUTRAL"]
+      }
+    },
+    "liquidity_orchestrator": {
+      "sourceFile": "LiquidityOrchestrator.ts",
+      "orchestratorId": "liquidity_orchestrator",
+      "layer": "C5",
+      "assemblage": "SCALPING",
+      "timeframes": ["M5"],
+      "market": "EURUSD",
+      "version": "6.0.0",
+      "classType": true,
+      "publicMethod": "analyze(input: LiquidityOrchestratorInput) → LiquidityOrchestratorOutput | null",
+      "constructorArgs": [],
+      "stateful": false,
+      "responsibility": "Sintetizar exclusivamente las condiciones técnicas de liquidez de la oportunidad identificada en M5.",
+      "architecturePrinciple": {
+        "name": "M5 decide puro + contexto modula",
+        "description": "Todos los campos usan la estrategia: M5 (OPERACIONAL) decide la etiqueta/score base, y el contexto M15/H1 modula la magnitud.",
+        "origin": "Reparaciones v5/v6 (BUGs 1-7). Antes era M5 60% + H1 40%, lo cual mezclaba capas de distinto timeframe en la decisión base."
+      },
+      "externalImports": {
+        "StructuralGeometryOutput": {
+          "source": "../../../advanced/EURUSD/ENSAMBLE_OPERACION/StructuralGeometryCluster",
+          "usage": "Tipo de entrada para structuralGeometry. Solo se lee available_liquidity_space_pips."
+        }
+      },
+      "types": {
+        "InstitutionalSide": {
+          "values": ["BUY", "SELL", "NEUTRAL"]
+        },
+        "MacroLiquidityBias": {
+          "values": ["ALCISTA", "BAJISTA", "NEUTRAL"]
+        },
+        "InstitutionalActivityLevel": {
+          "values": ["BAJO", "MEDIO", "ALTO", "EXTREMO"]
+        },
+        "LiquidityState": {
+          "values": ["AVAILABLE", "BALANCED", "RESTRICTED", "ABSORBED", "TRAPPED", "THIN"]
+        },
+        "AbsorptionState": {
+          "values": ["ACTIVE", "INACTIVE", "UNKNOWN"]
+        },
+        "DirectionalAlignment": {
+          "values": ["ALIGNED", "CONFLICT", "NEUTRAL"]
+        }
+      },
+      "inputContracts": {
+        "smartMoney": {
+          "clusterId": "smart_money_cluster",
+          "sourceFile": "SmartMoneyCluster.ts",
+          "requiredFields": [
+            "smart_money_score",
+            "institutional_side",
+            "exhaustion_active",
+            "accumulation_active",
+            "distribution_active",
+            "confidence_strength"
+          ]
+        },
+        "microstructure": {
+          "clusterId": "microstructure_cluster",
+          "sourceFile": "MicrostructureCluster.ts",
+          "requiredFields": [
+            "absorption_detected",
+            "liquidity_trap_risk",
+            "fakeout_probability",
+            "manipulation_risk"
+          ]
+        },
+        "tacticalLiquidity": {
+          "clusterId": "tactical_liquidity_cluster",
+          "sourceFile": "TacticalLiquidityCluster.ts",
+          "requiredFields": [
+            "tactical_liquidity_pressure",
+            "sweep_probability",
+            "institutional_activity_level"
+          ]
+        },
+        "macroLiquidity": {
+          "clusterId": "macro_liquidity_cluster",
+          "sourceFile": "MacroLiquidityCluster.ts",
+          "requiredFields": [
+            "institutional_pressure",
+            "liquidity_bias",
+            "absorption_probability"
+          ]
+        },
+        "structuralGeometry": {
+          "clusterId": "structural_geometry_cluster",
+          "sourceFile": "StructuralGeometryCluster.ts",
+          "nullable": true,
+          "requiredFields": ["available_liquidity_space_pips"],
+          "note": "Puede ser null. Solo se usa available_liquidity_space_pips, que a su vez puede ser null."
+        },
+        "probability": {
+          "clusterId": "probability_cluster",
+          "sourceFile": "ProbabilityCluster.ts",
+          "requiredFields": ["probabilistic_direction"]
+        },
+        "executionVolatility": {
+          "clusterId": "execution_volatility_cluster",
+          "sourceFile": "ExecutionVolatilityCluster.ts",
+          "requiredFields": ["explosion_direction", "explosion_probability"]
+        },
+        "marketQuality": {
+          "clusterId": "market_quality_cluster",
+          "sourceFile": "MarketQualityCluster.ts",
+          "requiredFields": ["market_quality_score"]
+        }
+      },
+      "internalCalibration": {
+        "injectable": false,
+        "frozen": true,
+        "validatedAtLoad": true,
+        "calibrationSumTolerance": 1e-6,
+        "activityMap": {
+          "BAJO": 0.125,
+          "MEDIO": 0.375,
+          "ALTO": 0.625,
+          "EXTREMO": 0.875
+        },
+        "quality": {
+          "activityWeight": 0.50,
+          "safetyWeight": 0.50
+        },
+        "density": {
+          "activityWeight": 0.3333,
+          "sweepWeight": 0.3333,
+          "absorptionWeight": 0.3334
+        },
+        "rejection": {
+          "trapWeight": 0.35,
+          "fakeoutWeight": 0.35,
+          "manipulationWeight": 0.30
+        },
+        "conflict": {
+          "institutionalMagnitude": 0.60,
+          "convictionMagnitude": 0.40
+        },
+        "thresholds": {
+          "trapVsFakeoutMargin": 0.30,
+          "densityFloor": 0.25,
+          "rejectionVsQualityMargin": 0.15,
+          "qualityFloor": 0.55,
+          "obstacleTrigger": 0.70,
+          "absorptionTrigger": 0.60
+        },
+        "v9_alignment_ctx": {
+          "m15_pressure": 0.20,
+          "m15_activity": 0.20,
+          "h1_coherence": 0.40,
+          "h1_pressure": 0.20,
+          "factor_base": 1.00,
+          "factor_center": 0.50,
+          "factor_scale": 1.00,
+          "factor_min": 0.70,
+          "factor_max": 1.30,
+          "degrade_threshold": 0.85
+        },
+        "v9_density_ctx": {
+          "m15_activity": 0.25,
+          "m15_pressure": 0.20,
+          "m15_sweep": 0.20,
+          "h1_pressure": 0.20,
+          "h1_absorption": 0.15,
+          "factor_base": 1.00,
+          "factor_center": 0.50,
+          "factor_scale": 1.00,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        },
+        "v9_quality_ctx": {
+          "m15_activity": 0.25,
+          "m15_pressure": 0.20,
+          "m15_sweep": 0.20,
+          "h1_pressure": 0.20,
+          "h1_absorption": 0.15,
+          "factor_base": 1.00,
+          "factor_center": 0.50,
+          "factor_scale": 1.00,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        },
+        "v9_rejection_ctx": {
+          "m15_sweep": 0.30,
+          "m15_pressure": 0.20,
+          "h1_absorption": 0.30,
+          "h1_pressure": 0.20,
+          "factor_base": 1.00,
+          "factor_center": 0.00,
+          "factor_scale": 1.00,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        },
+        "v9_conflict_ctx": {
+          "m15_sweep": 0.30,
+          "m15_pressure": 0.20,
+          "h1_absorption": 0.30,
+          "h1_pressure": 0.20,
+          "factor_base": 1.00,
+          "factor_scale": 1.00,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        }
+      },
+      "fields": {
+        "liquidity_state": {
+          "type": "string",
+          "enumValues": ["AVAILABLE", "BALANCED", "RESTRICTED", "ABSORBED", "TRAPPED", "THIN"],
+          "formula": "Prioridad de ramas: 1) TRAPPED si m5Trap > m5Fakeout + 0.30 && m5Trap > 0.70; 2) ABSORBED si absorption === 'ACTIVE'; 3) THIN si density <= 0.25; 4) RESTRICTED si rejectionRisk > quality + 0.15; 5) AVAILABLE si quality > 0.55 && density > 0.25; 6) BALANCED en el resto",
+          "semantic": "Estado global de liquidez. ENUM de 6 valores. Calculado con prioridad por ramas. BUG-2 corregido: recalibración de umbrales."
+        },
+        "liquidity_quality": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(qualityM5 * factorContexto) donde qualityM5 = safety*0.40 + conviction*0.20 + absorption*0.20 + quality*0.20 con safety = (noTrap + noFakeout + noManipulation) / 3, y factorContexto se calcula vía v9_quality_ctx (M15 activity, M15 pressure, M15 sweep suppress, H1 pressure, H1 absorption)",
+          "semantic": "Calidad global de liquidez. POSITIVO PURO [0,1]. BUG-5 corregido: M5 decide puro + contexto modula."
+        },
+        "liquidity_density": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(densityM5 * factorContexto) donde densityM5 = conviction*0.35 + noTrap*0.35 + absorptionReal*0.30, y factorContexto se calcula vía v9_density_ctx",
+          "semantic": "Densidad de liquidez. POSITIVO PURO [0,1]. BUG-3 corregido: M5 decide puro + contexto modula."
+        },
+        "absorption_state": {
+          "type": "string",
+          "enumValues": ["ACTIVE", "INACTIVE", "UNKNOWN"],
+          "formula": "ACTIVE si absorption_detected > 0.60; INACTIVE en el resto. UNKNOWN no se emite actualmente.",
+          "semantic": "Estado de absorción. ENUM de 3 valores. BUG-4 corregido: M5 decide puro (sin H1). Nota: UNKNOWN no alcanzable en código actual."
+        },
+        "liquidity_obstacles": {
+          "type": "array<string>",
+          "isArrayField": true,
+          "frozen": true,
+          "formula": "Array de strings construido con push condicional. Valores posibles: LIQUIDITY_TRAP_RISK, FAKEOUT_RISK, LIQUIDITY_SWEEP_RISK, ACTIVE_ABSORPTION, SMART_MONEY_EXHAUSTION, INSTITUTIONAL_ACCUMULATION, INSTITUTIONAL_DISTRIBUTION, HIGHER_TF_LIQUIDITY_CONFLICT",
+          "semantic": "Array readonly de obstáculos detectados. Cada elemento se agrega si el umbral obstacleTrigger=0.70 se supera. Congelado con Object.freeze."
+        },
+        "available_liquidity_space": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "formula": "structuralGeometry !== null && available_liquidity_space_pips es finito y >= 0 ? available_liquidity_space_pips : null",
+          "semantic": "Espacio de liquidez disponible (pips). PUEDE SER NULL si structuralGeometry es null o si su campo es null/inválido."
+        },
+        "liquidity_rejection_risk": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(rejectionM5 * factorContexto) donde rejectionM5 = trap*0.35 + fakeout*0.35 + manipulation*0.30, y si exhaustion_active = true entonces risk = max(risk, |smart_money_score|). factorContexto se calcula vía v9_rejection_ctx",
+          "semantic": "Riesgo de rechazo de liquidez. POSITIVO PURO [0,1]. BUG-6 corregido: M5 decide puro + contexto modula."
+        },
+        "liquidity_conflict": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(conflictM5 * factorContexto) donde conflictM5 = 0 si las 3 señales M5 (smartSign, probSign, explosionSign) coinciden o todas son 0; en otro caso = |smart_money_score|*0.60 + confidence_strength*0.40. factorContexto se calcula vía v9_conflict_ctx",
+          "semantic": "Conflicto de liquidez. POSITIVO PURO [0,1]. BUG-7 corregido: 3 señales M5 + modulación de contexto."
+        },
+        "liquidity_directional_alignment": {
+          "type": "string",
+          "enumValues": ["ALIGNED", "CONFLICT", "NEUTRAL"],
+          "formula": "m5Alignment = ALIGNED si las señales M5 coinciden (>= 2 activas y todas iguales); CONFLICT si no coinciden; NEUTRAL si no hay señales activas. Luego factorContexto = calculateDirectionalAlignmentContextFactor. Si factorContexto < degrade_threshold=0.85 → NEUTRAL. Sino devuelve m5Alignment.",
+          "semantic": "Alineación direccional. ENUM de 3 valores. BUG-1 corregido: M5 decide puro + contexto modula con umbral de degradación."
+        },
+        "higher_tf_liquidity_context": {
+          "type": "object",
+          "frozen": true,
+          "semantic": "OBJETO ANIDADO readonly con sub-campos M15 y H1. Congelado con Object.freeze.",
+          "subFields": {
+            "M15": {
+              "type": "object",
+              "frozen": true,
+              "subFields": {
+                "tactical_liquidity_pressure": { "type": "number", "range": [0, 1] },
+                "sweep_probability": { "type": "number", "range": [0, 1] },
+                "institutional_activity_level": { "type": "number", "semantic": "Activity score mapeado (0.125|0.375|0.625|0.875) — NO es el enum original, es el score numérico." }
+              }
+            },
+            "H1": {
+              "type": "object",
+              "frozen": true,
+              "subFields": {
+                "institutional_pressure": { "type": "number", "range": [0, 1] },
+                "liquidity_bias": { "type": "string", "enumValues": ["ALCISTA", "BAJISTA", "NEUTRAL"] },
+                "absorption_probability": { "type": "number", "range": [0, 1] }
+              }
+            }
+          }
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!CALIBRATION_VALID", "action": "return null" },
+        { "level": 2, "condition": "!this.validate(input)", "action": "return null (input inválido: falta sub-objeto o enum fuera de rango)" },
+        { "level": 3, "condition": "normalized === null", "action": "return null (algún campo numérico inválido fuera de rango [0,1] o [-1,1])" },
+        { "level": 4, "condition": "activityScoreCache === null", "action": "return null (institutional_activity_level desconocido)" },
+        { "level": 5, "condition": "conflictScoreCache === null", "action": "return null" }
+      ],
+      "validationRules": {
+        "requiredSubObjects": [
+          "smartMoney",
+          "microstructure",
+          "tacticalLiquidity",
+          "macroLiquidity",
+          "probability",
+          "executionVolatility",
+          "marketQuality"
+        ],
+        "nullableSubObjects": ["structuralGeometry"],
+        "enumValidations": [
+          { "field": "smartMoney.institutional_side", "validValues": ["BUY", "SELL", "NEUTRAL"] },
+          { "field": "macroLiquidity.liquidity_bias", "validValues": ["ALCISTA", "BAJISTA", "NEUTRAL"] },
+          { "field": "tacticalLiquidity.institutional_activity_level", "validValues": ["BAJO", "MEDIO", "ALTO", "EXTREMO"] },
+          { "field": "probability.probabilistic_direction", "validValues": ["BULL", "BEAR", "NEUTRAL"] },
+          { "field": "executionVolatility.explosion_direction", "validValues": ["ALCISTA", "BAJISTA", "NEUTRAL"] }
+        ]
+      },
+      "bugsFixed": [
+        {
+          "id": "BUG-1",
+          "field": "liquidity_directional_alignment",
+          "fixVersion": "v5",
+          "reason": "M5 decide puro + contexto modula. Antes mezclaba M5 y H1 en la decisión base."
+        },
+        {
+          "id": "BUG-2",
+          "field": "liquidity_state",
+          "fixVersion": "v5",
+          "reason": "Recalibración de umbrales."
+        },
+        {
+          "id": "BUG-3",
+          "field": "liquidity_density",
+          "fixVersion": "v5",
+          "reason": "M5 decide puro + contexto modula."
+        },
+        {
+          "id": "BUG-4",
+          "field": "absorption_state",
+          "fixVersion": "v5",
+          "reason": "M5 decide puro (sin H1)."
+        },
+        {
+          "id": "BUG-5",
+          "field": "liquidity_quality",
+          "fixVersion": "v5",
+          "reason": "M5 decide puro + contexto modula."
+        },
+        {
+          "id": "BUG-6",
+          "field": "liquidity_rejection_risk",
+          "fixVersion": "v5",
+          "reason": "M5 decide puro + contexto modula."
+        },
+        {
+          "id": "BUG-7",
+          "field": "liquidity_conflict",
+          "fixVersion": "v6",
+          "reason": "M5 decide puro + contexto modula magnitud. Antes: M5 60% + H1 40%. Ahora: 3 señales M5 (institutional_side, probabilistic_direction, explosion_direction) + magnitud ponderada por M5. Fase 2: contexto M15/H1 modula [0.70, 1.30]."
+        }
+      ],
+      "classConstants": {
+        "VALID_INSTITUTIONAL_SIDES": ["BUY", "SELL", "NEUTRAL"],
+        "VALID_LIQUIDITY_BIASES": ["ALCISTA", "BAJISTA", "NEUTRAL"],
+        "VALID_ACTIVITY_LEVELS": ["BAJO", "MEDIO", "ALTO", "EXTREMO"],
+        "VALID_PROB_DIRECTIONS": ["BULL", "BEAR", "NEUTRAL"],
+        "VALID_EXPLOSION_DIRECTIONS": ["ALCISTA", "BAJISTA", "NEUTRAL"]
+      },
+      "notes": {
+        "absorptionStateUnknown": "El tipo AbsorptionState define UNKNOWN pero el código actual solo emite ACTIVE o INACTIVE. UNKNOWN es reservado para futuros estados.",
+        "higherTFContextFrozen": "Ambos niveles (M15, H1) del objeto higher_tf_liquidity_context están congelados con Object.freeze.",
+        "liquidityObstaclesFrozen": "El array liquidity_obstacles está congelado con Object.freeze (no modificable downstream).",
+        "institutionalActivityLevelInContext": "En higher_tf_liquidity_context.M15, el campo institutional_activity_level se emite como SCORE NUMÉRICO (0.125|0.375|0.625|0.875), NO como el enum original."
+      }
+    },
+    "risk_orchestrator": {
+      "sourceFile": "RiskOrchestrator.ts",
+      "orchestratorId": "risk_orchestrator",
+      "layer": "C5",
+      "assemblage": "SCALPING",
+      "timeframes": ["M5"],
+      "market": "EURUSD",
+      "version": "2.0.0",
+      "classType": false,
+      "functionSignature": "executeRiskOrchestrator(systemicRisk, executionVolatility, marketQuality, meanReversion) → RiskState | null",
+      "constructorArgs": "N/A (función, no clase)",
+      "stateful": false,
+      "responsibility": "Sintetizar el estado de riesgo, toxicidad y oportunidad de la operación en M5.",
+      "argumentOrder": [
+        { "position": 0, "name": "systemicRisk", "type": "Record<string, unknown> | null" },
+        { "position": 1, "name": "executionVolatility", "type": "Record<string, unknown> | null" },
+        { "position": 2, "name": "marketQuality", "type": "Record<string, unknown> | null" },
+        { "position": 3, "name": "meanReversion", "type": "Record<string, unknown> | null", "optional": true }
+      ],
+      "types": {
+        "RiskStateLabel": {
+          "values": [
+            "NORMAL",
+            "SYSTEMIC_RISK_ELEVATED",
+            "TOXIC_VOLATILITY",
+            "CHAOTIC_NOISE",
+            "HIGH_DRAWDOWN_RISK",
+            "HIGH_OPPORTUNITY",
+            "DEGRADED_ENVIRONMENT"
+          ],
+          "semantic": "Etiqueta del estado de riesgo. 7 valores posibles."
+        },
+        "VolatilityRegime": {
+          "values": ["TOXIC", "HIGH_VOL", "LOW_VOL", "TRENDING", "RANGING", "NORMAL"],
+          "semantic": "Régimen de volatilidad. Recibe desde systemic_risk_cluster."
+        }
+      },
+      "inputContracts": {
+        "systemicRisk": {
+          "clusterId": "systemic_risk_cluster",
+          "sourceFile": "SystemicRiskCluster.ts",
+          "requiredFields": [
+            "systemic_risk_score",
+            "volatility_regime",
+            "tail_risk_active",
+            "expected_drawdown",
+            "black_swan_risk"
+          ],
+          "nullable": true,
+          "required": true
+        },
+        "executionVolatility": {
+          "clusterId": "execution_volatility_cluster",
+          "sourceFile": "ExecutionVolatilityCluster.ts",
+          "requiredFields": [
+            "execution_noise_level",
+            "execution_volatility_quality",
+            "execution_confidence_index"
+          ],
+          "nullable": true,
+          "required": true
+        },
+        "marketQuality": {
+          "clusterId": "market_quality_cluster",
+          "sourceFile": "MarketQualityCluster.ts",
+          "requiredFields": [
+            "market_quality_score",
+            "is_tradeable",
+            "chaos_detected",
+            "tradeability_score",
+            "signal_quality"
+          ],
+          "nullable": true,
+          "required": true
+        },
+        "meanReversion": {
+          "clusterId": "mean_reversion_pressure_cluster",
+          "sourceFile": "MeanReversionPressureCluster.ts",
+          "requiredFields": [
+            "mean_reversion_pressure_score",
+            "correction_risk",
+            "exhaustion_probability",
+            "deviation_extreme",
+            "reversion_velocity"
+          ],
+          "nullable": true,
+          "required": false,
+          "semantic": "OPCIONAL. Si es null, drawdown_probability y reversion_velocity también serán null."
+        }
+      },
+      "internalCalibration": {
+        "injectable": false,
+        "frozen": true,
+        "validatedAtLoad": true,
+        "calibrationSumTolerance": 1e-6,
+        "weights": {
+          "w08_blackSwan": 0.65,
+          "w09_noiseCrit": 0.60,
+          "w10_oppQual": 0.30,
+          "w11_oppVol": 0.25,
+          "w12_oppTail": 0.25,
+          "w13_oppNoise": 0.20,
+          "w14_ddRisk": 0.60,
+          "w15_oppHigh": 0.75
+        },
+        "validationRules": {
+          "allWeightsFinite": true,
+          "allWeightsInRange01": true,
+          "opportunitySumEqualsOne": "w10 + w11 + w12 + w13 = 1.00 (tolerancia 1e-6)"
+        },
+        "loadFailureBehavior": "Si la calibración falla al cargar, executeRiskOrchestrator retorna null en TODAS las llamadas."
+      },
+      "fields": {
+        "risk_state": {
+          "type": "string",
+          "enumValues": [
+            "NORMAL",
+            "SYSTEMIC_RISK_ELEVATED",
+            "TOXIC_VOLATILITY",
+            "CHAOTIC_NOISE",
+            "HIGH_DRAWDOWN_RISK",
+            "HIGH_OPPORTUNITY",
+            "DEGRADED_ENVIRONMENT"
+          ],
+          "formula": "Prioridad de ramas: 1) SYSTEMIC_RISK_ELEVATED si environment_state === 'hostile'; 2) TOXIC_VOLATILITY si volatility_regime === 'TOXIC'; 3) CHAOTIC_NOISE si chaos_detected; 4) HIGH_DRAWDOWN_RISK si drawdown_probability > 0.60; 5) HIGH_OPPORTUNITY si opportunity_score > 0.75 && environment_state === 'clean'; 6) DEGRADED_ENVIRONMENT si environment_state === 'noisy'; 7) NORMAL en el resto",
+          "semantic": "Etiqueta del estado de riesgo. ENUM de 7 valores. Calculado con prioridad por ramas."
+        },
+        "market_quality": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "market_quality_score (pass-through desde marketQuality.market_quality_score)",
+          "semantic": "Calidad de mercado. POSITIVO PURO [0,1]. Redondeado a 4 decimales. Passthrough."
+        },
+        "market_noise": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp((noise_exec * 0.5 + noise_market * 0.5) * systemic_amp, 0, 1) donde noise_exec = execution_noise_level, noise_market = 1 - market_quality_score, systemic_amp = 1 + systemic_risk_score * 0.3",
+          "semantic": "Nivel de ruido del mercado. POSITIVO PURO [0,1]. Fusión de ruido de ejecución y ruido inverso de calidad, amplificado por systemic_risk_score."
+        },
+        "market_toxicity": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Si volatility_regime === 'TOXIC': max(base_toxicity, 0.5 + base_toxicity * 0.3); sino: base_toxicity donde base_toxicity = clamp(noise_exec * systemic_risk_score * chaos_factor, 0, 1). chaos_factor = (chaos_detected || TOXIC) ? 1.0 : 0.3",
+          "semantic": "Toxicidad del mercado. POSITIVO PURO [0,1]. Reparado en v2 (BUG-E): chaos_factor = 1.0 en TOXIC + floor proporcional."
+        },
+        "tail_risk": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "tail_risk_active ? min(1, max(0.6, systemic_risk_score)) : systemic_risk_score * 0.4",
+          "semantic": "Riesgo de cola. POSITIVO PURO [0,1]. Si tail_risk_active, se eleva a mínimo 0.6."
+        },
+        "black_swan_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "black_swan_risk (pass-through desde systemicRisk.black_swan_risk)",
+          "semantic": "Probabilidad de cisne negro. POSITIVO PURO [0,1]. Passthrough."
+        },
+        "chaos_proxy_level": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp((1 - market_quality_score) * 0.6 + systemic_risk_score * 0.4, 0, 1)",
+          "semantic": "Nivel de caos proxy. POSITIVO PURO [0,1]. Combina inverso de calidad (0.6) con riesgo sistémico (0.4)."
+        },
+        "drawdown_probability": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Si meanReversion === null → null. Si mrp_score/correction_risk/exhaustion_prob son null → null. Sino: clamp(mrp_score * 0.40 + correction_risk * 0.35 + exhaustion_prob * 0.25, 0, 1)",
+          "semantic": "Probabilidad de drawdown. POSITIVO PURO [0,1]. ⚠️ PUEDE SER NULL si meanReversion es null o incompleto."
+        },
+        "expected_drawdown": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "formula": "expected_drawdown (pass-through desde systemicRisk.expected_drawdown)",
+          "semantic": "Drawdown esperado. POSITIVO PURO. Redondeado a 5 decimales. Passthrough SIN rango contractual (puede ser 0 a 0.005 en EURUSD)."
+        },
+        "reversion_velocity": {
+          "type": "number",
+          "nullable": true,
+          "signed": true,
+          "positiveOnly": false,
+          "formula": "Si meanReversion === null → null. Sino: meanReversion.reversion_velocity (con validación: si null/undefined → null, si no finito → return null del orquestador completo).",
+          "semantic": "Velocidad de reversión. FIRMADO. ⚠️ PUEDE SER NULL. Redondeado a 4 decimales. Viene del mean_reversion_pressure_cluster (que emite deltaZ SIN CLAMP)."
+        },
+        "signal_quality": {
+          "type": "string",
+          "nullable": true,
+          "enumValues": ["HIGH", "MEDIUM", "LOW"],
+          "formula": "marketQuality.signal_quality (opcional, puede ser null/undefined)",
+          "semantic": "Calidad de señal. ENUM. PUEDE SER NULL si marketQuality.signal_quality es null/undefined."
+        },
+        "environment_state": {
+          "type": "string",
+          "enumValues": ["clean", "noisy", "hostile"],
+          "formula": "hostile si black_swan_risk > 0.65 || tail_risk_active; noisy si chaos_detected || volatility_regime === 'TOXIC' || execution_noise_level > 0.60 || deviation_extreme === true || !is_tradeable; clean en el resto",
+          "semantic": "Estado del entorno. ENUM. Descripción categórica del ambiente operativo."
+        },
+        "risk_reward_environment": {
+          "type": "number",
+          "signed": true,
+          "positiveOnly": false,
+          "range": [-1, 1],
+          "formula": "clamp(raw_rre / 2, -1, 1) donde raw_rre = (tradeability_score * 2 - 1) - systemic_risk_score * 0.5 + rev_bonus, y rev_bonus = mrp_score !== null ? min(0.3, (1 - mrp_score) * 0.3) : 0",
+          "semantic": "Entorno riesgo-recompensa. FIRMADO [-1,1]. Reparado en v2 (BUG-C): systemic_risk_score con factor 0.5 en lugar de 1.0."
+        },
+        "opportunity_score": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(market_quality_score * 0.30 + execution_volatility_quality * 0.25 + (1 - tail_risk) * 0.25 + (1 - execution_noise_level) * 0.20, 0, 1)",
+          "semantic": "Score de oportunidad. POSITIVO PURO [0,1]. Combina calidad, volatilidad, tail risk y ruido. Pesos del bloque opportunity."
+        },
+        "risk_confidence": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(market_quality_score * 0.40 + execution_confidence_index * 0.40 + (1 - systemic_risk_score) * 0.20, 0, 1)",
+          "semantic": "Confianza del riesgo. POSITIVO PURO [0,1]. Combina calidad, confianza de ejecución e inverso de riesgo sistémico."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!RISK_WEIGHTS_VALID", "action": "return null" },
+        { "level": 2, "condition": "!systemicRisk || !marketQuality || !executionVolatility", "action": "return null" },
+        { "level": 3, "condition": "systemic_risk_score no es number finito o fuera de [0,1]", "action": "return null" },
+        { "level": 4, "condition": "volatility_regime no está en {TOXIC, HIGH_VOL, LOW_VOL, TRENDING, RANGING, NORMAL}", "action": "return null" },
+        { "level": 5, "condition": "tail_risk_active no es boolean", "action": "return null" },
+        { "level": 6, "condition": "expected_drawdown no es number finito", "action": "return null" },
+        { "level": 7, "condition": "black_swan_risk no es number finito o fuera de [0,1]", "action": "return null" },
+        { "level": 8, "condition": "market_quality_score no es number finito o fuera de [0,1]", "action": "return null" },
+        { "level": 9, "condition": "is_tradeable no es boolean", "action": "return null" },
+        { "level": 10, "condition": "chaos_detected no es boolean", "action": "return null" },
+        { "level": 11, "condition": "tradeability_score no es number finito o fuera de [0,1]", "action": "return null" },
+        { "level": 12, "condition": "signal_quality está presente pero no es HIGH|MEDIUM|LOW", "action": "return null" },
+        { "level": 13, "condition": "execution_noise_level no es number finito o fuera de [0,1]", "action": "return null" },
+        { "level": 14, "condition": "execution_volatility_quality no es number finito o fuera de [0,1]", "action": "return null" },
+        { "level": 15, "condition": "execution_confidence_index no es number finito o fuera de [0,1]", "action": "return null" },
+        { "level": 16, "condition": "meanReversion presente pero mrp_score no es number finito o fuera de [0,1]", "action": "return null" },
+        { "level": 17, "condition": "meanReversion presente pero correction_risk presente y no finito o fuera de [0,1]", "action": "return null" },
+        { "level": 18, "condition": "meanReversion presente pero exhaustion_probability presente y no finito o fuera de [0,1]", "action": "return null" },
+        { "level": 19, "condition": "meanReversion presente pero deviation_extreme presente y no es boolean", "action": "return null" },
+        { "level": 20, "condition": "meanReversion presente pero reversion_velocity presente y no finito", "action": "return null" }
+      ],
+      "bugsFixed": [
+        {
+          "id": "BUG-C",
+          "field": "risk_reward_environment (raw_rre interno)",
+          "fixVersion": "v2 (2026-10-01)",
+          "reason": "El systemic_risk_score se restaba a pleno peso (1.0), forzando RRE estructuralmente negativo incluso en mercados limpios. Ese score YA está reflejado en opportunity_score, risk_confidence y market_toxicity; contarlo a pleno peso era doble contabilización. Fix: systemic_risk_score reducido a factor 0.5.",
+          "forensicEvidence": {
+            "tickId": "TICK-20261001-133504-000007",
+            "before": {
+              "tradeability": 0.1064,
+              "tradeabilityContribution": -0.7872,
+              "systemic": 0.6107,
+              "systemicContribution": -0.6107,
+              "rev_bonus": 0.2553,
+              "raw_rre": -1.1426,
+              "RRE": -0.5713
+            },
+            "after": {
+              "systemicContribution": -0.30535,
+              "raw_rre": -0.8373,
+              "RRE": -0.4187,
+              "note": "Sigue negativo porque el tick es genuinamente malo — honesto."
+            }
+          }
+        },
+        {
+          "id": "BUG-E",
+          "field": "market_toxicity (chaos_factor y floor interno)",
+          "fixVersion": "v2 (2026-10-01)",
+          "reason": "Dos correcciones. (1) chaos_factor: la condición chaos_detected es rarísima en M5. El régimen TOXIC merece factor 1.0 en lugar de 0.3. (2) Floor duro max(base, 0.6) devolvía SIEMPRE 0.6 en TOXIC porque base casi nunca superaba 0.15. Floor proporcional 0.5 + base*0.3 preserva variabilidad.",
+          "forensicEvidence": {
+            "tickId": "TICK-20261001-133504-000007",
+            "before": {
+              "noise": 0.366,
+              "systemic": 0.6107,
+              "chaos_detected": false,
+              "base": 0.0670,
+              "result": 0.6
+            },
+            "after": {
+              "chaos_factor": 1.0,
+              "base": 0.2236,
+              "floor": 0.567,
+              "result": 0.567
+            }
+          }
+        }
+      ],
+      "v1Repairs": [
+        "Nulidad en drawdown_probability (MeanReversion ausente/incompleto → null).",
+        "risk_reward_environment SIEMPRE number (rev_bonus=0 si falta MRP).",
+        "Passthrough sin rango contractual para expected_drawdown y reversion_velocity.",
+        "Comentarios de bloque 5 corregidos (RETORNO, no RETORNO INMUTABLE)."
+      ],
+      "nullBehavior": {
+        "fieldsThatCanBeNull": [
+          {
+            "field": "drawdown_probability",
+            "condition": "meanReversion === null o (mrp_score || correction_risk || exhaustion_prob) son null"
+          },
+          {
+            "field": "reversion_velocity",
+            "condition": "meanReversion === null"
+          },
+          {
+            "field": "signal_quality",
+            "condition": "marketQuality.signal_quality es null/undefined"
+          }
+        ],
+        "fieldsThatAreAlwaysNumber": [
+          "risk_reward_environment",
+          "market_quality",
+          "market_noise",
+          "market_toxicity",
+          "tail_risk",
+          "black_swan_probability",
+          "chaos_proxy_level",
+          "expected_drawdown",
+          "opportunity_score",
+          "risk_confidence"
+        ]
+      },
+      "notes": {
+        "functionalOrchestrator": "Este orquestador es una FUNCIÓN, no una CLASE. A diferencia de ExecutionOrchestrator y LiquidityOrchestrator.",
+        "positionalArguments": "Recibe 4 argumentos posicionales en lugar de un único objeto input.",
+        "meanReversionOptional": "El clúster mean_reversion_pressure_cluster es OPCIONAL. Si falta, el orquestador sigue operando pero drawdown_probability y reversion_velocity son null.",
+        "expectedDrawdownNoContractualRange": "expected_drawdown es passthrough sin rango contractual. Puede ser cualquier número finito positivo (típicamente 0-0.005 en EURUSD).",
+        "reversionVelocitySignedNoClamp": "reversion_velocity viene del mean_reversion_pressure_cluster que emite deltaZ SIN CLAMP. Puede ser cualquier número finito."
+     }
+    },          
+    "structure_orchestrator": {
+      "sourceFile": "StructureOrchestrator.ts",
+      "orchestratorId": "structure_orchestrator",
+      "layer": "C5",
+      "assemblage": "SCALPING",
+      "timeframes": ["M5"],
+      "market": "EURUSD",
+      "version": "13.0.0",
+      "classType": true,
+      "publicMethod": "analyze(input: StructureInputs) → StructureOrchestratorOutput | null",
+      "constructorArgs": [
+        {
+          "name": "calibration",
+          "type": "Partial<StructureCalibration>",
+          "optional": true,
+          "semantic": "Permite inyectar calibración parcial. Se mergea con STRUCTURE_DEFAULT_CALIBRATION. Luego se valida con validateCalibration."
+        }
+      ],
+      "stateful": false,
+      "responsibility": "Sintetizar exclusivamente las condiciones técnicas de estructura de la oportunidad identificada en M5.",
+      "architecturePrinciple": {
+        "name": "M5 decide puro + contexto modula",
+        "description": "Todos los campos usan la estrategia: M5 (OPERACIONAL) decide la etiqueta/score base, y el contexto M15/H1 modula la magnitud.",
+        "origin": "Reparaciones v9-v13 (BUGs 1-8)."
+      },
+      "externalImports": {
+        "StructuralGeometryOutput": {
+          "source": "../../../advanced/EURUSD/ENSAMBLE_OPERACION/StructuralGeometryCluster"
+        },
+        "TacticalStructureState": {
+          "source": "../../../../core/TacticalStructureState",
+          "valuesExported": ["TacticalStructureState type", "VALID_TACTICAL_STATES Set"]
+        }
+      },
+      "types": {
+        "StructuralDirection": {
+          "values": ["BULLISH", "BEARISH", "LATERAL"]
+        },
+        "TacticalStructureState": {
+          "externalType": true,
+          "values": [
+            "HEALTHY_TREND",
+            "BREAKOUT_IMMINENT",
+            "POST_BREAKOUT",
+            "HEALTHY_CONSOLIDATION",
+            "WEAK_TREND",
+            "WEAK_CONSOLIDATION",
+            "REVERSAL_RISK",
+            "EXHAUSTION",
+            "INDETERMINATE"
+          ],
+          "semantic": "Tipo externo importado desde core/TacticalStructureState."
+        }
+      },
+      "inputContracts": {
+        "microstructure": {
+          "clusterId": "microstructure_cluster",
+          "sourceFile": "MicrostructureCluster.ts",
+          "requiredFields": [
+            "liquidity_trap_risk",
+            "fakeout_probability",
+            "absorption_detected",
+            "manipulation_risk"
+          ]
+        },
+        "moveStrength": {
+          "clusterId": "move_strength_cluster",
+          "sourceFile": "MoveStrengthCluster.ts",
+          "requiredFields": ["move_strength_score", "velocity", "acceleration"],
+          "note": "Los 3 campos DEBEN ser no-null."
+        },
+        "tacticalStructure": {
+          "clusterId": "tactical_structure_cluster",
+          "sourceFile": "TacticalStructureCluster.ts",
+          "requiredFields": [
+            "tactical_structure_state",
+            "tactical_breakout_probability",
+            "tactical_reversal_risk"
+          ]
+        },
+        "macroStructure": {
+          "clusterId": "macro_structure_cluster",
+          "sourceFile": "MacroStructureCluster.ts",
+          "requiredFields": [
+            "macro_breakout_zones",
+            "macro_support_strength",
+            "macro_resistance_strength"
+          ]
+        },
+        "structuralGeometry": {
+          "clusterId": "structural_geometry_cluster",
+          "sourceFile": "StructuralGeometryCluster.ts",
+          "nullable": true,
+          "requiredFields": [
+            "current_price_reference",
+            "support_pips",
+            "resistance_pips",
+            "nearest_support_pips",
+            "nearest_resistance_pips",
+            "structural_reach_pips"
+          ]
+        },
+        "entryPrecision": {
+          "clusterId": "entry_precision_cluster",
+          "sourceFile": "EntryPrecisionCluster.ts",
+          "requiredFields": ["breakout_quality", "reversal_quality"]
+        },
+        "executionVolatility": {
+          "clusterId": "execution_volatility_cluster",
+          "sourceFile": "ExecutionVolatilityCluster.ts",
+          "requiredFields": [
+            "explosion_probability",
+            "execution_volatility_quality",
+            "execution_noise_level"
+          ]
+        },
+        "tacticalVolatility": {
+          "clusterId": "tactical_volatility_cluster",
+          "sourceFile": "TacticalVolatilityCluster.ts",
+          "requiredFields": ["compression_breakout_probability"]
+        },
+        "institutionalPressure": {
+          "type": "number",
+          "source": "macro_liquidity_cluster.institutional_pressure",
+          "range": [0, 1]
+        },
+        "fractalTrendQuality": {
+          "clusterId": "fractal_trend_quality_cluster",
+          "sourceFile": "FractalTrendQualityCluster.ts",
+          "requiredFields": ["fractal_trend_quality_score", "fragile_trend_detected"]
+        },
+        "marketQuality": {
+          "clusterId": "market_quality_cluster",
+          "sourceFile": "MarketQualityCluster.ts",
+          "requiredFields": ["market_quality_score", "chaos_detected"]
+        },
+        "meanReversionPressure": {
+          "clusterId": "mean_reversion_pressure_cluster",
+          "sourceFile": "MeanReversionPressureCluster.ts",
+          "requiredFields": [
+            "mean_reversion_pressure_score",
+            "correction_risk",
+            "exhaustion_probability",
+            "deviation_extreme"
+          ]
+        },
+        "marketCyclePhase": {
+          "clusterId": "market_cycle_phase_cluster",
+          "sourceFile": "MarketCyclePhaseCluster.ts",
+          "requiredFields": ["cycle_turning_risk"]
+        },
+        "smartMoney": {
+          "clusterId": "smart_money_cluster",
+          "sourceFile": "SmartMoneyCluster.ts",
+          "requiredFields": ["distribution_active", "exhaustion_active"]
+        },
+        "systemicRisk": {
+          "clusterId": "systemic_risk_cluster",
+          "sourceFile": "SystemicRiskCluster.ts",
+          "requiredFields": ["tail_risk_active"]
+        }
+      },
+      "internalCalibration": {
+        "defaultConstant": "STRUCTURE_DEFAULT_CALIBRATION",
+        "injectable": true,
+        "injectableVia": "constructor(calibration?: Partial<StructureCalibration>)",
+        "mergeBehavior": "mergeCalibration mergea el parcial sobre el default. Todos los campos no incluidos mantienen default.",
+        "validatedAtConstruction": true,
+        "calibrationSumTolerance": 1e-6,
+        "breakout": { "tactical": 0.60, "macro": 0.15, "absorption": 0.25 },
+        "breakdown": { "reversal": 0.40, "trap": 0.35, "manipulation": 0.25 },
+        "fragility": { "fakeout": 0.50, "trap": 0.30, "reversal": 0.20 },
+        "transition": { "acceleration": 0.50, "reversal": 0.30, "breakout": 0.20 },
+        "conflict": { "manipulation": 0.60, "alignment": 0.40, "lateralBase": 0.60 },
+        "quality": {
+          "moveStrength": 0.45,
+          "breakout": 0.25,
+          "fragility": 0.15,
+          "conflict": 0.05,
+          "macro": 0.10
+        },
+        "obstacle": {
+          "barrierCombined": 0.50,
+          "barrierDominant": 0.50,
+          "barrierTotal": 0.60,
+          "liquidity": 0.40
+        },
+        "thresholds": {
+          "qualityFragile": 0.20,
+          "transitionHigh": 0.80,
+          "obstacle": 0.50,
+          "lateralVelocity": 1.5e-4,
+          "accelerationScale": 200000
+        },
+        "v9_breakout": {
+          "trustedForce_moveStrength": 0.60,
+          "trustedForce_breakoutQuality": 0.40,
+          "energyScale": 0.40,
+          "blocker_absorption": 0.50,
+          "blocker_fakeout": 0.50,
+          "ctx_m15_favor": 0.30,
+          "ctx_m15_contra": 0.30,
+          "ctx_m15_compression": 0.20,
+          "ctx_m15_estado": 0.20,
+          "ctx_h1_favor": 0.15,
+          "ctx_h1_contra": 0.15,
+          "ctx_h1_pressure": 0.10,
+          "ctx_factor_scale": 0.50,
+          "ctx_factor_min": 0.50,
+          "ctx_factor_max": 1.50
+        },
+        "v9_quality_ctx": {
+          "m15_breakout": 0.25,
+          "m15_stability": 0.20,
+          "m15_estado": 0.15,
+          "h1_breakout": 0.20,
+          "h1_stability": 0.20,
+          "factor_base": 1.00,
+          "factor_scale": 0.50,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        },
+        "v9_transition_ctx": {
+          "m15_breakout": 0.30,
+          "m15_estado": 0.20,
+          "h1_breakout": 0.25,
+          "h1_stability": 0.15,
+          "m15_reversal": 0.30,
+          "factor_base": 1.00,
+          "factor_scale": 0.50,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        },
+        "v9_breakdown_ctx": {
+          "m15_reversal": 0.30,
+          "m15_estado": 0.20,
+          "m15_breakout": 0.20,
+          "h1_resistance": 0.15,
+          "h1_support": 0.15,
+          "factor_base": 1.00,
+          "factor_scale": 0.50,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        },
+        "v9_conflict_ctx": {
+          "m15_divergence": 0.35,
+          "m15_estado": 0.20,
+          "h1_conflict": 0.25,
+          "h1_volatility": 0.20,
+          "factor_base": 1.00,
+          "factor_scale": 0.50,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        },
+        "v9_fragility_ctx": {
+          "m15_reversal": 0.30,
+          "m15_estado": 0.20,
+          "h1_resistance": 0.20,
+          "h1_support_weak": 0.15,
+          "h1_compression": 0.15,
+          "factor_base": 1.00,
+          "factor_scale": 0.50,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        },
+        "v9_obstacles_ctx": {
+          "m15_reversal": 0.40,
+          "m15_estado": 0.30,
+          "m15_breakout_absent": 0.30,
+          "h1_barrier": 0.50,
+          "h1_breakout_absent": 0.50,
+          "m15_weight": 0.60,
+          "h1_weight": 0.40,
+          "factor_base": 1.00,
+          "factor_center": 0.50,
+          "factor_scale": 1.00,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        }
+      },
+      "fields": {
+        "operational_structure_state": {
+          "type": "string",
+          "enumValues": [
+            "FRAGILE",
+            "TRANSITION",
+            "BREAKOUT_PRESSURE",
+            "BREAKDOWN_PRESSURE",
+            "INDETERMINATE"
+          ],
+          "formula": "Prioridad: 1) FRAGILE si quality < 0.20; 2) TRANSITION si |transition| > 0.80; 3) BREAKOUT_PRESSURE si breakoutPressure > breakdownPressure; 4) BREAKDOWN_PRESSURE si breakdownPressure > breakoutPressure; 5) INDETERMINATE en el resto",
+          "semantic": "Estado operacional de la estructura. ENUM. Umbrales recalibrados por Monte Carlo (BUG-4b): qualityFragile 0.40→0.20, transitionHigh 0.70→0.80."
+        },
+        "support_zones": {
+          "type": "array<number>",
+          "nullable": true,
+          "isArrayField": true,
+          "formula": "structuralGeometry !== null && Array.isArray(support_pips) ? support_pips : null",
+          "semantic": "Zonas de soporte en pips. ARRAY. PUEDE SER NULL si structuralGeometry falta."
+        },
+        "resistance_zones": {
+          "type": "array<number>",
+          "nullable": true,
+          "isArrayField": true,
+          "formula": "structuralGeometry !== null && Array.isArray(resistance_pips) ? resistance_pips : null",
+          "semantic": "Zonas de resistencia en pips. ARRAY. PUEDE SER NULL."
+        },
+        "nearest_support_pips": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "formula": "sanitizePips(structuralGeometry.nearest_support_pips) — null si null/undefined/no finito/negativo",
+          "semantic": "Soporte más cercano en pips. POSITIVO. PUEDE SER NULL."
+        },
+        "nearest_resistance_pips": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "formula": "sanitizePips(structuralGeometry.nearest_resistance_pips)",
+          "semantic": "Resistencia más cercana en pips. POSITIVO. PUEDE SER NULL."
+        },
+        "breakout_zones": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(breakoutM5 * factorContexto) donde breakoutM5 = clamp01(trustedForce * energyFactor * blockerFactor), trustedForce = moveStrength*0.60 + breakoutQuality*0.40, energyFactor = 1 + explosion*0.40, blockerFactor = 1 - absorption*0.50 - fakeout*0.50",
+          "semantic": "Presión de ruptura. POSITIVO PURO [0,1]. BUG-1 corregido: M5 puro + contexto modula."
+        },
+        "breakdown_zones": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(breakdownM5 * factorContexto) donde breakdownM5 = clamp01(componentTrampa * 0.50 + componentReversion * 0.35 + componentSmartMoney * 0.15)",
+          "semantic": "Presión de ruptura bajista. POSITIVO PURO [0,1]. BUG-6 corregido: M5 puro + contexto modula."
+        },
+        "structural_obstacles": {
+          "type": "array<string>",
+          "isArrayField": true,
+          "formula": "Array de 16 condiciones M5 evaluadas con umbral dinámico thresholdEfectivo = clamp(thresholdBase / factorContexto, 0.20, 0.80) donde thresholdBase = 0.50",
+          "semantic": "Obstáculos estructurales detectados. ARRAY de strings. BUG-8 corregido: 16 condiciones M5 puras (antes 3 M5 + 1 M15).",
+          "possibleValues": [
+            "FAKEOUT_RISK",
+            "LIQUIDITY_TRAP",
+            "MANIPULATION_RISK",
+            "ABSORPTION_DETECTED",
+            "MEAN_REVERSION_PRESSURE",
+            "CORRECTION_RISK",
+            "EXHAUSTION_PRESSURE",
+            "DEVIATION_EXTREME",
+            "CYCLE_TURNING_RISK",
+            "INSTITUTIONAL_DISTRIBUTION",
+            "FLOW_EXHAUSTION",
+            "EXECUTION_NOISE",
+            "LOW_VOLATILITY_QUALITY",
+            "FRAGILE_TREND",
+            "CHAOS_DETECTED",
+            "TAIL_RISK"
+          ]
+        },
+        "structural_fragility": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(fragilidadM5 * factorContexto) donde fragilidadM5 = trampaBase*0.35 + reversionBase*0.35 + executionNoise*0.20 + fractalFlag*0.10",
+          "semantic": "Fragilidad estructural. POSITIVO PURO [0,1]. BUG-7 corregido: M5 puro + contexto modula."
+        },
+        "structural_transition": {
+          "type": "number",
+          "signed": true,
+          "positiveOnly": false,
+          "range": [-1, 1],
+          "formula": "clampSigned(signo * min(|transitionM5| * factorContexto, 1)) donde transitionM5 = clampSigned(sign * clamp01(baseMagnitud*0.45 + componentReversion*0.30 + componentRuptura*0.25)), baseMagnitud = |tanh(acceleration * 200000)|",
+          "semantic": "Transición estructural FIRMADA [-1,1]. BUG-3 corregido: M5 puro + contexto modula."
+        },
+        "structural_reach": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "formula": "sanitizePips(structuralGeometry.structural_reach_pips)",
+          "semantic": "Alcance estructural en pips. PUEDE SER NULL."
+        },
+        "structure_quality": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(qualityM5 * factorContexto) donde qualityM5 = clamp01(calidadBase * penalizacion), calidadBase = baseEstructural*0.50 + setupOperacional*0.50, penalizacion = 1 - contaminacion*0.35",
+          "semantic": "Calidad de la estructura. POSITIVO PURO [0,1]. BUG-2 corregido: M5 puro + contexto modula."
+        },
+        "structure_conflict": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(conflictM5 * factorContexto) donde conflictM5 = clamp01(manipulation*0.35 + setupDivergence*0.25 + volatilityQuality*0.15 + trapPressure*0.15 + cycleTurning*0.10)",
+          "semantic": "Conflicto estructural. POSITIVO PURO [0,1]. BUG-5 corregido: M5 puro + contexto modula."
+        },
+        "data_quality": {
+          "type": "object",
+          "subFields": {
+            "microstructure_active": { "type": "boolean" },
+            "move_strength_active": { "type": "boolean" },
+            "tactical_structure_active": { "type": "boolean" },
+            "macro_structure_active": { "type": "boolean" },
+            "structural_geometry_active": { "type": "boolean" }
+          },
+          "semantic": "OBJETO ANIDADO con 5 sub-campos booleanos. Informa qué motores/clústeres estaban activos."
+        },
+        "higher_tf_structure_context": {
+          "type": "object",
+          "subFields": {
+            "M15": {
+              "type": "object",
+              "subFields": {
+                "state": { "type": "string", "semantic": "TacticalStructureState" },
+                "breakout_probability": { "type": "number", "range": [0, 1] },
+                "reversal_risk": { "type": "number", "range": [0, 1] }
+              }
+            },
+            "H1": {
+              "type": "object",
+              "subFields": {
+                "breakout_zones": { "type": "number", "range": [0, 1] },
+                "support_strength": { "type": "number", "range": [0, 1] },
+                "resistance_strength": { "type": "number", "range": [0, 1] }
+              }
+            }
+          },
+          "semantic": "OBJETO ANIDADO con contexto M15/H1. NO congelado (a diferencia de LiquidityOrchestrator)."
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!this.calibrationValid", "action": "return null" },
+        { "level": 2, "condition": "!this.validateInput(input)", "action": "return null (input inválido)" },
+        { "level": 3, "condition": "normalized === null", "action": "return null" },
+        { "level": 4, "condition": "analysis === null", "action": "return null" },
+        { "level": 5, "condition": "structuralLean === null", "action": "return null" },
+        { "level": 6, "condition": "breakoutPressure === null", "action": "return null" },
+        { "level": 7, "condition": "breakdownPressure === null", "action": "return null" },
+        { "level": 8, "condition": "fragility === null", "action": "return null" },
+        { "level": 9, "condition": "transition === null", "action": "return null" },
+        { "level": 10, "condition": "conflict === null", "action": "return null" },
+        { "level": 11, "condition": "quality === null", "action": "return null" }
+      ],
+      "validationRules": {
+        "requiredSubObjects": [
+          "microstructure",
+          "moveStrength",
+          "tacticalStructure",
+          "macroStructure",
+          "entryPrecision",
+          "executionVolatility",
+          "tacticalVolatility",
+          "fractalTrendQuality",
+          "marketQuality",
+          "meanReversionPressure",
+          "marketCyclePhase",
+          "smartMoney",
+          "systemicRisk"
+        ],
+        "nullableSubObjects": ["structuralGeometry"],
+        "enumValidations": [
+          {
+            "field": "tacticalStructure.tactical_structure_state",
+            "validValues": "VALID_TACTICAL_STATES (Set del core)"
+          }
+        ],
+        "numberRangeValidations": [
+          { "field": "microstructure.liquidity_trap_risk", "range": [0, 1] },
+          { "field": "microstructure.fakeout_probability", "range": [0, 1] },
+          { "field": "microstructure.absorption_detected", "range": [0, 1] },
+          { "field": "microstructure.manipulation_risk", "range": [0, 1] },
+          { "field": "moveStrength.move_strength_score", "range": [0, 1], "requiredNonNull": true },
+          { "field": "moveStrength.velocity", "requiredNonNull": true, "mustBeFinite": true, "range": "unbounded_signed" },
+          { "field": "moveStrength.acceleration", "requiredNonNull": true, "mustBeFinite": true, "range": "unbounded_signed" },
+          { "field": "tacticalStructure.tactical_breakout_probability", "range": [0, 1] },
+          { "field": "tacticalStructure.tactical_reversal_risk", "range": [0, 1] },
+          { "field": "macroStructure.macro_breakout_zones", "range": [0, 1] },
+          { "field": "macroStructure.macro_support_strength", "range": [0, 1] },
+          { "field": "macroStructure.macro_resistance_strength", "range": [0, 1] },
+          { "field": "entryPrecision.breakout_quality", "range": [0, 1] },
+          { "field": "entryPrecision.reversal_quality", "range": [0, 1] },
+          { "field": "executionVolatility.explosion_probability", "range": [0, 1] },
+          { "field": "executionVolatility.execution_volatility_quality", "range": [0, 1] },
+          { "field": "executionVolatility.execution_noise_level", "range": [0, 1] },
+          { "field": "tacticalVolatility.compression_breakout_probability", "range": [0, 1] },
+          { "field": "institutionalPressure", "range": [0, 1] },
+          { "field": "fractalTrendQuality.fractal_trend_quality_score", "range": [0, 1] },
+          { "field": "marketQuality.market_quality_score", "range": [0, 1] },
+          { "field": "meanReversionPressure.mean_reversion_pressure_score", "range": [0, 1] },
+          { "field": "meanReversionPressure.correction_risk", "range": [0, 1] },
+          { "field": "meanReversionPressure.exhaustion_probability", "range": [0, 1] },
+          { "field": "marketCyclePhase.cycle_turning_risk", "range": [0, 1] }
+        ],
+        "booleanValidations": [
+          { "field": "fractalTrendQuality.fragile_trend_detected", "nullable": true },
+          { "field": "marketQuality.chaos_detected", "nullable": false },
+          { "field": "meanReversionPressure.deviation_extreme", "nullable": true },
+          { "field": "smartMoney.distribution_active", "nullable": false },
+          { "field": "smartMoney.exhaustion_active", "nullable": false },
+          { "field": "systemicRisk.tail_risk_active", "nullable": false }
+        ]
+      },
+      "bugsFixed": [
+        {
+          "id": "BUG-1",
+          "field": "breakout_zones",
+          "fixVersion": "v9",
+          "reason": "M5 decide puro + contexto modula. Antes 3 condiciones M5 + 1 M15."
+        },
+        {
+          "id": "BUG-2",
+          "field": "structure_quality",
+          "fixVersion": "v9",
+          "reason": "M5 decide puro + contexto modula."
+        },
+        {
+          "id": "BUG-3",
+          "field": "structural_transition",
+          "fixVersion": "v9",
+          "reason": "M5 decide puro + contexto modula."
+        },
+        {
+          "id": "BUG-4b",
+          "field": "operational_structure_state",
+          "fixVersion": "v12",
+          "reason": "Calibración de umbrales por Monte Carlo: qualityFragile 0.40→0.20, transitionHigh 0.70→0.80."
+        },
+        {
+          "id": "BUG-5",
+          "field": "structure_conflict",
+          "fixVersion": "v11",
+          "reason": "M5 decide puro + contexto modula."
+        },
+        {
+          "id": "BUG-6",
+          "field": "breakdown_zones",
+          "fixVersion": "v10",
+          "reason": "M5 decide puro + contexto modula."
+        },
+        {
+          "id": "BUG-7",
+          "field": "structural_fragility",
+          "fixVersion": "v12",
+          "reason": "M5 decide puro + contexto modula."
+        },
+        {
+          "id": "BUG-8",
+          "field": "structural_obstacles",
+          "fixVersion": "v13",
+          "reason": "16 condiciones M5 puras (antes 3 M5 + 1 M15). Contexto modula el umbral [0.20, 0.80]. Inputs nuevos: systemicRisk. Interfaces ampliadas: MeanReversionPressureMetadata (+deviation_extreme), MarketQualityMetadata (+chaos_detected)."
+        }
+      ],
+      "stateMappingFunction": {
+        "name": "mapTacticalStateToScore",
+        "mappings": {
+          "HEALTHY_TREND": 1.00,
+          "BREAKOUT_IMMINENT": 0.80,
+          "POST_BREAKOUT": 0.60,
+          "HEALTHY_CONSOLIDATION": 0.50,
+          "WEAK_TREND": 0.40,
+          "WEAK_CONSOLIDATION": 0.30,
+          "REVERSAL_RISK": 0.20,
+          "EXHAUSTION": 0.10,
+          "INDETERMINATE": 0.00,
+          "default": 0.50
+        }
+      },
+      "notes": {
+        "injectableCalibration": "Único orquestador que acepta calibración parcial en el constructor. Los demás usan calibración fija congelada.",
+        "14InputDependencies": "Orquestador con MÁS clústeres de entrada (14). Es el más complejo en dependencias.",
+        "frozen": "El constructor mergea calibración parcial con default, pero el default NO está congelado a nivel profundo (a diferencia de otros orquestadores). Solo valida al construir.",
+        "thresholdDynamicForObstacles": "El umbral de obstáculos es DINÁMICO: thresholdBase / factorContexto clampeado [0.20, 0.80].",
+        "higherTfContextNotFrozen": "A diferencia de LiquidityOrchestrator, el objeto higher_tf_structure_context NO está congelado con Object.freeze."
+      }
+    },
+    "trend_orchestrator": {
+      "sourceFile": "TrendOrchestrator.ts",
+      "orchestratorId": "trend_orchestrator",
+      "layer": "C5",
+      "assemblage": "SCALPING",
+      "timeframes": ["M5"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "classType": true,
+      "publicMethod": "orchestrate(macroTrend, moveStrength, fractalQuality, probability, tradeLife, tacticalMomentum) → TrendState | null",
+      "constructorArgs": [],
+      "stateful": false,
+      "responsibility": "Sintetizar exclusivamente las condiciones técnicas de tendencia de la oportunidad identificada en M5, con contexto M15/H1 sin capacidad direccional.",
+      "architecturalRule": {
+        "name": "REGLA ARQUITECTÓNICA DEFINITIVA",
+        "description": "M5 = AUTORIDAD OPERACIONAL. M15 = CONTEXTO DE APOYO. H1 = CONTEXTO MACRO DE APOYO.",
+        "principles": [
+          "La dirección operacional se calcula EXCLUSIVAMENTE con metadata M5.",
+          "M15/H1 NO tienen pesos direccionales.",
+          "M15/H1 NO participan en votación.",
+          "M15/H1 NO pueden cambiar BUY/SELL.",
+          "M15/H1 NO pueden convertir una dirección M5 en null.",
+          "M15/H1 solamente responden preguntas de contexto."
+        ],
+        "removedWeights": [
+          "w16_macWeight",
+          "w17_tacWeight",
+          "w18_micWeight",
+          "w34_conflictStrengthWeight",
+          "w35_conflictDirWeight",
+          "w37_exhaustionM5Weight",
+          "w38_exhaustionH1Weight"
+        ],
+        "removedReason": "Esos pesos hacían que M15/H1 participaran matemáticamente en el comportamiento operacional."
+      },
+      "argumentOrder": [
+        { "position": 0, "name": "macroTrend", "type": "MacroTrendMetadata | null", "semantic": "H1 — CONTEXTO MACRO (no direccional)" },
+        { "position": 1, "name": "moveStrength", "type": "MoveStrengthMetadata | null", "semantic": "M5 — OBLIGATORIO" },
+        { "position": 2, "name": "fractalQuality", "type": "FractalTrendQualityMetadata | null", "semantic": "M5 — OBLIGATORIO" },
+        { "position": 3, "name": "probability", "type": "ProbabilityMetadata | null", "semantic": "M5 — OBLIGATORIO" },
+        { "position": 4, "name": "tradeLife", "type": "TradeLifeMetadata | null", "semantic": "M5 — OBLIGATORIO" },
+        { "position": 5, "name": "tacticalMomentum", "type": "TacticalMomentumMetadata | null", "semantic": "M15 — CONTEXTO (no direccional)" }
+      ],
+      "types": {
+        "TrendStateName": {
+          "values": ["TRENDING", "CHOPPY_OR_RANGING", "TERMINAL"],
+          "semantic": "Estado operacional de la tendencia."
+        },
+        "TrendDirection": {
+          "values": ["bullish", "bearish", "range", "neutral"],
+          "semantic": "Dirección de tendencia M5. ⚠️ lowercase."
+        },
+        "TrendMaturity": {
+          "values": ["nascent", "mature", "exhausted"],
+          "semantic": "Madurez de la tendencia."
+        },
+        "TrendContext": {
+          "values": ["aligned", "divergent", "neutral"],
+          "semantic": "Contexto HTF respecto a la dirección M5."
+        }
+      },
+      "inputContracts": {
+        "moveStrength": {
+          "clusterId": "move_strength_cluster",
+          "sourceFile": "MoveStrengthCluster.ts",
+          "requiredFields": [
+            "move_strength_score",
+            "velocity",
+            "acceleration"
+          ],
+          "criticality": "M5_OBLIGATORIO",
+          "notes": "velocity y acceleration DEBEN ser number no-null."
+        },
+        "fractalQuality": {
+          "clusterId": "fractal_trend_quality_cluster",
+          "sourceFile": "FractalTrendQualityCluster.ts",
+          "requiredFields": [
+            "fractal_trend_quality_score",
+            "trend_stability",
+            "multi_scale_alignment",
+            "fragile_trend_detected",
+            "fractal_confidence"
+          ],
+          "criticality": "M5_OBLIGATORIO"
+        },
+        "probability": {
+          "clusterId": "probability_cluster",
+          "sourceFile": "ProbabilityCluster.ts",
+          "requiredFields": [
+            "probabilistic_direction",
+            "statistical_confidence",
+            "operational_confidence",
+            "entropy_risk",
+            "failure_probability"
+          ],
+          "criticality": "M5_OBLIGATORIO"
+        },
+        "tradeLife": {
+          "clusterId": "trade_life_cluster",
+          "sourceFile": "TradeLifeCluster.ts",
+          "requiredFields": [
+            "trade_life_expectancy",
+            "directional_energy",
+            "persistence_factor",
+            "chaos_penalty",
+            "drawdown_exposure"
+          ],
+          "criticality": "M5_OBLIGATORIO",
+          "notes": "persistence_factor es OBLIGATORIO no-null para el orquestador."
+        },
+        "tacticalMomentum": {
+          "clusterId": "tactical_momentum_cluster",
+          "sourceFile": "TacticalMomentumCluster.ts",
+          "requiredFields": [
+            "tactical_direction",
+            "tactical_momentum_strength",
+            "acceleration_probability"
+          ],
+          "criticality": "M15_CONTEXTO_OPCIONAL",
+          "notes": "Puede ser null. NO participa en dirección. Solo contexto."
+        },
+        "macroTrend": {
+          "clusterId": "macro_trend_cluster",
+          "sourceFile": "MacroTrendCluster.ts",
+          "requiredFields": [
+            "macro_trend_direction",
+            "macro_trend_strength",
+            "macro_exhaustion_risk",
+            "macro_continuation_probability",
+            "trend_stability",
+            "trend_persistence_score"
+          ],
+          "criticality": "H1_CONTEXTO_OPCIONAL",
+          "notes": "Puede ser null. NO participa en dirección. Solo contexto."
+        }
+      },
+      "internalCalibration": {
+        "defaultConstant": "TREND_DEFAULT_CALIBRATION",
+        "injectable": false,
+        "frozen": true,
+        "validatedAtLoad": true,
+        "weightSumTolerance": 1e-6,
+        "operationalTrendThreshold": 0.25,
+        "durationCoef": 1.0,
+        "exhaustedThreshold": 0.95,
+        "matureThreshold": 0.88,
+        "accelerationNormalizer": {
+          "type": "function",
+          "formula": "(x) => x / (1 + x)",
+          "semantic": "Función callback única en el proyecto. Normaliza aceleración a [0,1) con monotonía estricta. Validada con 4 probes (0, 1e-6, 1e-3, 1)."
+        },
+        "calibrationRepairs": {
+          "exhaustedThreshold": {
+            "before": 0.75,
+            "after": 0.95,
+            "reason": "Rango real de trade_life_expectancy del TradeLifeCluster ∈ [0.00, 0.20], entonces trendExhaustion = 1 - trade_life ∈ [0.80, 1.00]. El umbral 0.75 siempre caía por debajo → trend_state siempre 'TERMINAL'.",
+            "forensicEvidence": [
+              "TICK-20261002-155504-000067 (trade_life=0.0071, exhaust=0.9929)",
+              "TICK-20261002-003006-000014 (trade_life=0.0836, exhaust=0.9164)"
+            ]
+          },
+          "matureThreshold": {
+            "before": 0.40,
+            "after": 0.88,
+            "reason": "Mismo motivo que exhaustedThreshold. El rango real de trendExhaustion es [0.80, 1.00]."
+          }
+        }
+      },
+      "fields": {
+        "trend_state": {
+          "type": "string",
+          "enumValues": ["TRENDING", "CHOPPY_OR_RANGING", "TERMINAL"],
+          "formula": "TERMINAL si maturity === 'exhausted'; sino TRENDING si (hasOperationalDirection && moveStrengthScore >= 0.25); sino CHOPPY_OR_RANGING",
+          "semantic": "Estado operacional. ENUM de 3 valores. SOLO M5 decide."
+        },
+        "trend_direction": {
+          "type": "string",
+          "enumValues": ["bullish", "bearish", "range", "neutral"],
+          "formula": "bullish si moveVelocity > 0; bearish si < 0; neutral si = 0. 'range' es reservado pero no alcanzable actualmente.",
+          "semantic": "Dirección operacional. ⚠️ lowercase. 'range' es un valor reservado que el código actual NO emite."
+        },
+        "trend_strength": {
+          "type": "number",
+          "signed": true,
+          "positiveOnly": false,
+          "range": [-1, 1],
+          "formula": "m5DirectionSign * moveStrengthScore, clampado a [-1, 1]",
+          "semantic": "Fuerza direccional FIRMADA. Viene de M5 solo."
+        },
+        "trend_stability": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "fractalQuality.trend_stability (pass-through)",
+          "semantic": "Estabilidad de la tendencia. PUEDE SER NULL."
+        },
+        "trend_acceleration": {
+          "type": "number",
+          "signed": true,
+          "positiveOnly": false,
+          "range": [-1, 1],
+          "formula": "accelerationSign * accelerationNormalizer(|moveAcceleration|) = sign * (|x|/(1+|x|))",
+          "semantic": "Aceleración FIRMADA. Normalizada con función callback. Redondeada a 4 decimales."
+        },
+        "trend_persistence": {
+          "type": "number",
+          "signed": true,
+          "positiveOnly": false,
+          "range": [-1, 1],
+          "formula": "tradeLife.persistence_factor (pass-through directo)",
+          "semantic": "Persistencia FIRMADA [-1,1]. Viene del TradeLifeCluster. BUG-7 corregido: acepta valores negativos."
+        },
+        "continuation_probability": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(1 - failureProbability, 0, 1)",
+          "semantic": "Probabilidad de continuación. POSITIVO PURO [0,1]. Inverso de failure_probability."
+        },
+        "trend_exhaustion": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(1 - trade_life_expectancy, 0, 1)",
+          "semantic": "Agotamiento de la tendencia. POSITIVO PURO [0,1]. Complemento de trade_life_expectancy. Rango real [0.80, 1.00]."
+        },
+        "trend_maturity": {
+          "type": "string",
+          "enumValues": ["nascent", "mature", "exhausted"],
+          "formula": "exhausted si trendExhaustion > 0.95; mature si trendExhaustion > 0.88; nascent en el resto. Umbrales reparados.",
+          "semantic": "Madurez de la tendencia. ENUM. Umbrales reparados: 0.95 y 0.88 (antes 0.75 y 0.40)."
+        },
+        "trend_context": {
+          "type": "string",
+          "enumValues": ["aligned", "divergent", "neutral"],
+          "formula": "neutral si m5DirectionSign === 0; divergent si CUALQUIER HTF (M15 o H1) tiene dirección distinta a M5; aligned si al menos un HTF tiene dirección no-nula igual a M5; neutral en el resto",
+          "semantic": "Contexto HTF. ENUM. M15/H1 SOLO responden contexto, NO cambian dirección."
+        },
+        "expected_move_potential": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(moveStrengthScore * tradeLifeExpectancy * trendConfidence, 0, 1)",
+          "semantic": "Potencial de movimiento esperado. POSITIVO PURO [0,1]. Producto de 3 factores M5."
+        },
+        "expected_move_duration": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(1.0 * tradeLifeExpectancy * (1 - trendConflict), 0, 1)",
+          "semantic": "Duración esperada del movimiento. POSITIVO PURO [0,1]."
+        },
+        "market_alignment": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "1 si probabilityDirection === m5DirectionSign (ambos != 0); 0 si son opuestos; 0.5 si alguno es 0",
+          "semantic": "Alineación interna M5. POSITIVO PURO [0,1]. Compara dirección de velocity vs probabilistic_direction."
+        },
+        "trend_conflict": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "operationalConfidence si probabilityDirection es opuesto a m5DirectionSign (ambos != 0); 0 en el resto. Clamp [0,1]",
+          "semantic": "Conflicto interno M5. POSITIVO PURO [0,1]."
+        },
+        "trend_confidence": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp(statisticalConfidence * (1 - trendConflict), 0, 1)",
+          "semantic": "Confianza de la tendencia. POSITIVO PURO [0,1]."
+        },
+        "fragile_trend_detected": {
+          "type": "boolean",
+          "nullable": true,
+          "formula": "fractalQuality.fragile_trend_detected (pass-through)",
+          "semantic": "Bandera de tendencia frágil. PUEDE SER NULL."
+        },
+        "higher_tf_trend_context": {
+          "type": "object",
+          "semantic": "OBJETO ANIDADO con sub-campos tactical (M15) y macro (H1). Contiene COPIA de la metadata HTF. NO congelado.",
+          "subFields": {
+            "tactical": {
+              "type": "TacticalMomentumMetadata | null",
+              "semantic": "Copia de la metadata M15. Null si no se proporcionó."
+            },
+            "macro": {
+              "type": "MacroTrendMetadata | null",
+              "semantic": "Copia de la metadata H1. Null si no se proporcionó."
+            }
+          }
+        }
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!TREND_CALIBRATION_VALID", "action": "return null" },
+        { "level": 2, "condition": "moveStrength === null || fractalQuality === null || probability === null || tradeLife === null", "action": "return null (M5 obligatorio)" },
+        { "level": 3, "condition": "!validateM5Inputs(...)", "action": "return null (validación de rangos)" },
+        { "level": 4, "condition": "probabilityDirection === null", "action": "return null" },
+        { "level": 5, "condition": "persistenceFactor === null", "action": "return null" },
+        { "level": 6, "condition": "!Number.isFinite(normalizedAccelerationMagnitude) || fuera de [0,1]", "action": "return null" }
+      ],
+      "validationRules": {
+        "m5RequiredFields": [
+          { "field": "moveStrength.move_strength_score", "range": [0, 1] },
+          { "field": "moveStrength.velocity", "mustBeFinite": true, "mustBeNumber": true },
+          { "field": "moveStrength.acceleration", "mustBeFinite": true, "mustBeNumber": true },
+          { "field": "probability.statistical_confidence", "range": [0, 1] },
+          { "field": "probability.operational_confidence", "range": [0, 1] },
+          { "field": "probability.entropy_risk", "range": [0, 1] },
+          { "field": "probability.failure_probability", "range": [0, 1] },
+          { "field": "tradeLife.trade_life_expectancy", "range": [0, 1] },
+          { "field": "tradeLife.persistence_factor", "range": [-1, 1], "nullable": true, "validatorFunction": "isSignedUnitInterval" },
+          { "field": "fractalQuality.trend_stability", "range": [0, 1], "nullable": true },
+          { "field": "fractalQuality.fragile_trend_detected", "nullable": true, "mustBeBoolean": true }
+        ]
+      },
+      "bugsFixed": [
+        {
+          "id": "CALIBRATION-RECALIBRATION",
+          "field": "exhaustedThreshold, matureThreshold",
+          "reason": "El rango real de trade_life_expectancy del TradeLifeCluster está en [0.00, 0.20]. Por lo tanto trendExhaustion = 1 - trade_life está en [0.80, 1.00]. Los umbrales anteriores (0.75, 0.40) siempre caían por debajo → trend_state siempre 'TERMINAL'.",
+          "forensicEvidence": [
+            "TICK-20261002-155504-000067: trade_life=0.0071, exhaust=0.9929",
+            "TICK-20261002-003006-000014: trade_life=0.0836, exhaust=0.9164"
+          ],
+          "before": { "exhaustedThreshold": 0.75, "matureThreshold": 0.40 },
+          "after": { "exhaustedThreshold": 0.95, "matureThreshold": 0.88 }
+        },
+        {
+          "id": "BUG-7",
+          "field": "validador de persistence_factor",
+          "reason": "TradeLifeCluster emite persistence_factor = (H - 0.5) × 2, cuyo rango natural es [-1, +1]. El validador previo (isUnitInterval) asumía [0, 1] y rechazaba todo valor negativo → orchestrate retornaba null en mercados de reversión (Hurst < 0.5, típico en sesión Tokio).",
+          "forensicEvidence": [
+            "TICK-20261004-204002-000009: persistence_factor = -0.0178, trend_state (antes) = null, trend_state (después) = 'TERMINAL'"
+          ],
+          "fix": "Se añade helper isSignedUnitInterval para rangos [-1, +1]. Sustituye isUnitInterval en la validación de tradeLife.persistence_factor."
+        }
+      ],
+      "helpers": {
+        "isUnitInterval": "Valida [0, 1]",
+        "isSignedUnitInterval": "Valida [-1, +1] (nuevo, para persistence_factor)",
+        "directionFromProbability": "BULL → 1, BEAR → -1, NEUTRAL → 0",
+        "directionFromTactical": "ALCISTA → 1, BAJISTA → -1, LATERAL → 0",
+        "directionFromMacro": "ALCISTA → 1, BAJISTA → -1, LATERAL → 0"
+      },
+      "trendContextLogic": {
+        "function": "calculateTrendContext",
+        "formula": "Si m5DirectionSign === 0 → 'neutral'. Sino recorre M15 y H1: si cualquier HTF tiene dirección no-nula distinta a M5 → 'divergent'. Si al menos un HTF tiene dirección no-nula igual a M5 → 'aligned'. Sino → 'neutral'.",
+        "semantic": "M15/H1 NUNCA pueden cambiar la dirección M5. Solo pueden reportar si el contexto es aligned, divergent o neutral."
+      },
+      "notes": {
+        "positionalArguments": "Recibe 6 argumentos posicionales en orden específico. No usa objeto input.",
+        "m5Authority": "SOLO M5 puede determinar trend_direction, trend_strength, trend_maturity, trend_state.",
+        "htfNonDirectional": "M15/H1 solo responden contexto (aligned/divergent/neutral). NO cambian dirección, NO vetos, NO null.",
+        "callbackInCalibration": "Único orquestador con una función (accelerationNormalizer) dentro de la calibración.",
+        "trendDirectionLowercase": "⚠️ Los valores de TrendDirection son lowercase: 'bullish', 'bearish', 'range', 'neutral'. Diferentes a los HTF que usan ALCISTA/BAJISTA/LATERAL.",
+        "rangeReservedButNotEmitted": "El valor 'range' existe en el tipo TrendDirection pero el código actual NUNCA lo emite. Es reservado para futuros usos.",
+        "higherTfContextNotFrozen": "El objeto higher_tf_trend_context NO está congelado con Object.freeze. Contiene COPIAS de la metadata."
+      }
+    },
+    "direction_orchestrator": {
+      "sourceFile": "DirectionOrchestrator.ts",
+      "orchestratorId": "direction_orchestrator",
+      "layer": "C5",
+      "assemblage": "SCALPING",
+      "timeframes": ["M5"],
+      "market": "EURUSD",
+      "version": "1.0.0",
+      "classType": true,
+      "publicMethod": "orchestrate(input: DirectionOrchestratorInput) → DirectionOrchestratorOutput | null",
+      "constructorArgs": [],
+      "stateful": false,
+      "responsibility": "Fusionar vectorialmente la evidencia direccional operacional M5. Producir una OBSERVACIÓN direccional (no una decisión).",
+      "mathematicalPhilosophy": {
+        "description": "Los clústeres emiten VECTORES FIRMADOS CONTINUOS [-1,+1]. El orquestador SUMA vectores. NO vota. NO discretiza. NO arbitra. El signo del resultado EMERGE de la aritmética ponderada.",
+        "implications": [
+          "No hay sistema de votos por mayoría.",
+          "No hay umbrales de conteo (por ejemplo, '3 de 5 votos').",
+          "El signo del resultado es la suma algebraica ponderada de los 5 vectores.",
+          "La etiqueta direccional se deriva al final con un único umbral (DIRECTION_LEAN_THRESHOLD = 0.15)."
+        ]
+      },
+      "repairs": [
+        {
+          "id": "FIX-SCALE-1",
+          "date": "2026-10-06",
+          "field": "velocityNorm (variable interna)",
+          "before": "Math.tanh(velocity * 200_000)",
+          "after": "Math.max(-1, Math.min(1, velocity))",
+          "reason": "Los clústeres emiten `velocity` YA en [-1, +1] desde OrderFlowEngineV1 (market_initiative_score). El ×200_000 estaba calibrado para Kalman (~1e-5) y saturaba con la nueva escala."
+        },
+        {
+          "id": "FIX-SCALE-2",
+          "date": "2026-10-06",
+          "field": "DIRECTION_ACCELERATION_SCALE",
+          "before": 200000,
+          "after": 1,
+          "reason": "`acceleration` (candle_pressure_index) ya está en [-1, +1]. El Math.tanh(acceleration * 1) gradúa correctamente. El ×200_000 saturaba."
+        }
+      ],
+      "types": {
+        "OperationalDirection": {
+          "values": ["BUY", "SELL", "NEUTRAL"],
+          "internal": true,
+          "semantic": "Tipo interno para dirección operacional normalizada."
+        },
+        "DirectionalLean": {
+          "values": ["bullish", "bearish", "neutral"],
+          "exported": true,
+          "semantic": "Etiqueta direccional final. ⚠️ lowercase."
+        }
+      },
+      "inputContracts": {
+        "executionMomentum": {
+          "clusterId": "execution_momentum_cluster",
+          "sourceFile": "ExecutionMomentumCluster.ts",
+          "requiredFields": ["directional_aggression"]
+        },
+        "executionVolatility": {
+          "clusterId": "execution_volatility_cluster",
+          "sourceFile": "ExecutionVolatilityCluster.ts",
+          "requiredFields": ["explosion_probability", "explosion_direction"]
+        },
+        "moveStrength": {
+          "clusterId": "move_strength_cluster",
+          "sourceFile": "MoveStrengthCluster.ts",
+          "requiredFields": ["velocity", "acceleration", "move_strength_score"]
+        },
+        "smartMoney": {
+          "clusterId": "smart_money_cluster",
+          "sourceFile": "SmartMoneyCluster.ts",
+          "requiredFields": ["smart_money_score"]
+        },
+        "probability": {
+          "clusterId": "probability_cluster",
+          "sourceFile": "ProbabilityCluster.ts",
+          "requiredFields": ["operational_confidence", "probabilistic_direction"]
+        },
+        "marketQuality": {
+          "clusterId": "market_quality_cluster",
+          "sourceFile": "MarketQualityCluster.ts",
+          "requiredFields": ["market_quality_score"],
+          "nullable": true,
+          "notes": "El input acepta marketQuality como number | null. Si null, se preserva null en el output."
+        },
+        "tacticalMomentum": {
+          "clusterId": "tactical_momentum_cluster",
+          "sourceFile": "TacticalMomentumCluster.ts",
+          "requiredFields": ["tactical_direction", "tactical_momentum_strength", "acceleration_probability"],
+          "nullable": true,
+          "criticality": "M15_CONTEXTO_OPCIONAL",
+          "notes": "Solo provee contexto. NO participa en la dirección."
+        },
+        "macroTrend": {
+          "clusterId": "macro_trend_cluster",
+          "sourceFile": "MacroTrendCluster.ts",
+          "requiredFields": ["macro_trend_direction", "macro_exhaustion_risk"],
+          "nullable": true,
+          "criticality": "H1_CONTEXTO_OPCIONAL",
+          "notes": "Solo provee contexto. NO participa en la dirección."
+        },
+        "meanReversionPressure": {
+          "clusterId": "mean_reversion_pressure_cluster",
+          "sourceFile": "MeanReversionPressureCluster.ts",
+          "requiredFields": [
+            "mean_reversion_pressure_score",
+            "exhaustion_probability",
+            "correction_risk"
+          ]
+        },
+        "marketCyclePhase": {
+          "clusterId": "market_cycle_phase_cluster",
+          "sourceFile": "MarketCyclePhaseCluster.ts",
+          "requiredFields": ["cycle_turning_risk"]
+        },
+        "entryPrecision": {
+          "clusterId": "entry_precision_cluster",
+          "sourceFile": "EntryPrecisionCluster.ts",
+          "requiredFields": ["reversal_quality"]
+        },
+        "fractalTrendQuality": {
+          "clusterId": "fractal_trend_quality_cluster",
+          "sourceFile": "FractalTrendQualityCluster.ts",
+          "requiredFields": ["fragile_trend_detected", "fractal_trend_quality_score"]
+        }
+      },
+      "internalCalibration": {
+        "injectable": false,
+        "frozen": true,
+        "moduleLevel": true,
+        "evidenceWeights": {
+          "executionMomentum": 0.25,
+          "executionVolatility": 0.10,
+          "moveStrength": 0.30,
+          "smartMoney": 0.20,
+          "probability": 0.15
+        },
+        "evidenceWeightsSum": 1.00,
+        "leanThreshold": 0.15,
+        "accelerationScale": 1,
+        "zeroThreshold": 1e-6,
+        "reversalPressureContext": {
+          "m15_divergence": 0.40,
+          "h1_divergence": 0.25,
+          "m15_strength": 0.20,
+          "h1_exhaustion": 0.15,
+          "factor_base": 1.00,
+          "factor_scale": 1.00,
+          "factor_min": 0.70,
+          "factor_max": 1.30
+        },
+        "notes": "Calibración declarada a nivel de módulo con Object.freeze. NO inyectable desde el constructor."
+      },
+      "fields": {
+        "directional_lean": {
+          "type": "string",
+          "enumValues": ["bullish", "bearish", "neutral"],
+          "formula": "neutral si |signedValue| < 1e-6; bullish si signedValue > 0.15; bearish si signedValue < -0.15; neutral en el resto",
+          "semantic": "Etiqueta direccional derivada del valor firmado. ⚠️ lowercase. Umbral de lean: 0.15."
+        },
+        "directional_signed_value": {
+          "type": "number",
+          "signed": true,
+          "positiveOnly": false,
+          "range": [-1, 1],
+          "formula": "weightedSum / totalActiveWeight, clampado [-1,1] donde weightedSum = Σ(weight_i * vec_i) para vec_i con |vec_i| > 1e-6 y totalActiveWeight = Σ(weight_i) para los mismos",
+          "semantic": "Valor direccional firmado. FIRMADO [-1,1]. Resultado de la fusión vectorial ponderada. Solo se cuentan los vectores activos (> 1e-6)."
+        },
+        "directional_magnitude": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.abs(directional_signed_value)",
+          "semantic": "Magnitud direccional. POSITIVO PURO [0,1]. Valor absoluto del firmado."
+        },
+        "direction_acceleration": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "Math.max(0, Math.min(1, Math.tanh(|acceleration| * 1)))",
+          "semantic": "Aceleración direccional. POSITIVO PURO [0,1]. Usa valor absoluto de la aceleración. FIX SCALE 2 aplicado: escala = 1 (antes 200_000)."
+        },
+        "direction_persistence": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "moveStrength.move_strength_score (pass-through)",
+          "semantic": "Persistencia direccional. POSITIVO PURO [0,1]. Passthrough directo."
+        },
+        "direction_conflict": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(secondary / dominant) donde positive = Σ(v) para v > 0, negative = Σ(-v) para v < 0, dominant = max(positive, negative), secondary = min(positive, negative)",
+          "semantic": "Conflicto direccional. POSITIVO PURO [0,1]. Ratio entre el lado débil y el lado fuerte."
+        },
+        "directional_coherence": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(|sumSigned| / sumAbs) donde sumSigned = Σ(v), sumAbs = Σ(|v|)",
+          "semantic": "Coherencia direccional. POSITIVO PURO [0,1]. 1 = todos los vectores alineados, 0 = cancelación perfecta."
+        },
+        "direction_strength": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(|directional_signed_value| * directional_coherence)",
+          "semantic": "Fuerza direccional. POSITIVO PURO [0,1]. Producto de magnitud y coherencia."
+        },
+        "direction_continuity": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(average([strength, acceleration, persistence]) * (1 - conflict))",
+          "semantic": "Continuidad direccional. POSITIVO PURO [0,1]. Promedio de 3 dimensiones penalizado por conflicto."
+        },
+        "direction_confidence": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(average([strength, coherence, continuity, persistence]) * (1 - conflict))",
+          "semantic": "Confianza direccional. POSITIVO PURO [0,1]. Promedio de 4 dimensiones penalizado por conflicto."
+        },
+        "direction_reversal_pressure": {
+          "type": "number",
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "clamp01(pressureM5 * factorContexto) donde pressureM5 = clamp01(conflict*0.25 + exhaustionComponent*0.30 + cycleTurning*0.15 + reversalQuality*0.15 + fragilityComponent*0.15)",
+          "semantic": "Presión de reversión direccional. POSITIVO PURO [0,1]. Combina conflicto, agotamiento, giro de ciclo, calidad de reversión y fragilidad."
+        },
+        "market_quality": {
+          "type": "number",
+          "nullable": true,
+          "signed": false,
+          "positiveOnly": true,
+          "range": [0, 1],
+          "formula": "input.marketQuality (pass-through con validación)",
+          "semantic": "Calidad de mercado. POSITIVO PURO [0,1]. PUEDE SER NULL."
+        },
+        "higher_tf_direction_context": {
+          "type": "object",
+          "semantic": "OBJETO ANIDADO con sub-campos tactical (M15) y macro (H1). NO congelado. Contiene referencias directas al input.",
+          "subFields": {
+            "tactical": {
+              "type": "TacticalMomentumMetadata | null",
+              "semantic": "Metadata M15. Null si no se proporcionó."
+            },
+            "macro": {
+              "type": "MacroTrendMetadata | null",
+              "semantic": "Metadata H1. Null si no se proporcionó."
+            }
+          }
+        }
+      },
+      "signedVectorsExtraction": {
+        "executionMomentum": "dirProxy * aggression donde dirProxy = velSignEff !== 0 ? velSignEff : smSignEff",
+        "executionVolatility": "directionToSign(explosionDir) * explosionProb",
+        "moveStrength": "velocityNorm * moveScore donde velocityNorm = clamp(velocity, -1, 1)",
+        "smartMoney": "smScoreEarly (directo)",
+        "probability": "directionToSign(probDir) * opConf"
+      },
+      "circuitBreakers": [
+        { "level": 1, "condition": "!this.validateInput(input)", "action": "return null (falta sub-objeto requerido)" },
+        { "level": 2, "condition": "normalized === null", "action": "return null (marketQuality no es null/number válido)" },
+        { "level": 3, "condition": "safeNumber(normalized.moveStrength.acceleration) === null", "action": "return null" },
+        { "level": 4, "condition": "vectors === null", "action": "return null (vector inválido)" }
+      ],
+      "validationRules": {
+        "requiredSubObjects": [
+          "executionMomentum",
+          "executionVolatility",
+          "moveStrength",
+          "smartMoney",
+          "probability",
+          "meanReversionPressure",
+          "marketCyclePhase",
+          "entryPrecision",
+          "fractalTrendQuality"
+        ],
+        "nullableSubObjects": ["marketQuality", "tacticalMomentum", "macroTrend"],
+        "vectorValidations": [
+          { "field": "executionMomentum.directional_aggression", "range": [0, 1] },
+          { "field": "executionVolatility.explosion_probability", "range": [0, 1] },
+          { "field": "moveStrength.velocity", "mustBeFinite": true },
+          { "field": "moveStrength.move_strength_score", "range": [0, 1] },
+          { "field": "smartMoney.smart_money_score", "range": [-1, 1] },
+          { "field": "probability.operational_confidence", "range": [0, 1] }
+        ]
+      },
+      "directionNormalization": {
+        "function": "normalizeDirection",
+        "permissive": true,
+        "BUY_synonyms": ["BUY", "buy", "LONG", "long", "ALCISTA", "BULL"],
+        "SELL_synonyms": ["SELL", "sell", "SHORT", "short", "BAJISTA", "BEAR"],
+        "NEUTRAL_synonyms": ["NEUTRAL", "neutral", "LATERAL", "lateral"],
+        "semantic": "El orquestador normaliza múltiples sinónimos de dirección a BUY | SELL | NEUTRAL. Acepta tanto uppercase como lowercase."
+      },
+      "reversalPressureContext": {
+        "function": "calculateReversalPressureContextFactor",
+        "formula": "m15Divergence*0.40 + h1Divergence*0.25 + tacticalStrength*0.20 + macroExhaustion*0.15, luego factor = clamp(1 + contextoNeto, 0.70, 1.30)",
+        "semantic": "M15/H1 modulan la presión de reversión M5. NO participan en la dirección, solo en la presión."
+      },
+      "notes": {
+        "uniquePhilosophy": "Es el único orquestador que declara explícitamente 'SUMA vectores, NO vota'. Otros orquestadores usan ponderaciones más complejas.",
+        "activeWeightNormalization": "El totalActiveWeight solo cuenta vectores con |vec| > 1e-6. Esto significa que el peso se normaliza solo entre los vectores activos.",
+        "marketQualityNullable": "Único campo nullable de input además de los HTF.",
+        "higherTfContextNotFrozen": "El objeto higher_tf_direction_context NO está congelado con Object.freeze. Contiene REFERENCIAS DIRECTAS al input.",
+        "accelerationAbsoluteValue": "direction_acceleration usa Math.abs(acceleration) — pierde el signo. Es una magnitud, no un valor firmado.",
+        "permissiveDirectionNormalization": "normalizeDirection acepta sinónimos en diferentes idiomas (BULL/ALCISTA, BEAR/BAJISTA, etc.)."
+      }
+    }
+  }
+}
+
+
+
+
+
+
+
+

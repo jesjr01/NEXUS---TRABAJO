@@ -1,0 +1,3142 @@
+{
+  "version": "2.0.0",
+  "lastUpdated": "2026-10-15",
+  "layer": "C2_C3",
+  "_adaptation2026_10_15": {
+    "description": "Adaptación de 18 motores a Nueva Capa 1 (Wilder SMMA + MAD robusto).",
+    "totalMotorsAdapted": 18,
+    "motorsWithoutAdaptation": 12,
+    "fallbacksEliminated": 22,
+    "internalATRRecalculationsEliminated": 4,
+    "phase7PendingThresholds": 96,
+    "notes": {
+      "atrChange": "d.atr ahora es Wilder SMMA (14) calculado por V3, NO TR-1 del Pipeline.",
+      "volZChange": "d.volatility_z ahora es MAD robusto calculado por V3.",
+      "phase7Meaning": "Los umbrales marcados [FASE 7] requieren recalibración con datos reales de Caja Negra.",
+      "matizPreserved": "El matiz de cada motor NO cambió. Solo la fuente del ATR de entrada."
+    }
+  },
+  "motors": {
+    "math_basic_bollinger_v1": {
+      "sourceFile": "BollingerEngineV1.ts",
+      "modelType": "math_basic_bollinger_v1",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "1.0.0",
+      "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Documentado que d.atr es Wilder SMMA (14) inyectado por V3"
+        ],
+        "fase7Thresholds": [
+          "emi > 0.05 (clasificación EXTREME EXPANSION)",
+          "expansionFactor = |emi| x 10 + vci x 0.5 (confianza)",
+          "mrp_raw peso 0.2 del componente ATR"
+        ],
+        "severity": "media",
+        "consumersAffected": ["ExecutionVolatilityCluster (regime_state)"],
+        "matizPreserved": true
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "semantic": "Dirección votada. Solo vota en EXPANSION/EXTREME EXPANSION. En SQUEEZE/NORMAL se abstiene con LATERAL (Ley de Amputación: no clona el z_bb que ya emite ZScoreEngineV1)."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.min(100, Math.max(0, expansionFactor * 100))",
+            "semantic": "Confianza 0-100. Solo > 0 en EXPANSION/EXTREME EXPANSION (expansionFactor = Math.min(1, Math.abs(emi) * 10 + vci * 0.5)). Cero en SQUEEZE/NORMAL."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh(mrp_raw)",
+            "semantic": "Alias de mean_reversion_pressure_score. Acotado por tanh → (-1, 1)."
+          }
+        },
+        "metadata": {
+          "upper_band": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "mean + (k_multiplier * stdDev)",
+            "semantic": "Banda superior de Bollinger. Nivel de precio, siempre positivo."
+          },
+          "lower_band": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "mean - (k_multiplier * stdDev)",
+            "semantic": "Banda inferior de Bollinger. Nivel de precio, siempre positivo."
+          },
+          "middle_band": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "SMA(closes, window_period)",
+            "semantic": "Media móvil simple central. Nivel de precio, siempre positivo."
+          },
+          "band_width": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "formula": "(upper - lower) / mean",
+            "semantic": "Ancho relativo de las bandas. Magnitud ≥ 0 (0 si stdDev = 0 en mercado totalmente plano). NO puede ser negativo."
+          },
+          "z_bb": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "(currentClose - currentMiddle) / currentStdDev",
+            "semantic": "Z-Score de Bollinger: desviaciones estándar del precio respecto a la media. FIRMADO (0 si stdDev = 0)."
+          },
+          "percent_b": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "(currentClose - currentLower) / (currentUpper - currentLower)",
+            "semantic": "Posición relativa del precio en las bandas. Típicamente [0,1]. PUEDE SALIR de rango si el precio rompe las bandas. Sin clamp en código."
+          },
+          "vci": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "1 - (currentBandWidth / meanBandWidth)",
+            "semantic": "Volatility Compression Index. FIRMADO: positivo = bandas comprimiéndose (squeeze), negativo = expandiéndose."
+          },
+          "emi": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "(currentBandWidth - prevBandWidth) / currentATR",
+            "semantic": "Expansion Momentum Index. FIRMADO: positivo = bandas expandiéndose, negativo = contrayéndose. Umbral EXTREME EXPANSION: emi > 0.05."
+          },
+          "regime_state": {
+            "type": "string",
+            "enumValues": ["SQUEEZE", "NORMAL", "EXPANSION", "EXTREME EXPANSION"],
+            "semantic": "Clasificación geométrica de las bandas. Autoridad ÚNICA de compresión/expansión geométrica en C2 (Ley de Amputación)."
+          },
+          "mean_reversion_pressure_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh((Math.abs(z_bb) * 0.5) + ((1 - bandWidth_normalized) * 0.3) + ((Math.abs(distance_to_middle) / currentATR) * 0.2))",
+            "semantic": "Presión de reversión a la media. Acotado por tanh → (-1, 1). Positivo = alta presión de retorno al centro."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_bollinger_v1"],
+            "semantic": "Constante inyectada en metadata. Eco del id del motor."
+          }
+        }
+      }
+    },
+    "math_basic_fibonacci_round_v2": {
+      "sourceFile": "FibonacciRoundEngineV2.ts",
+      "modelType": "math_basic_fibonacci_round_v2",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "2.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "confluenceDist < ATR x 0.3",
+          "dist < ATR x 0.5 (reaction zone)",
+          "dist < ATR x 0.5 (fibWeight=1)",
+          "dist < ATR x 1.0 (fibWeight=0.5)",
+          "dist < ATR x 0.5 (roundWeight=1)",
+          "dist < ATR x 1.0 (roundWeight=0.5)",
+          "midPoint +- ATR x 1.0 (zone_type)"
+        ],
+        "severity": "alta",
+        "consumersAffected": ["PENDIENTE grep"],
+        "matizPreserved": true
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["LATERAL"],
+            "semantic": "Dirección votada. Este motor SIEMPRE emite LATERAL (línea 60). Es un motor de zona, no direccional. NO auditar como motor direccional."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.max(0, Math.min(100, output.zone_strength * 100))",
+            "semantic": "Confianza 0-100. Solo > 0 si in_reaction_zone es TRUE. Cero si el precio está fuera de zona."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "output.zone_strength",
+            "semantic": "Alias de zone_strength. Acotado en [0,1] por sigmoide."
+          }
+        },
+        "metadata": {
+          "fib_levels": {
+            "type": "array<number>",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "5 ratios [0.236, 0.382, 0.5, 0.618, 0.786] aplicados al swing",
+            "semantic": "Array de 5 niveles Fibonacci. NIVELES DE PRECIO, siempre positivos. Array vacío [] si range === 0."
+          },
+          "extension_levels": {
+            "type": "array<number>",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "3 ratios [0.272, 0.618, 1.0] aplicados como extensiones",
+            "semantic": "Array de 3 niveles de extensión (objetivos). NIVELES DE PRECIO, siempre positivos. Array vacío [] si range === 0."
+          },
+          "nearest_fib_level": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "Nivel Fibonacci más cercano a currentPrice",
+            "semantic": "Nivel Fibonacci más próximo. Nivel de precio, siempre positivo."
+          },
+          "nearest_round_level": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "Math.round(currentPrice / step) * step",
+            "semantic": "Número redondo psicológico más cercano. Nivel de precio, siempre positivo."
+          },
+          "confluence_detected": {
+            "type": "boolean",
+            "formula": "Math.abs(nearest_fib_level - nearest_round_level) < currentATR * 0.3",
+            "semantic": "TRUE si Fib y Round están a menos de 0.3 ATR → zona institucional de alta confluencia."
+          },
+          "zone_strength": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "sigmoid((rawScore - 0.5) * 10)",
+            "semantic": "Fuerza de la zona de reacción [0,1]. Acotado por sigmoide. Cero si range === 0."
+          },
+          "distance_to_zone": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "(currentPrice - activeLevel) / currentATR",
+            "semantic": "Distancia del precio al nivel activo, normalizada por ATR. FIRMADO: positivo = precio arriba del nivel, negativo = precio abajo."
+          },
+          "in_reaction_zone": {
+            "type": "boolean",
+            "formula": "Math.abs(currentPrice - activeLevel) < currentATR * 0.5",
+            "semantic": "TRUE si el precio está dentro de 0.5 ATR del nivel activo."
+          },
+          "zone_type": {
+            "type": "string",
+            "enumValues": ["premium", "discount", "neutral"],
+            "formula": "premium si currentPrice > midPoint + currentATR; discount si currentPrice < midPoint - currentATR; neutral en el resto",
+            "semantic": "Clasificación de la zona según posición en el swing."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_fibonacci_round_v2"],
+            "semantic": "Constante inyectada en metadata. Eco del id del motor."
+          }
+        }
+      }
+    },
+    "math_basic_liquidity_map_v1": {
+      "sourceFile": "LiquidityMapEngineV1.ts",
+      "modelType": "math_basic_liquidity_map_v1",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "1.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "tolerance = ATR x 0.1 (clustering swings)",
+          "range < ATR x 0.8 (filtro volumen cluster)",
+          "safeDistance = max(dist, ATR x 0.1)",
+          "paf_sum x ATR x 0.1",
+          "|close - level| < ATR (isNearCluster)",
+          "tactical_zones.distance = |delta| / ATR"
+        ],
+        "severity": "alta",
+        "consumersAffected": ["MacroLiquidityCluster", "TacticalLiquidityCluster", "StructuralGeometryCluster"],
+        "matizPreserved": true
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["LATERAL"],
+            "semantic": "Dirección votada. Este motor SIEMPRE emite LATERAL (línea 173). Es un motor de mapeo de liquidez, no direccional."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.max(0, Math.min(100, output.liquidity_heat_index * 100))",
+            "semantic": "Confianza 0-100, derivada del Liquidity Heat Index."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh(paf_sum * currentATR * 0.1)",
+            "semantic": "Alias de price_attraction_field. Acotado por tanh → (-1, 1). FIRMADO."
+          }
+        },
+        "metadata": {
+          "swing_highs": {
+            "type": "array<SwingPoint>",
+            "semantic": "Array de swings altos confirmados. Cada objeto: { index, price, type: 'HIGH' }."
+          },
+          "swing_lows": {
+            "type": "array<SwingPoint>",
+            "semantic": "Array de swings bajos confirmados. Cada objeto: { index, price, type: 'LOW' }."
+          },
+          "liquidity_pool_zones": {
+            "type": "array<LiquidityZone>",
+            "semantic": "Zonas de pool de liquidez (clusters con count >= 3). Cada zona: { priceLevel, strength, type: 'POOL_HIGH' | 'POOL_LOW' }."
+          },
+          "equal_highs": {
+            "type": "array<LiquidityZone>",
+            "semantic": "Zonas de highs iguales (clusters con count = 2)."
+          },
+          "equal_lows": {
+            "type": "array<LiquidityZone>",
+            "semantic": "Zonas de lows iguales (clusters con count = 2)."
+          },
+          "liquidity_sweeps": {
+            "type": "array<LiquiditySweep>",
+            "semantic": "Barridos de liquidez detectados en las últimas 10 velas."
+          },
+          "volume_cluster_zones": {
+            "type": "array<LiquidityZone>",
+            "semantic": "Zonas de alto volumen (volumen > 2x media y rango < 0.8 ATR)."
+          },
+          "fair_value_gaps": {
+            "type": "array<FairValueGap>",
+            "semantic": "Fair Value Gaps detectados."
+          },
+          "liquidity_heat_index": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "Math.min(1, (equal_highs.length * 0.2) + (equal_lows.length * 0.2) + (liquidity_pool_zones.length * 0.3) + (volume_cluster_zones.length * 0.15) + (liquidity_sweeps.length * 0.15))",
+            "semantic": "Índice de calor de liquidez [0,1]. Magnitud pura."
+          },
+          "price_attraction_field": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh(paf_sum * currentATR * 0.1)",
+            "semantic": "Campo de atracción de precio. FIRMADO, acotado por tanh."
+          },
+          "regime_state": {
+            "type": "string",
+            "enumValues": ["ACCUMULATION ZONE", "DISTRIBUTION ZONE", "LIQUIDITY RUN ZONE", "CLEAN TREND ZONE", "LOW INTEREST ZONE"],
+            "semantic": "Clasificación del régimen de liquidez."
+          },
+          "tactical_zones": {
+            "type": "array<TacticalZone>",
+            "semantic": "Zonas tácticas añadidas 2026-10-09 para TacticalLiquidityCluster.",
+            "consumedBy": ["TacticalLiquidityCluster"]
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_liquidity_map_v1"],
+            "semantic": "Constante inyectada en metadata. Eco del id del motor."
+          }
+        }
+      }
+    },
+    "math_basic_liquidity_volume_v2": {
+      "sourceFile": "LiquidityVolumeEngineV2.ts",
+      "modelType": "math_basic_liquidity_volume_v2",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "2.0.0",
+      "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "threshold = ATR x 0.2 (clustering pools)",
+          "sweepStrength = delta / ATR",
+          "volumePressure = range / ATR (proxy)",
+          "distanceToBSL/SSL = delta / ATR"
+        ],
+        "severity": "media",
+        "consumersAffected": ["PENDIENTE grep"],
+        "matizPreserved": true
+      },
+          "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "semantic": "Solo vota si sweep_detected = TRUE. Sweep bullish → BAJISTA; Sweep bearish → ALCISTA. Sin sweep → LATERAL."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "output.sweep_detected ? Math.min(100, output.liquidity_strength * 100) : 0",
+            "semantic": "Confianza 0-100. CERO si no hay sweep."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "output.liquidity_strength (sigmoide)",
+            "semantic": "Alias de liquidity_strength. Acotado en [0,1] por sigmoide."
+          }
+        },
+        "metadata": {
+          "liquidity_type": {
+            "type": "string",
+            "enumValues": ["BSL", "SSL", "NONE"],
+            "semantic": "Tipo de liquidez más cercana."
+          },
+          "nearest_liquidity_level": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "semantic": "Nivel de precio de la liquidez más cercana. Vale 0 cuando liquidity_type = 'NONE'."
+          },
+          "liquidity_strength": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "1 / (1 + Math.exp(-10 * (rawScore - 0.5)))",
+            "semantic": "Fuerza de la liquidez [0,1]."
+          },
+          "sweep_detected": {
+            "type": "boolean",
+            "semantic": "TRUE si se detectó un barrido de liquidez."
+          },
+          "sweep_direction": {
+            "type": "string",
+            "enumValues": ["bullish", "bearish", null],
+            "semantic": "Dirección del barrido. NO confundir con dirección de operación."
+          },
+          "volume_pressure": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Presión de volumen: ratio volumen actual / media."
+          },
+          "imbalance_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "semantic": "Desequilibrio de flujo de órdenes. FIRMADO."
+          },
+          "liquidity_density": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "(bslClusters + sslClusters) / (window_size * window_size)",
+            "semantic": "Densidad de clusters de liquidez."
+          },
+          "distance_to_liquidity": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Distancia al nivel de liquidez más cercano. Puede ser Infinity.",
+            "uncertain": true
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_liquidity_volume_v2"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_efficiency_v1": {
+      "sourceFile": "MarketEfficiencyEngineV1.ts",
+      "modelType": "math_basic_efficiency_v1",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "1.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Eliminado fallback || 0.0001 en currentATR",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "fractal_dimension = log(N)/log(N + range/ATR)",
+          "fractal_dimension > 1.8 (clasificación HIGH NOISE)",
+          "z_atr (EVA score)",
+          "denominator = max(0.1, 1 + z_atr)"
+        ],
+        "severity": "baja",
+        "consumersAffected": ["MoveStrengthCluster (efficiency_ratio - no depende del ATR)"],
+        "matizPreserved": true
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si directional_consistency_score > 0.3; BAJISTA si < -0.3; LATERAL en el resto",
+            "semantic": "Dirección votada según consistencia direccional. Umbral ±0.3."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.max(0, Math.min(100, Math.abs(output.trend_quality_index) * 100))",
+            "semantic": "Confianza 0-100, derivada del valor absoluto de trend_quality_index."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "output.trend_quality_index (Math.tanh(tqi_adjusted))",
+            "semantic": "Alias de trend_quality_index. FIRMADO."
+          }
+        },
+        "metadata": {
+          "efficiency_ratio": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "semantic": "Ratio de Eficiencia de Kaufman. Magnitud pura en [0,1]."
+          },
+          "noise_index": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "1 - efficiency_ratio",
+            "semantic": "Índice de ruido. Complemento directo del ER."
+          },
+          "fractal_dimension": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "Math.log(window_period) / Math.log(window_period + (range / currentATR))",
+            "semantic": "Dimensión fractal aproximada. Típicamente [1, 2]."
+          },
+          "directional_consistency_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "semantic": "Consistencia direccional FIRMADA."
+          },
+          "trend_quality_index": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh((efficiency_ratio * 0.5) + (Math.abs(directional_consistency_score) * 0.3) - (noise_index * 0.2))",
+            "semantic": "Índice de calidad de tendencia FIRMADO."
+          },
+          "regime_state": {
+            "type": "string",
+            "enumValues": ["STRONG TREND", "WEAK TREND", "CHOPPY MARKET", "HIGH NOISE EXTREME"],
+            "semantic": "Clasificación del régimen de eficiencia."
+          },
+          "eva_score": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 10],
+            "formula": "efficiency_ratio / Math.max(0.1, 1 + z_atr)",
+            "semantic": "Efficiency Volatility Adjusted. Positivo puro."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_efficiency_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_market_structure_v2": {
+      "sourceFile": "MarketStructureEngineV2.ts",
+      "modelType": "math_basic_market_structure_v2",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "2.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Eliminado fallback || 0.0001 en currentATR",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "referenceATR = mean(ATR[-100:])",
+          "atrRatio = currentATR / referenceATR",
+          "adaptiveSwingLength = 5 / atrRatio",
+          "N_swings = clamp(round(...), 2, 8)"
+        ],
+        "severity": "alta",
+        "consumersAffected": ["MacroStructureCluster", "TacticalMomentumCluster", "TacticalStructureCluster", "TacticalLiquidityCluster", "StructuralGeometryCluster"],
+        "matizPreserved": true,
+        "reparation2026_10_12_preserved": "Ventana adaptativa por ATR (reparación previa) preservada intacta."
+      },
+      "repairs": [
+        {
+          "date": "2026-10-12",
+          "field": "adaptiveSwingLength",
+          "reason": "Ventana de swing adaptativa por ATR. N_swings = clamp(round(5 / atrRatio), 2, 8)."
+        }
+      ],
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["LATERAL"],
+            "semantic": "SIEMPRE LATERAL (línea 195). Motor NO direccional."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "(trend_consistency * 0.4 + bos_strength * 0.3 + liquidity_clarity * 0.3) * 100",
+            "semantic": "Confianza estructural 0-100."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "Math.min(1, bos_strength / 5)",
+            "semantic": "Alias de bos_strength."
+          },
+          "market_state": {
+            "type": "string",
+            "enumValues": ["RANGE", "STRONG_UPTREND", "STRONG_DOWNTREND", "MANIPULATION / RANGE"],
+            "semantic": "CAMPO NO ESTÁNDAR EN ROOT. Clasificación del estado de mercado.",
+            "nonStandard": true
+          },
+          "trend": {
+            "type": "string",
+            "enumValues": ["UPTREND", "DOWNTREND", "RANGE"],
+            "semantic": "CAMPO NO ESTÁNDAR EN ROOT. Tendencia estructural detectada.",
+            "nonStandard": true
+          },
+          "structure_context_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1.2, 1.2],
+            "semantic": "CAMPO NO ESTÁNDAR EN ROOT. Score firmado de contexto estructural.",
+            "nonStandard": true
+          }
+        },
+        "metadata": {
+          "BOS_events": {
+            "type": "array<string>",
+            "enumValues": ["BOS_BULLISH", "BOS_BEARISH"],
+            "semantic": "Array de eventos Break of Structure."
+          },
+          "CHOCH_events": {
+            "type": "array<string>",
+            "enumValues": ["CHOCH_BULLISH", "CHOCH_BEARISH"],
+            "semantic": "Array de eventos Change of Character."
+          },
+          "swing_highs": {
+            "type": "array<number>",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Array de precios de swings altos."
+          },
+          "swing_lows": {
+            "type": "array<number>",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Array de precios de swings bajos."
+          },
+          "liquidity_zones": {
+            "type": "array<number>",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Array de niveles de liquidez detectados."
+          },
+          "sweep_detected": {
+            "type": "boolean",
+            "semantic": "TRUE si el precio barrió un swing reciente."
+          },
+          "structure_type": {
+            "type": "string",
+            "enumValues": ["RANGE", "STRONG_UPTREND", "STRONG_DOWNTREND", "MANIPULATION / RANGE"],
+            "semantic": "Eco de market_state."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_market_structure_v2"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_microstructure_regime_v1": {
+      "sourceFile": "MicrostructureRegimeEngineV1.ts",
+      "modelType": "math_basic_microstructure_regime_v1",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "1.0.0",
+      "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado doble fallback || (high-low) || 0.0001 en currentATR",
+          "Eliminado fallback (d.high - d.low) en atrSlice",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "momentum = delta / (ATR x 5)",
+          "currentATR < meanAtr x 0.8 (compression)",
+          "currentATR > meanAtr x 1.2 (expansion)",
+          "currentATR > meanAtr (chaotic)",
+          "flow_price_divergence = |delta| / ATR",
+          "flow_price_divergence > 1.0 (SMS exhausted)",
+          "flow_price_divergence > 1.5 (MANIPULATION)"
+        ],
+        "severity": "alta_tecnica",
+        "consumersAffected": ["PENDIENTE grep"],
+        "matizPreserved": true,
+        "deudaTecnica": "5 motores instanciados en constructor sin usar (ofEngine, meEngine, seEngine, lmEngine, vwapEngine)."
+      },
+            "dependencies": {
+        "requiredPredictions": [
+          "math_basic_orderflow_v1",
+          "math_basic_efficiency_v1",
+          "math_basic_session_v1",
+          "math_basic_liquidity_map_v1"
+        ],
+        "abortOnMissing": true,
+        "abortOnStarved": true,
+        "semantic": "Motor dependiente. Aborta con null si falta o está starved cualquier dependencia."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si trend_force_index > 0.3; BAJISTA si < -0.3; LATERAL en el resto",
+            "semantic": "Dirección votada según trend_force_index."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.max(0, Math.min(100, Math.abs(trend_force_index) * 100))",
+            "semantic": "Confianza 0-100."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh(momentum * efficiency_ratio * flowAlignment)",
+            "semantic": "Alias de trend_force_index. FIRMADO."
+          }
+        },
+        "metadata": {
+          "trend_force_index": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "semantic": "Índice de fuerza de tendencia FIRMADO por tanh."
+          },
+          "liquidity_pressure_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "order_imbalance_score * liquidity_heat_index",
+            "semantic": "Score FIRMADO de presión de liquidez."
+          },
+          "volatility_structure_state": {
+            "type": "string",
+            "enumValues": ["compression", "expansion", "chaotic"],
+            "semantic": "Estado estructural de volatilidad."
+          },
+          "efficiency_conflict_index": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 0.25],
+            "formula": "noise_index * (1 - efficiency_ratio)",
+            "semantic": "Índice de conflicto de eficiencia. Magnitud pura."
+          },
+          "flow_price_divergence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, null],
+            "semantic": "Divergencia flujo-precio. Magnitud ≥ 0."
+          },
+          "session_alignment_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "flowDir * session_momentum_bias * session_volatility_profile",
+            "semantic": "Alineación de sesión. FIRMADO por flowDir."
+          },
+          "structural_momentum_state": {
+            "type": "string",
+            "enumValues": ["accelerating", "decelerating", "exhausted", "impulsive breakout"],
+            "semantic": "Estado del momentum estructural."
+          },
+          "microstructure_regime": {
+            "type": "string",
+            "enumValues": ["INSTITUTIONAL TREND MODE", "ACCUMULATION / DISTRIBUTION MODE", "BREAKOUT EXPANSION MODE", "MANIPULATION / STOP HUNT MODE", "CHOP / NO EDGE MODE"],
+            "semantic": "Régimen de microestructura."
+          },
+          "regime_transition_probability": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "Math.min(1, deltaTFI + deltaLPS + deltaECI + stateChanged)",
+            "semantic": "Probabilidad de cambio de régimen [0,1]."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_microstructure_regime_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_momentum_v1": {
+      "sourceFile": "MomentumEngineV1.ts",
+      "modelType": "math_basic_momentum_v1",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "1.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Eliminado fallback || 0.0001 en currentATR",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "roc_normalized = ROC / ATR",
+          "slope_normalized = slope / ATR",
+          "momentum_acceleration = deltaROC / ATR",
+          "clamp(roc_normalized, -3, 3)",
+          "clamp(slope_normalized, -3, 3)",
+          "clamp(momentum_acceleration, -3, 3)"
+        ],
+        "severity": "alta_tecnica",
+        "scoreDependency": "70% del score depende del ATR (w_roc + w_slope + w_accel)",
+        "consumersAffected": ["PENDIENTE grep"],
+        "matizPreserved": true,
+        "rsiPeriodInjection": "Único motor que recibe rsi_period del Router. Ventana mínima dinámica."
+      },
+      "parametersDynamic": {
+        "rsi_period": {
+          "default": 14,
+          "injectedBy": "ContextAdaptationEngineV3",
+          "semantic": "Parámetro sobrescrito por CAE."
+        }
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si momentum_strength_score > 0.3; BAJISTA si < -0.3; LATERAL en el resto",
+            "semantic": "Dirección votada según momentum_strength_score."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.max(0, Math.min(100, Math.abs(output.momentum_strength_score) * 100))",
+            "semantic": "Confianza 0-100."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh(score_raw * 2)",
+            "semantic": "Alias de momentum_strength_score. FIRMADO."
+          }
+        },
+        "metadata": {
+          "rsi_normalized": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "(currentRSI - 50) / 50",
+            "semantic": "RSI normalizado a [-1,1]. FIRMADO."
+          },
+          "roc_normalized": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "currentROC / currentATR",
+            "semantic": "Rate of Change normalizado. FIRMADO. SIN CLAMP."
+          },
+          "slope_normalized": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "calculateLinearSlope(recentCloses) / currentATR",
+            "semantic": "Pendiente de regresión lineal. FIRMADO. SIN CLAMP."
+          },
+          "momentum_acceleration": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "(currentROC - prevROC) / currentATR",
+            "semantic": "Aceleración del momentum. FIRMADO. SIN CLAMP."
+          },
+          "divergence_type": {
+            "type": "string",
+            "enumValues": ["bullish", "bearish", "none"],
+            "semantic": "Tipo de divergencia detectada."
+          },
+          "momentum_strength_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh(score_raw * 2)",
+            "semantic": "Score de fuerza de momentum. FIRMADO."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_momentum_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_orderflow_v1": {
+      "sourceFile": "OrderFlowEngineV1.ts",
+      "modelType": "math_basic_orderflow_v1",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "1.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Eliminado fallback || 0.0001 en currentATR",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "stop_hunt_score = wick/ATR x (1-|CPI|)",
+          "stop_hunt_score > 1.5 (MANIPULATION ZONE)",
+          "mis_raw peso 0.1 de stop_hunt_score"
+        ],
+        "severity": "media_baja",
+        "scoreDependency": "Solo 10% del MIS depende del ATR",
+        "consumersAffected": ["ExecutionMomentumCluster", "ExecutionVolatilityCluster", "MoveStrengthCluster", "MarketCyclePhaseCluster"],
+        "matizPreserved": true,
+        "notaVolumen": "Volumen obligatorio. Sin fallback. NaN en cascada si falta."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si market_initiative_score > 0.3; BAJISTA si < -0.3; LATERAL en el resto",
+            "semantic": "Dirección votada según market_initiative_score."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.max(0, Math.min(100, Math.abs(output.market_initiative_score) * 100))",
+            "semantic": "Confianza 0-100."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh(mis_raw)",
+            "semantic": "Alias de market_initiative_score. FIRMADO."
+          }
+        },
+        "metadata": {
+          "candle_pressure_index": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "range === 0 ? 0 : (currentClose - currentOpen) / range",
+            "semantic": "Presión de la vela actual. FIRMADO."
+          },
+          "volume_aggression_index": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "currentVolume * Math.abs(candle_pressure_index)",
+            "semantic": "Índice de agresión de volumen. Magnitud pura."
+          },
+          "buy_volume_proxy": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Proxy de volumen comprador."
+          },
+          "sell_volume_proxy": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Proxy de volumen vendedor."
+          },
+          "order_imbalance_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "semantic": "Desequilibrio de órdenes. FIRMADO."
+          },
+          "liquidity_absorption_index": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "currentVolume / (range + epsilon)",
+            "semantic": "Índice de absorción de liquidez. Sin clamp."
+          },
+          "stop_hunt_score": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "(wickSize / currentATR) * (1 - Math.abs(candle_pressure_index))",
+            "semantic": "Score de caza de stops. Puede exceder 1."
+          },
+          "market_initiative_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh(mis_raw)",
+            "semantic": "Score de iniciativa de mercado. FIRMADO."
+          },
+          "flow_regime": {
+            "type": "string",
+            "enumValues": ["AGGRESSIVE BUYING", "AGGRESSIVE SELLING", "ABSORPTION ZONE", "DISTRIBUTION ZONE", "NEUTRAL FLOW", "MANIPULATION ZONE"],
+            "semantic": "Régimen de flujo de órdenes."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_orderflow_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_session_v1": {
+      "sourceFile": "SessionEngineV1.ts",
+      "modelType": "math_basic_session_v1",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "1.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Eliminado fallback || 0.0001 en currentATR",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "SVP = currentATR / mean_atr_session",
+          "SMB = delta / currentATR",
+          "sbp_raw peso 0.3 de |SMB|",
+          "SVP < 1.2 (ACCUMULATION)",
+          "SVP < 0.8 (CHOP)"
+        ],
+        "severity": "alta",
+        "consumersAffected": ["MicrostructureRegimeEngineV1 (dependencia C2)"],
+        "matizPreserved": true,
+        "notaTimestamp": "Único motor C2 que lee d.timestamp/d.time para clasificar sesión."
+      },
+      "inputRequirements": {
+        "requiresTimestamps": true,
+        "acceptedFields": ["timestamp", "time"],
+        "abortIfMissing": true,
+        "semantic": "Requiere que cada vela tenga 'timestamp' o 'time'."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si session_momentum_bias > 0.5; BAJISTA si < -0.5; LATERAL en el resto",
+            "semantic": "Dirección votada según session_momentum_bias. Umbral ±0.5."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.max(0, Math.min(100, output.session_breakout_probability * 100))",
+            "semantic": "Confianza 0-100."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh((session_volatility_profile * 0.4) + (liquidity_flow_index * 0.3) + (Math.abs(session_momentum_bias) * 0.3))",
+            "semantic": "Alias de session_breakout_probability. FIRMADO."
+          }
+        },
+        "metadata": {
+          "session_type": {
+            "type": "string",
+            "enumValues": ["ASIA", "LONDON", "NY", "LONDON_NY_OVERLAP", "TRANSITION"],
+            "semantic": "Clasificación de la sesión de mercado según hora UTC."
+          },
+          "session_volatility_profile": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "mean_atr_session === 0 ? 1 : currentATR / mean_atr_session",
+            "semantic": "Perfil de volatilidad de la sesión. Ratio."
+          },
+          "session_momentum_bias": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "(currentClose - open_session) / currentATR",
+            "semantic": "Sesgo de momentum de la sesión. FIRMADO."
+          },
+          "liquidity_flow_index": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "mean_vol_session === 0 ? 1 : currentVolume / mean_vol_session",
+            "semantic": "Índice de flujo de liquidez. Ratio."
+          },
+          "session_range_position": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "range === 0 ? 0.5 : (currentClose - low_session) / range",
+            "semantic": "Posición del precio en el rango de la sesión.",
+            "uncertain": true
+          },
+          "session_breakout_probability": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh(sbp_raw)",
+            "semantic": "Probabilidad de rompimiento. FIRMADO."
+          },
+          "regime_state": {
+            "type": "string",
+            "enumValues": ["ACCUMULATION", "BREAKOUT", "TREND EXPANSION", "REVERSAL ZONE", "CHOP"],
+            "semantic": "Régimen de sesión."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_session_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_sr_v2": {
+      "sourceFile": "SupportResistanceEngineV2.ts",
+      "modelType": "math_basic_sr_v2",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "2.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Eliminado fallback || 0 en volatility_z",
+          "Documentado que d.atr es Wilder SMMA (14)",
+          "Documentado que d.volatility_z es MAD robusto"
+        ],
+        "fase7Thresholds": [
+          "k = max(2, round(ATR x 10)) - BUG LATENTE (siempre k=2)",
+          "threshold = ATR x (1 + |volZ|) - DISTORSION DOBLE RESUELTA",
+          "|delta| > ATR x 0.7 (rejections)",
+          "supportDistance = tanh(delta / ATR)",
+          "resistanceDistance = tanh(delta / ATR)",
+          "lastPrice > resistance + ATR x 0.5",
+          "lastPrice < support - ATR x 0.5",
+          "supportDistance < 0.3 (rejection)",
+          "resistanceDistance < 0.3 (rejection)"
+        ],
+        "severity": "critica",
+        "consumersAffected": ["StructuralGeometryCluster"],
+        "matizPreserved": true,
+        "deudaTecnica": "confidence > 0 ? confidence : 50 (dato fabricado si 0).",
+        "notaDistorsionDoble": "threshold = ATR x (1 + |volZ|) mezclaba TR-1 (Pipeline) con ATR dual (CAE). Ahora ambos vienen de V3. Coherencia total."
+      },
+      "inputRequirements": {
+        "requiresVolatilityZ": true,
+        "semantic": "Consume volatility_z inyectado por CAE."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "semantic": "Dirección votada por rechazo en zona o BREAK confirmado."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.abs(output.rejection_signal) * 100; si 0, sustituye por 50",
+            "semantic": "CAMPO CON FALLBACK HARDCODEADO. Un confidence = 50 PUEDE significar 'sin convicción' o 'convicción media'.",
+            "ambiguousFallback": true
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "output.rejection_signal",
+            "semantic": "Alias de rejection_signal. FIRMADO."
+          }
+        },
+        "metadata": {
+          "nearest_support": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Nivel de soporte. Vale 0 si no se detectó (fallback)."
+          },
+          "nearest_resistance": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Nivel de resistencia. Vale 0 si no se detectó."
+          },
+          "support_strength": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "semantic": "Fuerza institucional del soporte."
+          },
+          "resistance_strength": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "semantic": "Fuerza institucional de la resistencia."
+          },
+          "support_distance": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh((lastPrice - nearestSupport) / currentATR)",
+            "semantic": "Distancia al soporte. FIRMADO."
+          },
+          "resistance_distance": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh((nearestResistance - lastPrice) / currentATR)",
+            "semantic": "Distancia a la resistencia. FIRMADO."
+          },
+          "rejection_signal": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "semantic": "Señal de rechazo. FIRMADO."
+          },
+          "level_behavior": {
+            "type": "string",
+            "enumValues": ["HOLD", "BREAK", "FAKE_BREAK"],
+            "semantic": "Comportamiento del nivel."
+          },
+          "zone_width": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "currentATR * (1 + Math.abs(volatility_z))",
+            "semantic": "Ancho dinámico de la zona."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_sr_v2"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_trend_base_v2": {
+      "sourceFile": "TrendBaseEngineV2.ts",
+      "modelType": "math_basic_trend_base_v2",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "2.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Eliminado fallback || 0.0001 en currentATR",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "slope_fast = deltaEMA_fast / ATR",
+          "slope_mid = deltaEMA_mid / ATR",
+          "slope_slow = deltaEMA_slow / ATR",
+          "rawTrendStrength = slopes x (0.5, 0.3, 0.2)",
+          "compression_score = |deltaEMA| / ATR",
+          "distance_from_trend = delta / ATR"
+        ],
+        "severity": "alta",
+        "consumersAffected": ["MacroTrendCluster (reparado 2026-10-06)", "MoveStrengthCluster", "ProbabilityCluster"],
+        "matizPreserved": true,
+        "deudaTecnica": "Emite arrays fastEMA, midEMA, slowEMA posiblemente no consumidos."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si trend_direction === 'bullish'; BAJISTA si 'bearish'; LATERAL si 'range'",
+            "semantic": "Dirección votada según alineación de EMAs."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "DUAL: LATERAL → (1 - |trend_strength|) * 100; direccional → ((|trend_strength| * 0.6) + (trend_consistency * 0.4)) * 100",
+            "semantic": "FÓRMULA DUAL. En LATERAL, confianza alta = mercado SIN tendencia.",
+            "dualFormula": true
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "output.trend_strength",
+            "semantic": "Alias de trend_strength. FIRMADO."
+          }
+        },
+        "metadata": {
+          "trend_direction": {
+            "type": "string",
+            "enumValues": ["bullish", "bearish", "range"],
+            "semantic": "Dirección de tendencia por alineación de EMAs."
+          },
+          "trend_strength": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh((slope_fast * 0.5) + (slope_mid * 0.3) + (slope_slow * 0.2))",
+            "semantic": "Fuerza de tendencia FIRMADA."
+          },
+          "slope_fast": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Pendiente de EMA rápida. FIRMADO. SIN CLAMP."
+          },
+          "slope_mid": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Pendiente de EMA media. FIRMADO. SIN CLAMP."
+          },
+          "slope_slow": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Pendiente de EMA lenta. FIRMADO. SIN CLAMP."
+          },
+          "compression_score": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "Math.abs(currentFast - currentSlow) / currentATR",
+            "semantic": "Score de compresión/expansión. POSITIVO PURO."
+          },
+          "distance_from_trend": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "(currentClose - currentSlow) / currentATR",
+            "semantic": "Distancia del precio a la EMA lenta. FIRMADO. SIN CLAMP."
+          },
+          "trend_consistency": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "semantic": "Consistencia de la tendencia [0,1]."
+          },
+          "fastEMA": {
+            "type": "array<number>",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Array COMPLETO de la EMA rápida. NO es un número.",
+            "isArrayField": true
+          },
+          "midEMA": {
+            "type": "array<number>",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Array COMPLETO de la EMA media.",
+            "isArrayField": true
+          },
+          "slowEMA": {
+            "type": "array<number>",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Array COMPLETO de la EMA lenta.",
+            "isArrayField": true
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_trend_base_v2"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_volatility_base_v2": {
+      "sourceFile": "VolatilityBaseEngineV2.ts",
+      "modelType": "math_basic_volatility_base_v2",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "2.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado cálculo TR interno",
+          "Eliminado cálculo ATR interno (EMA de TR)",
+          "Consume d.atr de V3",
+          "Conserva tr[] interno solo para 'efficiency'",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "volatilityRatio = ATR / SMA(ATR, 50)",
+          "volatilityRatio > 1.2 (HIGH)",
+          "volatilityRatio < 0.8 (LOW)",
+          "expansion_score = deltaATR / ATR",
+          "acceleration = delta2ATR",
+          "clustering = var(ATR, 20)",
+          "rawScore peso 0.1 de acceleration/ATR",
+          "expansion_score > 0.05 (expanding)",
+          "expansion_score < -0.05 (contracting)"
+        ],
+        "severity": "alta",
+        "consumersAffected": ["PENDIENTE grep"],
+        "matizPreserved": true,
+        "cambioEstructural": "Era uno de los 4 motores que recalculaban TR. Ahora consume d.atr de V3.",
+        "deudaTecnica": "Emite atrArray posiblemente no consumido."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["LATERAL"],
+            "semantic": "SIEMPRE LATERAL (línea 48). Motor de volatilidad, NO direccional."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "(Math.abs(volatility_score) * 100) * 0.7 + (efficiency * 100) * 0.3",
+            "semantic": "Confianza mixta."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh((0.4 * (volatilityRatio - 1)) + (0.3 * expansion_score) + (0.1 * (acceleration / currentATR)) + (0.2 * efficiency))",
+            "semantic": "Alias de volatility_score. FIRMADO."
+          }
+        },
+        "metadata": {
+          "atr": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "ATR adaptativo."
+          },
+          "volatility_regime": {
+            "type": "string",
+            "enumValues": ["high", "normal", "low"],
+            "semantic": "Régimen de volatilidad."
+          },
+          "volatility_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "semantic": "Score compuesto de volatilidad. FIRMADO."
+          },
+          "expansion_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "(currentATR - prevATR) / currentATR",
+            "semantic": "Score de expansión. FIRMADO. SIN CLAMP."
+          },
+          "acceleration": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "(currentATR - prevATR) - (prevATR - prev2ATR)",
+            "semantic": "Aceleración de la volatilidad. FIRMADO. SIN CLAMP."
+          },
+          "efficiency": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "semantic": "Eficiencia de rango."
+          },
+          "clustering": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Varianza del ATR. Positivo puro."
+          },
+          "volatility_state": {
+            "type": "string",
+            "enumValues": ["expanding", "contracting", "stable"],
+            "semantic": "Estado de la volatilidad."
+          },
+          "atrArray": {
+            "type": "array<number>",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Array COMPLETO del ATR histórico.",
+            "isArrayField": true
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_volatility_base_v2"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_vwap_v1": {
+      "sourceFile": "VWAPEngineV1.ts",
+      "modelType": "math_basic_vwap_v1",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "1.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Eliminado fallback || 0.0001 en currentATR",
+          "Eliminado código muerto raw_mrs (variable nunca usada)",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "vwap_distance_normalized = delta / ATR",
+          "mrs_raw = ... + (band_width / ATR) x 0.4"
+        ],
+        "severity": "baja",
+        "consumersAffected": ["StructuralGeometryCluster (vwap - no depende del ATR)"],
+        "matizPreserved": true
+      },
+      "alerts": {
+        "thresholdUnreachable": {
+          "field": "direction / confidence",
+          "reason": "El umbral vwap_slope > 0.1 es inalcanzable en EURUSD porque el slope está en escala 1e-5 a 1e-4.",
+          "mayApplyTo": ["EURUSD", "GBPUSD"]
+        }
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si vwap_slope > 0.1; BAJISTA si < -0.1; LATERAL en el resto",
+            "semantic": "Dirección votada según pendiente del VWAP. Umbral 0.1 prácticamente inalcanzable en EURUSD."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.max(0, Math.min(100, Math.abs(vwap_slope) * 100))",
+            "semantic": "Confianza 0-100."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "calculateLinearSlope(recentVWAPs)",
+            "semantic": "Alias de vwap_slope. FIRMADO. Sin clamp."
+          }
+        },
+        "metadata": {
+          "vwap": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "VWAP actual."
+          },
+          "vwap_distance": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "currentClose - currentVWAP",
+            "semantic": "Distancia al VWAP. FIRMADO."
+          },
+          "vwap_distance_normalized": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "vwap_distance / currentATR",
+            "semantic": "Distancia al VWAP normalizada. FIRMADO."
+          },
+          "z_vwap": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Z-Score de la distancia al VWAP. FIRMADO."
+          },
+          "vwap_slope": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Pendiente CRUDA del VWAP. FIRMADO. Escala 1e-5 a 1e-4."
+          },
+          "mean_reversion_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "Math.tanh((abs_z_vwap * 0.6) + ((band_width / currentATR) * 0.4))",
+            "semantic": "Score de presión de reversión. Rango efectivo [0, 1)."
+          },
+          "regime_state": {
+            "type": "string",
+            "enumValues": ["INSIDE VALUE", "ABOVE VALUE", "BELOW VALUE", "EXTREME DEVIATION"],
+            "semantic": "Clasificación del régimen VWAP."
+          },
+          "upper_band": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Banda superior VWAP."
+          },
+          "lower_band": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Banda inferior VWAP."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_vwap_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_basic_zscore_v1": {
+      "sourceFile": "ZScoreEngineV1.ts",
+      "modelType": "math_basic_zscore_v1",
+      "layer": "C2",
+      "domain": "basic",
+      "category": "Basic",
+      "version": "1.0.1",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado fallback (d.high - d.low) en array atr",
+          "Eliminado fallback || 0.0001 en currentATR",
+          "Documentado que d.atr es Wilder SMMA (14)",
+          "Preservadas reparaciones 2026-10-06 (signo) y 2026-10-12 (piso)"
+        ],
+        "fase7Thresholds": [
+          "atrScalingFactor = currentATR / meanATR",
+          "z_atr = (ATR - meanATR) / stdATR",
+          "stat_distance = z_price x max(0.5, |1+z_atr|)",
+          "pei_raw = ... + |z_atr| x 0.3 + ..."
+        ],
+        "severity": "alta",
+        "consumersAffected": ["MacroStructureCluster", "TacticalMomentumCluster", "TacticalStructureCluster", "TacticalLiquidityCluster", "EntryPrecisionCluster", "ExecutionVolatilityCluster", "MicrostructureCluster", "ProbabilityCluster", "MeanReversionPressureCluster"],
+        "matizPreserved": true,
+        "deudaTecnica": "Doble fuente z_atr vs volatility_z (V3) - revisar coherencia."
+      },
+      "repairs": [
+        {
+          "date": "2026-10-06",
+          "field": "stat_distance",
+          "reason": "FIX SIGNO: cambiado de Math.abs(z_price) * (1 + z_atr) a z_price * Math.abs(1 + z_atr)."
+        },
+        {
+          "date": "2026-10-12",
+          "field": "stat_distance",
+          "reason": "FIX PISO: añadido Math.max(0.5, ...) para eliminar zona ciega en banda z_atr ∈ (-1.5, -0.5)."
+        }
+      ],
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si z_price > 0.8; BAJISTA si < -0.8; LATERAL en el resto",
+            "semantic": "Dirección votada según Z-Score del precio. Umbral ±0.8."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.max(0, Math.min(100, pei * 100))",
+            "semantic": "Confianza 0-100, derivada de pei (que es siempre [0,1))."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "Math.tanh((Math.abs(z_price) * 0.5) + (Math.abs(z_atr) * 0.3) + (Math.abs(z_volume) * 0.2))",
+            "semantic": "Alias de pei. POSITIVO puro [0,1)."
+          }
+        },
+        "metadata": {
+          "z_price": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Z-Score del precio. FIRMADO."
+          },
+          "z_price_normalized": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Z-Score del precio escalado por ATR. FIRMADO."
+          },
+          "z_atr": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Z-Score del ATR. FIRMADO."
+          },
+          "z_volume": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Z-Score del volumen. FIRMADO."
+          },
+          "stat_distance": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "z_price * Math.max(0.5, Math.abs(1 + z_atr))",
+            "semantic": "CAMPO FIRMADO CLAVE. Signo heredado de z_price.",
+            "consumedSignedBy": ["ExecutionMomentumCluster", "MicrostructureCluster", "ProbabilityCluster", "MacroStructureCluster", "MacroLiquidityCluster"]
+          },
+          "pei": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "Math.tanh((Math.abs(z_price) * 0.5) + (Math.abs(z_atr) * 0.3) + (Math.abs(z_volume) * 0.2))",
+            "semantic": "Probabilistic Extreme Index. POSITIVO PURO."
+          },
+          "regime_state": {
+            "type": "string",
+            "enumValues": ["RANGE", "NORMAL TREND", "EXTREME TREND", "STATISTICAL OUTLIER"],
+            "semantic": "Clasificación estadística del régimen."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_basic_zscore_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "quantum_oscillator_v1": {
+      "sourceFile": "QuantumOscillatorModelV1.ts",
+      "modelType": "quantum_oscillator_v1",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Experimental",
+      "version": "1.0.0",
+      "notes": {
+        "namingException": "ID no sigue convención math_*.",
+        "securityGuard": "Usa validateModelCategory(this) como guard."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si prob_up > 0.7; BAJISTA si < 0.3; LATERAL en el resto",
+            "semantic": "Dirección votada según probabilidad sigmoide."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.min(Math.max(Math.abs(prob_up - 0.5) * 200, 0), 100)",
+            "semantic": "Confianza amplificada ×200 desde la distancia a 0.5."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 1],
+            "formula": "prob_up = 1 / (1 + Math.exp(-alpha * raw))",
+            "semantic": "Alias de probabilityUp. POSITIVO PURO [0,1]."
+          }
+        },
+        "metadata": {
+          "probabilityUp": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 1],
+            "semantic": "Probabilidad sigmoide de subida."
+          },
+          "momentumComponent": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.cos(momentum / (vol + epsilon))",
+            "semantic": "Componente oscilatoria de momentum. FIRMADO por coseno."
+          },
+          "potentialComponent": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.sin(potential)",
+            "semantic": "Componente oscilatoria de potencial. FIRMADO por seno."
+          },
+          "regime": {
+            "type": "string",
+            "enumValues": ["BULLISH", "BEARISH", "NEUTRAL"],
+            "semantic": "Clasificación de régimen."
+          },
+          "signalStrength": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 0.5],
+            "formula": "Math.abs(prob_up - 0.5)",
+            "semantic": "Fuerza de señal. POSITIVO PURO. Máximo 0.5."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["quantum_oscillator_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "probabilistic_direction_v1": {
+      "sourceFile": "ProbabilisticDirectionModelV1.ts",
+      "modelType": "probabilistic_direction_v1",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Statistical",
+      "version": "1.0.0",
+      "status": "inactive",
+      "notes": {
+        "inactiveByDesign": true,
+        "reason": "Núcleo bayesiano no implementado. calculateSignalStrength() retorna null.",
+        "predictBehavior": "Siempre retorna null. No emite dirección, confidence, value ni metadata."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": [],
+            "semantic": "NO EMITIDO. El motor está inactive."
+          },
+          "confidence": {
+            "type": "number",
+            "semantic": "NO EMITIDO. El motor está inactive."
+          },
+          "value": {
+            "type": "number",
+            "semantic": "NO EMITIDO. El motor está inactive."
+          }
+        },
+        "metadata": {}
+      }
+    },
+    "math_arima_statistical": {
+      "sourceFile": "ARIMAModel.ts",
+      "modelType": "math_arima_statistical",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Statistical",
+      "version": "2.0.0",
+      "notes": {
+        "meanReversionLogic": "Este motor usa REVERSIÓN: z_score positivo → BAJISTA; z_score negativo → ALCISTA.",
+        "securityGuard": "Usa validateModelCategory(this).",
+        "abortCondition": "Si std_error < 1e-10 → retorna null."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "LATERAL si |z_score| < 0.5; BAJISTA si z_score > 0; ALCISTA si z_score < 0",
+            "semantic": "DIRECCIÓN INVERTIDA POR DISEÑO (mean-reversion)."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.min(100, Math.max(0, (magnitud * 0.5 + estabilidad * 0.3 + consistencia * 0.2) * 100))",
+            "semantic": "Confianza 0-100 compuesta."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "z_score = (y_actual - y_hat) / std_error",
+            "semantic": "Alias de z_score. FIRMADO."
+          }
+        },
+        "metadata": {
+          "z_score": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "Number(z_score.toFixed(4))",
+            "semantic": "Mismo valor que value PERO redondeado a 4 dec."
+          },
+          "imbalance_state": {
+            "type": "string",
+            "enumValues": ["NEUTRAL", "WEAK_IMBALANCE", "STRONG_IMBALANCE", "EXTREME_IMBALANCE"],
+            "semantic": "Clasificación de desequilibrio."
+          },
+          "predicted_return": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Retorno logarítmico predicho. Escala ~1e-5."
+          },
+          "error_std": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Desviación estándar de errores. POSITIVO PURO."
+          },
+          "momentum": {
+            "type": "string",
+            "enumValues": ["increasing", "decreasing"],
+            "semantic": "Dirección del momentum del desequilibrio."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_arima_statistical"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_hmm_regime_v2": {
+      "sourceFile": "HMMModel.ts",
+      "modelType": "math_hmm_regime_v2",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Statistical",
+      "version": "2.3.0",
+      "notes": {
+        "valueIsCategorical": "value = maxIndex (0, 1 o 2). 0=BULL, 1=BEAR, 2=SIDEWAYS.",
+        "dynamicWindow": "Ventana adaptativa por volatilidad: 20 a 60.",
+        "securityGuard": "Usa validateModelCategory(this)."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "LATERAL si isTransition; ALCISTA si maxIndex === 0; BAJISTA si maxIndex === 1; LATERAL si maxIndex === 2",
+            "semantic": "Dirección votada por régimen oculto ganador."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.min(100, (maxProb * 0.6 + stability * 0.4) * 100)",
+            "semantic": "Confianza 0-100."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 2],
+            "enumValues": [0, 1, 2],
+            "formula": "probs.indexOf(Math.max(...probs))",
+            "semantic": "CATEGÓRICO. Índice del régimen ganador."
+          }
+        },
+        "metadata": {
+          "hmm_regime": {
+            "type": "string",
+            "enumValues": ["BULL", "BEAR", "SIDEWAYS", "TRANSITION"],
+            "semantic": "Etiqueta textual del régimen."
+          },
+          "regime_strength": {
+            "type": "string",
+            "enumValues": ["STRONG", "MODERATE", "WEAK"],
+            "semantic": "Fuerza del régimen."
+          },
+          "isTransition": {
+            "type": "boolean",
+            "formula": "topGap < 0.15 && recentRegimeChange",
+            "semantic": "TRUE si el HMM detecta transición de régimen."
+          },
+          "probabilities": {
+            "type": "object",
+            "semantic": "OBJETO ANIDADO con 3 sub-campos bull, bear, sideways.",
+            "subFields": {
+              "bull": { "type": "number", "range": [0, 1] },
+              "bear": { "type": "number", "range": [0, 1] },
+              "sideways": { "type": "number", "range": [0, 1] }
+            }
+          },
+          "entropy": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 1.585],
+            "formula": "-sum(p * log2(p))",
+            "semantic": "Entropía de Shannon. POSITIVO PURO."
+          },
+          "volatility_context": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Desviación estándar de log-returns. POSITIVO PURO."
+          },
+          "momentum_context": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Media de log-returns. FIRMADO."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_hmm_regime_v2"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_hurst_memory": {
+      "sourceFile": "HurstExponentModel.ts",
+      "modelType": "math_hurst_memory",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Statistical",
+      "version": "1.0.0",
+      "repairs": [
+        {
+          "date": "2026-10-12",
+          "field": "computeDFA",
+          "reason": "MIGRACIÓN R/S → DFA (Peng et al., 1994). Corrige 4 bugs estructurales del R/S clásico."
+        }
+      ],
+      "notes": {
+        "meanReversionLogic": "Cuando regime === 'MEAN_REVERT', dirección contraria al precio.",
+        "valueRange": "value = H (Hurst) ∈ [0, 1].",
+        "knownDebt": "consistencia usa benchmark 0.02 → saturado ~0.985 en EURUSD M5."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "TRENDING: ALCISTA si price > mean, BAJISTA si < mean; MEAN_REVERT: opuesto; TRANSITION/RANDOM: LATERAL",
+            "semantic": "Dirección con lógica DUAL."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.min(100, (distFromRandom * 0.5 + stability * 0.3 + consistencia * 0.2) * 100)",
+            "semantic": "Confianza 0-100."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 1],
+            "formula": "H (pendiente DFA)",
+            "semantic": "Hurst Exponent. POSITIVO PURO [0,1]."
+          }
+        },
+        "metadata": {
+          "hurst": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 1],
+            "formula": "Number(H.toFixed(4))",
+            "semantic": "Mismo valor que value PERO redondeado."
+          },
+          "hurst_regime": {
+            "type": "string",
+            "enumValues": ["TRENDING", "MEAN_REVERT", "RANDOM", "TRANSITION"],
+            "semantic": "Clasificación del régimen Hurst."
+          },
+          "hurst_variance": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Varianza de pendientes locales DFA. POSITIVO PURO."
+          },
+          "stability": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "semantic": "Estabilidad = 1 - hurst_variance."
+          },
+          "mean_price": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Media de precios del histórico."
+          },
+          "std_returns": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Desviación estándar de log-returns."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_hurst_memory"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "inefficiency_detection_v1": {
+      "sourceFile": "InefficiencyDetectionModelV1.ts",
+      "modelType": "inefficiency_detection_v1",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Statistical",
+      "version": "1.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado cálculo TR interno",
+          "Eliminado cálculo ATR interno (SMA de TR, 20)",
+          "Consume d.atr de V3",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "deviationATR = |delta| / ATR",
+          "devComponent peso 0.3 del score",
+          "devConfidence = min(30, (deviationATR/2) x 30)"
+        ],
+        "severity": "media",
+        "consumersAffected": ["MacroStructureCluster", "MeanReversionPressureCluster"],
+        "matizPreserved": true,
+        "cambioEstructural": "Era uno de los 4 motores que recalculaban TR. Ahora consume d.atr de V3.",
+        "reparacionesPreviasPreservadas": "2026-10-06 (fix signo stat_distance) + 2026-10-12 (piso math.max(0.5, ...))"
+      },
+      "notes": {
+        "contrarianLogic": "inefficiencyScore es CONTRARIAN.",
+        "namingException": "ID sin prefijo math_*.",
+        "inactiveBehavior": "Cuando status === 'inactive' retorna ModelPrediction con metadata undefined."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si inefficiencyScore > 0.2; BAJISTA si < -0.2; LATERAL en el resto",
+            "semantic": "CONTRARIAN. ALCISTA = reversión al alza tras caída."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.min(100, Math.max(0, zConfidence + devConfidence + deltaConfidence))",
+            "semantic": "Confianza 0-100 compuesta."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "Math.tanh(zComponent + devComponent + velComponent)",
+            "semantic": "Alias de inefficiencyScore. FIRMADO."
+          },
+          "status": {
+            "type": "string",
+            "enumValues": ["active", "inactive"],
+            "semantic": "CAMPO NO ESTÁNDAR EN ROOT.",
+            "nonStandard": true
+          }
+        },
+        "metadata": {
+          "zScore": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Z-Score del último log-return. FIRMADO."
+          },
+          "deviationATR": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "Math.abs(currentClose - meanClose) / atr",
+            "semantic": "SIEMPRE POSITIVO. Magnitud de desviación."
+          },
+          "deltaZ": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "zScore - prevZScore",
+            "semantic": "Diferencia entre Z-scores. FIRMADO. NO es derivada temporal."
+          },
+          "inefficiencyScore": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "semantic": "CONTRARIAN FIRMADO."
+          },
+          "state": {
+            "type": "string",
+            "enumValues": ["EXTREME", "NORMAL"],
+            "semantic": "Clasificación de extremidad del Z-score."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["inefficiency_detection_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_montecarlo_risk": {
+      "sourceFile": "MonteCarloSimulationModel.ts",
+      "modelType": "math_montecarlo_risk",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Statistical",
+      "version": "1.0.0",
+      "repairs": [
+        {
+          "date": "2026-10-11",
+          "field": "p10, p50, p90",
+          "reason": "Precisión: cambiados de toFixed(2) → toFixed(5)."
+        },
+        {
+          "date": "2026-10-11 v2",
+          "field": "getStudentT normalización",
+          "reason": "Student-t normalizada a varianza unitaria."
+        }
+      ],
+      "dependencies": {
+        "requiredInjectedFields": ["sigma_forecast"],
+        "injectedBy": "GARCHModel",
+        "abortOnMissing": true
+      },
+      "notes": {
+        "valueIsPrice": "value = p50 (mediana del precio final proyectado)."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si prob_up > 0.6; BAJISTA si prob_down > 0.6; LATERAL en el resto",
+            "semantic": "Dirección votada según probabilidad direccional."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.abs(prob_up - prob_down) * 100",
+            "semantic": "Confianza 0-100."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "p50",
+            "semantic": "PRECIO MEDIANO PROYECTADO. Escala ~1.13 en EURUSD."
+          }
+        },
+        "metadata": {
+          "prob_up": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 1],
+            "semantic": "Probabilidad simulada de subida."
+          },
+          "prob_down": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 1],
+            "semantic": "Probabilidad simulada de bajada."
+          },
+          "p10": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Percentil 10 de precios simulados."
+          },
+          "p50": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Percentil 50 (mediana)."
+          },
+          "p90": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Percentil 90 de precios simulados."
+          },
+          "drawdown_estimate": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Estimación de drawdown promedio. FIRMADO. Típicamente negativo."
+          },
+          "simulations": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Número de simulaciones ejecutadas (500)."
+          },
+          "horizon": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Horizonte de proyección (50)."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_montecarlo_risk"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "permutation_entropy_v1": {
+      "sourceFile": "PermutationEntropyModelV1.ts",
+      "modelType": "permutation_entropy_v1",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Statistical",
+      "version": "1.0.0",
+      "repairs": [
+        {
+          "date": "2026-10-10",
+          "field": "Clasificación de régimen",
+          "reason": "Introducción de buffer histórico + percentiles adaptativos."
+        },
+        {
+          "date": "2026-10-12",
+          "field": "Clasificación de régimen",
+          "reason": "Migración a z-score estandarizado sobre buffer."
+        }
+      ],
+      "notes": {
+        "stateful": "Motor CON ESTADO GLOBAL a nivel de módulo.",
+        "namingException": "ID sin prefijo math_*.",
+        "statusInRoot": "Campo status emitido en ROOT.",
+        "inactiveBehavior": "Cuando inactive, retorna metadata: null."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "TREND: ALCISTA si slope > 0, BAJISTA si < 0; TRANSITION/RANGE: LATERAL",
+            "semantic": "Dirección solo vota en TREND."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Depende del régimen y modo (adaptativo vs warm-up)",
+            "semantic": "Confianza con fórmula DUAL."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 1],
+            "formula": "Number(hNorm.toFixed(6))",
+            "semantic": "Entropía de permutación normalizada. POSITIVO PURO [0,1]."
+          },
+          "status": {
+            "type": "string",
+            "enumValues": ["active", "inactive"],
+            "semantic": "CAMPO NO ESTÁNDAR EN ROOT.",
+            "nonStandard": true
+          }
+        },
+        "metadata": {
+          "entropy": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 1],
+            "semantic": "Mismo valor que value."
+          },
+          "entropy_regime": {
+            "type": "string",
+            "enumValues": ["TREND", "TRANSITION", "RANGE"],
+            "semantic": "Clasificación de régimen por entropía."
+          },
+          "patternCount": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Número de patrones ordinales únicos."
+          },
+          "dominantPattern": {
+            "type": "string",
+            "semantic": "Patrón ordinal dominante (cadena)."
+          },
+          "complexityScore": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [0, 1],
+            "semantic": "Alias de entropy."
+          },
+          "interpretation": {
+            "type": "string",
+            "semantic": "Texto explicativo en español."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["permutation_entropy_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_var_cvar_risk": {
+      "sourceFile": "VaRCVaRModel.ts",
+      "modelType": "math_var_cvar_risk",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Statistical",
+      "version": "1.0.0",
+      "dependencies": {
+        "requiredInjectedFields": ["sigma_forecast"],
+        "injectedBy": "GARCHModel",
+        "abortOnMissing": true
+      },
+      "notes": {
+        "directionAlwaysLateral": "Direction hardcodeado a 'LATERAL'.",
+        "varPositive": "VaR se emite como POSITIVO.",
+        "cvarNegative": "CVaR es el promedio de los peores retornos → NEGATIVO."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["LATERAL"],
+            "semantic": "SIEMPRE LATERAL."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "(stability * 0.4 + consistency * 0.4 + sample_quality * 0.2) * 100",
+            "semantic": "Confianza basada en calidad estadística."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "Number(CVaR.toFixed(6))",
+            "semantic": "CVaR. FIRMADO. Típicamente NEGATIVO."
+          }
+        },
+        "metadata": {
+          "VaR": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "Number((1.645 * sigma_used).toFixed(6))",
+            "semantic": "Value at Risk paramétrico al 95%. POSITIVO."
+          },
+          "CVaR": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Conditional Value at Risk. Típicamente negativo."
+          },
+          "risk_regime": {
+            "type": "string",
+            "enumValues": ["LOW_RISK", "MEDIUM", "HIGH", "EXTREME"],
+            "semantic": "Clasificación del régimen de riesgo."
+          },
+          "kurtosis": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Curtosis de los retornos. POSITIVO PURO."
+          },
+          "tail_risk": {
+            "type": "boolean",
+            "formula": "kurtosis > 3",
+            "semantic": "TRUE si hay colas pesadas."
+          },
+          "sigma_used": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Volatilidad condicional inyectada por GARCH."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_var_cvar_risk"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "higuchi_fractal_dimension_v1": {
+      "sourceFile": "HiguchiFractalDimensionModelV1.ts",
+      "modelType": "higuchi_fractal_dimension_v1",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Structure",
+      "version": "1.0.0",
+      "notes": {
+        "namingException": "ID sin prefijo math_*.",
+        "categoryStructure": "Primer motor C3 con category 'Structure'.",
+        "statusInRoot": "Campo status emitido en ROOT.",
+        "inactiveBehavior": "Cuando inactive retorna null."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "FD < 1.2 (TREND): ALCISTA/BAJISTA según priceSlope; resto: LATERAL",
+            "semantic": "Dirección solo vota en TREND."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.max(0, Math.min(100, Math.max(0, 1.5 - FD) * 100))",
+            "semantic": "Confianza = (1.5 - FD) * 100."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "formula": "Number(FD.toFixed(6))",
+            "semantic": "Higuchi Fractal Dimension. Típicamente [1, 2]."
+          },
+          "status": {
+            "type": "string",
+            "enumValues": ["active", "inactive"],
+            "semantic": "CAMPO NO ESTÁNDAR EN ROOT.",
+            "nonStandard": true
+          }
+        },
+        "metadata": {
+          "fractalDimension": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "semantic": "Mismo valor que value."
+          },
+          "regime": {
+            "type": "string",
+            "enumValues": ["TREND", "RANGE", "CHAOTIC"],
+            "semantic": "Clasificación de régimen."
+          },
+          "signalQuality": {
+            "type": "string",
+            "enumValues": ["HIGH", "MEDIUM", "LOW"],
+            "semantic": "Calidad de la señal."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["higuchi_fractal_dimension_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "mfdfa_hurst_v1": {
+      "sourceFile": "MFDFAHurstModelV1.ts",
+      "modelType": "mfdfa_hurst_v1",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Structure",
+      "version": "1.0.0",
+      "repairs": [
+        {
+          "date": "2026-10-01",
+          "field": "hurst",
+          "reason": "Clamp [0,1] tras regresión log-log. El fit devolvía H > 1."
+        },
+        {
+          "date": "2026-10-10",
+          "field": "perfil acumulado Y[]",
+          "reason": "Input cambió de PRECIOS a RETORNOS LOG. Los precios no son estacionarios."
+        }
+      ],
+      "notes": {
+        "valueIsHurst": "value = H ∈ [0,1].",
+        "dualDirectionLogic": "H > 0.6 → TREND (sigue precio). H < 0.4 → MEAN_REVERSION (contra precio).",
+        "singleConsumer": "FractalTrendQualityCluster es el único consumidor."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "DUAL según H.",
+            "semantic": "Dirección votada con lógica DUAL."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.min(Math.max(Math.abs(H - 0.5) * 200, 0), 100)",
+            "semantic": "Confianza 0-100."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "H clampado a [0,1]",
+            "semantic": "Hurst Exponent. [0,1]."
+          }
+        },
+        "metadata": {
+          "hurst": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "semantic": "Mismo valor que value."
+          },
+          "mfdfa_regime": {
+            "type": "string",
+            "enumValues": ["TREND", "MEAN_REVERSION", "RANDOM"],
+            "semantic": "Clasificación de régimen Hurst."
+          },
+          "scaleStability": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "R² de regresión log-log",
+            "semantic": "Estabilidad de la ley de escala."
+          },
+          "fluctuationStrength": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "sumFs / n",
+            "semantic": "Fuerza de fluctuación promedio. Escala ~1e-4."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["mfdfa_hurst_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "kalman_adaptive_bands_v1": {
+      "sourceFile": "KalmanAdaptiveBandsModelV1.ts",
+      "modelType": "kalman_adaptive_bands_v1",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Trend",
+      "version": "1.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado cálculo TR interno",
+          "Eliminado cálculo ATR interno (SMA de TR, 20)",
+          "Consume d.atr[i] de V3 por vela",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "pctAtr = ATR / closePrice",
+          "Q = baseQ x (1 + pctAtr x 100)",
+          "R = baseR x (1 + pctAtr x 200) / relativeVolumeFilter"
+        ],
+        "severity": "media",
+        "consumersAffected": ["StructuralGeometryCluster (filteredPrice como fallback de VWAP)"],
+        "matizPreserved": true,
+        "cambioEstructural": "Era uno de los 4 motores que recalculaban TR. Ahora consume d.atr de V3.",
+        "notaVolumen": "Guard estricto: aborta si falta volumen."
+      },
+      "inputRequirements": {
+        "requiresVolume": true,
+        "semantic": "Requiere volume real en la última vela. Si falta → null."
+      },
+      "notes": {
+        "namingException": "ID sin prefijo math_*.",
+        "categoryTrend": "Primer motor C3 con categoría 'Trend'.",
+        "valueIsFilteredPrice": "value = currentEst (precio filtrado Kalman).",
+        "hybridDirection": "Dirección con lógica HÍBRIDA: contrarian en extremos, pro-trend en zona media."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "Híbrido: contrarian en extremos, pro-trend en zona media.",
+            "semantic": "Dirección con lógica HÍBRIDA."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "(Math.abs(currentPrice - currentEst) / (std_residual + 1e-10)) * 50 * volMultiplier",
+            "semantic": "Confianza modulada por volumen."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "x_est[n-1]",
+            "semantic": "PRECIO FILTRADO POR KALMAN. Escala ~1.13."
+          }
+        },
+        "metadata": {
+          "filteredPrice": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Mismo valor que value."
+          },
+          "upperBand": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Banda superior Kalman."
+          },
+          "lowerBand": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Banda inferior Kalman."
+          },
+          "bandWidth": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Ancho de banda. POSITIVO PURO."
+          },
+          "slope": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "currentEst - prevEst",
+            "semantic": "Pendiente del filtro. FIRMADO."
+          },
+          "position": {
+            "type": "string",
+            "enumValues": ["UPPER", "LOWER", "MID"],
+            "semantic": "Posición del precio respecto a las bandas."
+          },
+          "volatilityState": {
+            "type": "string",
+            "enumValues": ["LOW", "NORMAL", "HIGH"],
+            "semantic": "Estado de volatilidad."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["kalman_adaptive_bands_v1"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_kalman_trend_v2": {
+      "sourceFile": "KalmanTrendV2Model.ts",
+      "modelType": "math_kalman_trend_v2",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Trend",
+      "version": "2.0.0",
+            "adaptation": {
+        "date": "2026-10-15",
+        "changes": [
+          "Eliminado cálculo TR interno (loop principal)",
+          "Eliminado cálculo ATR interno (SMA de TR, 14) del loop principal",
+          "Eliminado cálculo TR/ATR interno del loop reactivo",
+          "Consume data[i].atr de V3 en ambos loops",
+          "Eliminados fallbacks d.high || d.close y d.low || d.close",
+          "Documentado que d.atr es Wilder SMMA (14)"
+        ],
+        "fase7Thresholds": [
+          "volFactor = clamp((ATR/z)x1000, 0.1, 10)",
+          "Q = baseQ / volFactor",
+          "R = baseR x volFactor",
+          "threshold = ATR x 0.10",
+          "volFactor_reactive (loop reactivo)"
+        ],
+        "severity": "alta",
+        "consumersAffected": ["MacroTrendCluster", "TacticalMomentumCluster", "TacticalStructureCluster"],
+        "matizPreserved": true,
+        "cambioEstructural": "Era uno de los 4 motores que recalculaban TR (doble cómputo). Ahora consume d.atr de V3."
+      },
+      "notes": {
+        "criticalMotor": "Motor crítico mencionado en SISTEMA.md: velocity 5x menor en Visión 1 por contaminación.",
+        "dualKalman": "Dos filtros Kalman: principal (todas las velas) y paralelo (50 velas).",
+        "valueIsFilteredPrice": "value = state (precio filtrado).",
+        "covarianceNaming": "covariance es P_reactive del bloque paralelo, clampeado [0,1]."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si velocity > atr * 0.10; BAJISTA si < -atr * 0.10; LATERAL en el resto",
+            "semantic": "Dirección votada según velocity."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "(stabilityScore * 0.4 + consistencyScore * 0.4 + strengthScore * 0.2) * 100",
+            "semantic": "Confianza compuesta."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "state",
+            "semantic": "PRECIO FILTRADO KALMAN."
+          }
+        },
+        "metadata": {
+          "covariance": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 1],
+            "formula": "Math.max(0, Math.min(1, P_reactive))",
+            "semantic": "P_reactive del bloque paralelo. Clampeado [0,1]."
+          },
+          "velocity": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Derivada discreta de 5 pasos. FIRMADO. Escala ~1e-5 a 1e-4."
+          },
+          "acceleration": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Segunda derivada. FIRMADO. Escala ~1e-6."
+          },
+          "trend_strength": {
+            "type": "string",
+            "enumValues": ["fuerte", "media", "débil"],
+            "semantic": "Fuerza del trend."
+          },
+          "regime": {
+            "type": "string",
+            "enumValues": ["TREND", "WEAK", "TRANSITION"],
+            "semantic": "Régimen según velocidad y aceleración."
+          },
+          "kalmanLine": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Mismo valor que value."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_kalman_trend_v2"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_garch_volatility": {
+      "sourceFile": "GARCHModel.ts",
+      "modelType": "math_garch_volatility",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Volatility",
+      "version": "2.0.0",
+      "repairs": [
+        {
+          "date": "2026-10-11",
+          "field": "alpha0",
+          "reason": "Variance Targeting dinámico. α0_efectivo = varianceBase * (1 - alpha1 - beta1)."
+        }
+      ],
+      "dependencies": {
+        "providesFieldsFor": ["math_montecarlo_risk", "math_var_cvar_risk"],
+        "providesField": "volatility_forecast"
+      },
+      "notes": {
+        "directionAlwaysLateral": "Direction hardcodeado a 'LATERAL'.",
+        "volatilityZSigned": "volatility_z FIRMADO.",
+        "persistenceConstant": "persistence = 0.95 constante."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["LATERAL"],
+            "semantic": "SIEMPRE LATERAL."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "(model_stability * 0.4 + volatility_clarity * 0.4 + regime_strength * 0.2) * 100",
+            "semantic": "Confianza compuesta."
+          },
+          "value": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "VOLATILIDAD ACTUAL. Escala ~0.0005."
+          }
+        },
+        "metadata": {
+          "volatility": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Mismo valor que value."
+          },
+          "volatility_z": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "semantic": "Z-Score de volatilidad. FIRMADO."
+          },
+          "garch_regime": {
+            "type": "string",
+            "enumValues": ["EXTREME_VOLATILITY", "HIGH_VOLATILITY", "LOW_VOLATILITY", "SQUEEZE", "NORMAL"],
+            "semantic": "Régimen de volatilidad."
+          },
+          "phase": {
+            "type": "string",
+            "enumValues": ["EXPANSION", "CONTRACTION", "STABLE"],
+            "semantic": "Fase de la volatilidad."
+          },
+          "market_pressure": {
+            "type": "string",
+            "enumValues": ["BREAKOUT_RISK", "ACCUMULATION", "CHAOS", "NORMAL"],
+            "semantic": "Presión de mercado."
+          },
+          "volatility_forecast": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "PROYECCIÓN de volatilidad. Consumido como sigma_forecast."
+          },
+          "persistence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "alpha1 + beta1 = 0.95",
+            "semantic": "Persistencia del GARCH. CONSTANTE."
+          },
+          "risk_level": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "Math.abs(volatility_z)",
+            "semantic": "Nivel de riesgo = |volatility_z|."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_garch_volatility"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    },
+    "math_orderflow_imbalance": {
+      "sourceFile": "OrderFlowImbalanceModel.ts",
+      "modelType": "math_orderflow_imbalance",
+      "layer": "C3",
+      "domain": "cuantitativos",
+      "category": "Volume",
+      "version": "1.0.0",
+      "inputRequirements": {
+        "requiresVolume": true,
+        "semantic": "Requiere volume en la última vela. Si falta → null."
+      },
+      "notes": {
+        "categoryVolume": "PRIMER motor C3 con categoría 'Volume'.",
+        "valueSigned": "value = imbalance. FIRMADO [-1,1].",
+        "buySellPositive": "buy_pressure y sell_pressure POSITIVOS PUROS."
+      },
+      "fields": {
+        "root": {
+          "direction": {
+            "type": "string",
+            "enumValues": ["ALCISTA", "BAJISTA", "LATERAL"],
+            "formula": "ALCISTA si imbalance > 0.2; BAJISTA si < -0.2; LATERAL en el resto",
+            "semantic": "Dirección votada según imbalance acumulado."
+          },
+          "confidence": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": false,
+            "range": [0, 100],
+            "formula": "Math.min(100, (magnitud * 0.4 + consistencia * 0.3 + volRelativo * 0.3) * 100)",
+            "semantic": "Confianza compuesta de 3 bloques."
+          },
+          "value": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "formula": "(buy_pressure - sell_pressure) / total_pressure",
+            "semantic": "Order Flow Imbalance. FIRMADO [-1,1]."
+          }
+        },
+        "metadata": {
+          "imbalance": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "range": [-1, 1],
+            "semantic": "Mismo valor que value, redondeado a 4 dec."
+          },
+          "buy_pressure": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Presión compradora acumulada. POSITIVO PURO."
+          },
+          "sell_pressure": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "semantic": "Presión vendedora acumulada. POSITIVO PURO."
+          },
+          "accumulation_flag": {
+            "type": "boolean",
+            "semantic": "TRUE si imbalance creciente + volumen alto."
+          },
+          "distribution_flag": {
+            "type": "boolean",
+            "semantic": "TRUE si imbalance decreciente + volumen alto."
+          },
+          "exhaustion_flag": {
+            "type": "boolean",
+            "semantic": "TRUE si volumen alto + rango bajo."
+          },
+          "smart_money_signal": {
+            "type": "string",
+            "enumValues": ["NEUTRAL", "HIDDEN_SELL_PRESSURE", "HIDDEN_BUY_PRESSURE"],
+            "semantic": "Señal de Smart Money."
+          },
+          "model_type": {
+            "type": "string",
+            "enumValues": ["math_orderflow_imbalance"],
+            "semantic": "Constante inyectada en metadata."
+          }
+        }
+      }
+    }
+  }
+}

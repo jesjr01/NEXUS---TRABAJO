@@ -1,0 +1,230 @@
+{
+  "version": "2.0.0",
+  "lastUpdated": "2026-10-15",
+  "layer": "C1",
+  "forensicSource": "AUDITORIA_MOTORES_ADAPTACION_CAPA1.md (2026-10-15)",
+  "cae": {
+    "context_adaptation_engine_v3": {
+      "sourceFile": "ContextAdaptationEngineV3.ts",
+      "modelType": "context_adaptation_engine_v3",
+      "layer": "C1",
+      "domain": "core",
+      "category": "ContextAdaptation",
+      "version": "3.1.0",
+      "notAnIModel": true,
+      "stateful": true,
+      "publicMethods": [
+        "process(data, timeframe, options?) → ContextAdaptationOutputV3 | null"
+      ],
+      "notes": {
+        "notIModel": "NO es IModel. No emite direction/confidence/value en root. Solo emite el objeto plano ContextAdaptationOutputV3.",
+        "stateful": "Usa lastLoggedStyle (static) y regimeHistory (Map static) para histéresis de régimen por símbolo:TF.",
+        "fallbackWarning": "Si options.activeStyle no viene, usa SCALPING por defecto con console.warn.",
+        "hurstMethod": "DFA (Detrended Fluctuation Analysis) multi-escala — Peng et al., 1994. Sustituye R/S de un punto (reparación 2026-10-15).",
+        "hurstWindow": "Ventana dedicada de 150 velas para Hurst DFA (HURST_WINDOW).",
+        "hurstConfirm": "3 ciclos consecutivos requeridos para confirmar cambio de régimen (HURST_CONFIRM).",
+        "atrMethod": "Wilder SMMA (14 períodos) — Wilder 1978. Sustituye ATR dual max(ATR-3, ATR-14) (reparación 2026-10-15).",
+        "atrPeriod": "ATR_PERIOD = 14 (constante de clase).",
+        "zVolMethod": "Z-score robusto con MAD (Median Absolute Deviation) — factor de consistencia 1.4826. Sustituye std clásico (reparación 2026-10-15).",
+        "defaultSpread": "options.spread ?? 0.0001 (1 pip).",
+        "defaultSlippageK": "options.slippage_k ?? 0.1.",
+        "enrichedCandlesNote": "V3 emite `enrichedCandles` con `d.atr` (Wilder SMMA) y `d.volatility_z` (MAD) ya calculados por vela. El Pipeline ya NO fabrica estos campos inline.",
+        "abortConditions": [
+          "data.length < 2",
+          "Cualquier vela con OHLCV+time roto (null/undefined/NaN) → return null",
+          "TR_array.length < ATR_PERIOD (14) → return null",
+          "Vol_norm_history.length < 5 → return null",
+          "Ventana Hurst con close nulo o <= 0 → return null"
+        ],
+        "removedFields": [
+          "returns (era telemetría)",
+          "returns_final (era telemetría)",
+          "price_normalized (era telemetría)",
+          "volatility_regime (era telemetría)",
+          "timeframe_factor (era telemetría)",
+          "time_scale (era telemetría)",
+          "noise_factor (era telemetría)",
+          "noise_ratio (era telemetría)",
+          "data_quality (era telemetría)",
+          "smoothed_price (era telemetría)",
+          "confidence_normalized (era telemetría)",
+          "adjusted_params.ema_period (cable al vacío)",
+          "adjusted_params.kalman_Q (cable al vacío)",
+          "adjusted_params.kalman_R (cable al vacío)"
+        ],
+        "removedMethods": [
+          "adjustWeightsByCorrelation (huérfano — Ensemble purgado)"
+        ]
+      },
+      "forensicSummary": {
+        "totalFieldsEmitted": 6,
+        "fieldsActivelyConsumed": 5,
+        "fieldsTelemetryOnly": 1,
+        "fieldsNotConsumed": 0,
+        "consumedFields": [
+          "volatility_z",
+          "market_regime",
+          "atr_absolute",
+          "atr_ratio",
+          "adjusted_params.rsi_period"
+        ],
+        "deadWires": [],
+        "reductionFromPrevious": {
+          "fieldsBefore": 18,
+          "fieldsAfter": 6,
+          "reductionPercentage": 66.7
+        }
+      },
+      "fields": {
+        "root": {
+          "volatility_z": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "(Vol_norm - mu_vol) / sigma_vol donde Vol_norm = ATR_t / P_t, ATR_t = Wilder_SMMA(TR, 14), mu_vol = median(Vol_norm_history), sigma_vol = max(1.4826 * MAD(Vol_norm_history), 1e-8)",
+            "semantic": "⚠️ CAMPO CLAVE DEL SISTEMA. FIRMADO. Z-score robusto (MAD) de la volatilidad. Positivo = volatilidad expandida, negativo = comprimida.",
+            "isolatedFromContext": {
+              "dependsOnStyle": false,
+              "dependsOnTimeframe": false,
+              "forensicNote": "Matemática pura sobre precio con ATR Wilder SMMA. NO usa Noise_factor, TF_factor, Time_scale ni adjusted_params."
+            },
+            "consumedBy": [
+              {
+                "consumer": "TradingPipeline.ts",
+                "usage": "Candado 3 — Filtro LOW_VOL / Mercado muerto por Z-Score y régimen"
+              },
+              {
+                "consumer": "SupportResistanceEngineV2.ts",
+                "usage": "Agrupamiento dinámico de zonas (zone_width = currentATR * (1 + |volatility_z|))"
+              }
+            ]
+          },
+          "atr_absolute": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "Wilder_SMMA(TR, 14) — recursivo: ATR_t = (ATR_{t-1} * 13 + TR_t) / 14",
+            "semantic": "ATR absoluto (Wilder SMMA 14). POSITIVO PURO. Escala ~0.0005 en EURUSD M5.",
+            "changesFromPrevious": "Antes era ATR dual max(mean(TR[-3:]), mean(TR[-14:])). Ahora es Wilder SMMA 14 unificado.",
+            "consumedBy": [
+              {
+                "consumer": "TradingPipeline.ts",
+                "usage": "Candado 2 — Higiene de mercado / Mercado muerto por ATR"
+              }
+            ]
+          },
+          "atr_ratio": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "formula": "mu_vol > 0 ? (Vol_norm / mu_vol) : 0",
+            "semantic": "Ratio del ATR normalizado actual vs la mediana histórica. POSITIVO PURO.",
+            "consumedBy": [
+              {
+                "consumer": "TradingPipeline.ts",
+                "usage": "Candado 2 — Higiene de mercado (condición: atr_absolute < floor && atr_ratio < 0.8)"
+              }
+            ]
+          },
+          "market_regime": {
+            "type": "string",
+            "enumValues": ["TRENDING", "MEAN_REVERTING", "RANDOM"],
+            "formula": "H (DFA) > trendThreshold → TRENDING; H < revertThreshold → MEAN_REVERTING; resto → RANDOM. Umbrales por estilo: SCALPING (0.53/0.47), SWING/POSITION (0.58/0.42), default (0.55/0.45). Con histéresis de 3 ciclos.",
+            "semantic": "Régimen de mercado según Hurst DFA multi-escala con histéresis. ⚠️ Puede NO corresponder al H actual si no hay consenso.",
+            "changesFromPrevious": "Antes usaba R/S de un punto. Ahora usa DFA multi-escala (Peng et al., 1994).",
+            "consumedBy": [
+              {
+                "consumer": "TradingPipeline.ts",
+                "usage": "Candado 3 — Verificación de régimen (isDeadMarket si volZ bajo Y market_regime !== 'TRENDING')"
+              }
+            ],
+            "downstreamNote": "Pasa a Capa 4 (TemporalOrganizer_Capa40) como parte del payload."
+          },
+          "execution_adjusted_return": {
+            "type": "number",
+            "signed": true,
+            "positiveOnly": false,
+            "formula": "r_t - (Spread + Slippage) donde Slippage = k_slip * ATR_t",
+            "semantic": "Retorno ajustado por costos de ejecución. FIRMADO.",
+            "telemetryOnly": true,
+            "consumedBy": [],
+            "forensicNote": "Solo telemetría en Caja Negra. Oportunidad futura: conectar a motores de ejecución si se decide usar."
+          },
+          "enrichedCandles": {
+            "type": "array",
+            "itemType": "object",
+            "itemSchema": {
+              "time": { "type": "number", "semantic": "Timestamp MT5" },
+              "open": { "type": "number", "semantic": "Apertura" },
+              "high": { "type": "number", "semantic": "Máximo" },
+              "low": { "type": "number", "semantic": "Mínimo" },
+              "close": { "type": "number", "semantic": "Cierre" },
+              "volume": { "type": "number", "semantic": "Volumen" },
+              "atr": { "type": "number", "semantic": "Wilder SMMA (14) de esta vela" },
+              "volatility_z": { "type": "number", "semantic": "Z-score robusto (MAD) — mismo valor en todas las velas" }
+            },
+            "semantic": "Array de velas enriquecidas con ATR Wilder SMMA y volatility_z. Reemplaza la fabricación inline del Pipeline.",
+            "newField": true,
+            "consumedBy": [
+              {
+                "consumer": "TradingPipeline.ts",
+                "usage": "Se pasa directamente al Router EURUSD_CAE_C2_C3.route() como normalizedData"
+              },
+              {
+                "consumer": "14 motores C2",
+                "usage": "Leen d.atr y d.volatility_z de cada vela"
+              },
+              {
+                "consumer": "SupportResistanceEngineV2.ts",
+                "usage": "Lee d.volatility_z de la última vela"
+              }
+            ]
+          }
+        },
+        "adjusted_params": {
+          "rsi_period": {
+            "type": "number",
+            "signed": false,
+            "positiveOnly": true,
+            "range": [7, 50],
+            "formula": "Math.round(Math.clamp(14 * time_scale, 7, 50))",
+            "semantic": "Periodo de RSI ajustado por timeframe. ENTERO POSITIVO en [7, 50].",
+            "consumedBy": [
+              {
+                "consumer": "MomentumEngineV1.ts",
+                "usage": "Recibe inyección en model.parameters.rsi_period vía EURUSD_CAE_C2_C3.ts",
+                "downstreamNote": "Ningún clúster consume la salida del motor (cadena al vacío a nivel de consumidor final)."
+              }
+            ]
+          }
+        }
+      },
+      "consumerMap": {
+        "TradingPipeline.ts": {
+          "consumedFields": ["volatility_z", "market_regime", "atr_absolute", "atr_ratio", "enrichedCandles"],
+          "role": "Candados 2 y 3 + paso directo de enrichedCandles al Router C1→C2/C3"
+        },
+        "SupportResistanceEngineV2.ts": {
+          "consumedFields": ["d.volatility_z (inyectado en cada vela)"],
+          "role": "Lectura de volatility_z desde la vela"
+        },
+        "MomentumEngineV1.ts": {
+          "consumedFields": ["adjusted_params.rsi_period"],
+          "role": "Recibe inyección vía Router EURUSD_CAE_C2_C3.ts"
+        },
+        "TemporalOrganizer_Capa40.ts": {
+          "consumedFields": ["market_regime"],
+          "role": "Recibe market_regime como parte del payload multi-temporal"
+        },
+        "14 motores C2": {
+          "consumedFields": ["d.atr (por vela)", "d.volatility_z (SupportResistance)"],
+          "role": "Consumen las velas enriquecidas directamente"
+        },
+        "CajaNegra (trazabilidad)": {
+          "consumedFields": ["execution_adjusted_return"],
+          "role": "Persistencia forense para auditoría. Sin consumo funcional."
+        }
+      }
+    }
+  }
+}
